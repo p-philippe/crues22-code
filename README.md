@@ -258,7 +258,8 @@ Le connecteur a son propre code : <https://github.com/p-philippe/crues22-mcp-cod
 Les tâches planifiées sont éteintes par défaut ; pour les activer dans votre copie,
 créez la variable de dépôt GitHub `TACHES_ACTIVES` avec la valeur `oui`.
 
-Code sous **EUPL-1.2** (Licence publique de l’Union européenne, [`LICENSE`](LICENSE)).
+Code sous **EUPL-1.2** (Licence publique de l’Union européenne, [`LICENSE`](LICENSE)) ;
+[texte officiel en français](docs/licence-eupl-1.2-fr.txt).
 Les données gardent la licence de leur producteur (Licence Ouverte Etalab 2.0
 pour Hub’Eau, Vigicrues, Météo-France, IGN, Sandre, INSEE, OFB ; CC BY 4.0
 pour Open-Meteo…). Détail : [`NOTICE.md`](NOTICE.md).

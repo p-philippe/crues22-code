@@ -590,6 +590,8 @@ dernière lecture, datée.
 ## 10. Contacts et licence
 
 - **Remarques et erreurs** : bouton « Votre avis » du site.
+- **Lire la licence** : texte complet, en français, sur
+  <https://crues22.vercel.app/licence/>.
 - **Code** : EUPL-1.2. **Données** : licence de leur producteur (Licence
   Ouverte Etalab 2.0 pour la plupart, CC BY 4.0 pour Open-Meteo). Le détail
   est dans le fichier `NOTICE.md` du code.

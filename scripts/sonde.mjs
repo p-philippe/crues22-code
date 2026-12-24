@@ -120,6 +120,7 @@ async function pages() {
   const liste = [
     ["Page d'accueil", "/", "text/html"],
     ["Notice", "/notice", "text/html"],
+    ["Licence", "/licence/", "text/html"],
     ["Carte 3D : page", "/relief/", "text/html"],
     ["Carte 3D : programme", "/relief/app.js?v=5", "javascript"],
     ["Visite guidée", "/explication/", "text/html"],

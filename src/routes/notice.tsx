@@ -99,6 +99,13 @@ function Notice() {
               </li>
             ))}
           </ol>
+          {/* Page statique (public/licence/), hors du routeur : lien plein. */}
+          <p className="mt-3 border-t border-border pt-3 text-sm">
+            Logiciel libre sous EUPL 1.2 :{" "}
+            <a href="/licence/" className="font-semibold text-accent hover:underline">
+              Lire la licence
+            </a>
+          </p>
         </nav>
         <article
           className="notice-md rounded-xl border border-border bg-surface px-4 py-5 sm:px-6"
