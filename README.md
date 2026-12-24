@@ -263,6 +263,19 @@ Les données gardent la licence de leur producteur (Licence Ouverte Etalab 2.0
 pour Hub’Eau, Vigicrues, Météo-France, IGN, Sandre, INSEE, OFB ; CC BY 4.0
 pour Open-Meteo…). Détail : [`NOTICE.md`](NOTICE.md).
 
+### Usage commercial autorisé
+
+L'EUPL permet à une entreprise de reprendre ce code, de le modifier et de vendre une offre, sans
+demander d'accord ni payer. Si elle le diffuse ou le propose en ligne, elle doit notamment :
+
+- garder les mentions d'auteur et de licence, et joindre la licence ;
+- signaler ses modifications et leur date ;
+- donner accès au code source de sa version, sous la même licence ou une licence compatible.
+
+Ce droit porte sur le code. Côté données, la version gratuite d'Open-Meteo (prévisions météo et niveau de la mer) est réservée à un usage non commercial ([conditions](https://open-meteo.com/en/terms)) et l'accès libre au radar RainViewer à un usage personnel ou éducatif ([conditions](https://www.rainviewer.com/api.html)). Pour une offre payante, prendre un abonnement ou une autre source.
+
+Ce résumé n'ajoute aucune condition : seul le texte de [LICENSE](LICENSE) fait foi. Sources et licences
+des données : [NOTICE.md](NOTICE.md).
 
 ## Marées : contrôle contre l’annuaire SHOM
 
