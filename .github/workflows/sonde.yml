@@ -1,0 +1,78 @@
+name: Sonde du site
+# Lit le site en ligne comme un visiteur (scripts/sonde.mjs) :
+#   - toutes les 6 h, sonde légère : API, pages, fraîcheur des relevés, et
+#     vigilance du site comparée au flux officiel Vigicrues (InfoVigiCru) ;
+#   - une fois par jour, sonde complète : en plus, les pages ouvertes dans
+#     Chrome (erreurs JavaScript, carte dessinée, captures) et les coefficients
+#     de marée (clé api-maree.fr).
+# Une anomalie ouvre un ticket, qui se referme seul au retour à la normale
+# (scripts/sonde-ticket.mjs). Les avertissements (source amont lente, que le
+# site affiche datée) restent dans le résumé du passage, sans ticket.
+# Coût : moins d'une minute par sonde légère, deux à trois pour la complète.
+on:
+  schedule:
+    - cron: '23 */6 * * *' # sonde légère, toutes les 6 h (00:23, 06:23, 12:23, 18:23 UTC)
+    - cron: '47 3 * * *' # sonde complète, 04:47 à Paris (05:47 l'été)
+  workflow_dispatch:
+    inputs:
+      complet:
+        description: Sonde complète (navigateur et marées)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: sonde
+  cancel-in-progress: false
+jobs:
+  sonde:
+    # Éteint par défaut. Pour l'activer dans votre copie : variable de dépôt TACHES_ACTIVES = oui.
+    if: vars.TACHES_ACTIVES == 'oui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      COMPLET: ${{ github.event.schedule == '47 3 * * *' || inputs.complet == true }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Navigateur (sonde complète)
+        if: env.COMPLET == 'true'
+        # Le Chrome de la machine GitHub, piloté par playwright-core : rien à télécharger d'autre.
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund --silent playwright-core
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+          echo "SONDE_CANAL=chrome" >> "$GITHUB_ENV"
+      - name: Sonde
+        id: sonde
+        continue-on-error: true
+        run: |
+          if [ "$COMPLET" = "true" ]; then
+            node scripts/sonde.mjs --complet --json rapport.json --captures captures
+          else
+            node scripts/sonde.mjs --json rapport.json
+          fi
+      - name: Ticket
+        if: always() && hashFiles('rapport.json') != ''
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          LIEN_PASSAGE: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/sonde-ticket.mjs rapport.json
+      - name: Captures d'écran
+        if: always() && env.COMPLET == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures
+          path: captures/
+          retention-days: 7
+          if-no-files-found: ignore
+      # Une anomalie du site est signalée par le ticket, une seule fois : le
+      # passage reste vert. Il n'échoue (courriel de GitHub) que si la sonde
+      # elle-même n'a pas pu rendre de rapport.
+      - name: Sonde interrompue
+        if: always() && hashFiles('rapport.json') == ''
+        run: |
+          echo "La sonde s'est arrêtée sans rapport : voir le journal de l'étape Sonde."
+          exit 1

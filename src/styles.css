@@ -1,0 +1,257 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/*
+ * Thème clair et sobre : fond gris très pâle, cartes blanches, bandeau bleu
+ * marine. La couleur est réservée à l'information (vigilance, alertes,
+ * saturation) ; tout le reste est neutre. Polices du système : rien à
+ * télécharger, rien qui bloque l'affichage.
+ */
+@theme {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, monospace;
+  --font-display: var(--font-sans);
+  --color-bg: #f3f5f7;
+  --color-surface: #ffffff;
+  --color-surface-2: #f0f3f6;
+  --color-fg: #16212b;
+  --color-muted: #5a6875;
+  --color-primary: #17324d;
+  --color-border: #dbe2e8;
+  --color-ink: #ffffff;
+  --color-accent: #1f6aa5;
+  --color-navy: #17324d;
+  --color-navy-2: #234567;
+  /* Textes d'avertissement lisibles sur fond blanc (contraste ≥ 4,5:1). */
+  --color-warn: #a85500;
+  --color-alert: #b42318;
+  --color-vigi-0: #248040; /* blanc dessus : 4,96:1 */
+  --color-vigi-1: #e9b800;
+  --color-vigi-2: #ee7d1f;
+  --color-vigi-3: #d62828;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html,
+  body,
+  #app {
+    height: 100%;
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-feature-settings: "tnum";
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Bord droit en fondu sur une rangée qui défile : on voit qu'il y a une suite. */
+@utility fade-right {
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+
+.leaflet-container {
+  z-index: 0;
+  background: #e8edf1;
+  font-family: var(--font-sans);
+}
+/* Plan IGN atténué : routes et aplats moins vifs, la mer reste bleue. */
+.leaflet-container .basemap {
+  filter: saturate(0.5) contrast(0.92) brightness(1.03);
+}
+.leaflet-bar {
+  border: 1px solid var(--color-border) !important;
+  box-shadow: 0 1px 4px rgb(16 33 50 / 0.12) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+}
+.leaflet-control-zoom a {
+  width: 40px !important;
+  height: 40px !important;
+  line-height: 40px !important;
+  font-size: 20px !important;
+  background: #fff !important;
+  color: var(--color-fg) !important;
+  border-color: var(--color-border) !important;
+}
+.leaflet-control-attribution {
+  background: rgb(255 255 255 / 0.8) !important;
+  color: var(--color-muted) !important;
+  font-size: 10px;
+}
+.leaflet-tooltip {
+  background: #fff;
+  color: var(--color-fg);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgb(16 33 50 / 0.14);
+  font-size: 12px;
+  line-height: 1.35;
+  padding: 6px 8px;
+}
+.leaflet-tooltip:before {
+  display: none;
+}
+
+/* Station : pastille dans une zone de toucher de 28 px. */
+.station-marker {
+  display: grid !important;
+  place-items: center;
+  background: transparent;
+  border: none;
+}
+.station-pin {
+  border-radius: 999px;
+  border: 2.5px solid #fff;
+  box-shadow: 0 1px 3px rgb(16 33 50 / 0.45);
+  box-sizing: border-box;
+}
+/* Pas de mesure depuis plus de 2 h : anneau gris, centre blanc. */
+.station-pin.is-stale {
+  background: #fff !important;
+  border: 3px solid #8a97a3;
+}
+/* Mesure de 2 à 24 h : couleur gardée, contour en tirets (ancienne, datée). */
+.station-pin.is-old {
+  border: 2px dashed #16212b;
+}
+/* Hors tronçon (Binic) : mesures à jour, pas de niveau de vigilance. */
+.station-pin.is-off {
+  border-color: var(--color-navy);
+}
+.webcam-pin {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-navy);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 2px 8px rgb(16 33 50 / 0.2);
+}
+.webcam-pin.is-active {
+  background: var(--color-navy);
+  color: #fff;
+}
+
+/* Étiquettes des couches (saturation, pluie, surcote) : compactes, sous les stations. */
+.map-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid rgb(16 33 50 / 0.25);
+  box-shadow: 0 1px 4px rgb(16 33 50 / 0.18);
+  color: var(--color-fg);
+  font: 600 11px/1 var(--font-sans);
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  width: max-content;
+}
+
+/* Notice d'utilisation (/notice) : texte du dépôt converti en HTML. */
+.notice-md {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.notice-md > :first-child {
+  margin-top: 0;
+}
+.notice-md h2 {
+  margin: 2rem 0 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+.notice-md h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--color-fg);
+}
+.notice-md h2,
+.notice-md h3 {
+  scroll-margin-top: 5rem;
+}
+.notice-md p,
+.notice-md ul,
+.notice-md ol,
+.notice-md blockquote,
+.notice-md table {
+  margin: 0.75rem 0;
+}
+.notice-md ul {
+  list-style: disc;
+  padding-left: 1.4rem;
+}
+.notice-md ol {
+  list-style: decimal;
+  padding-left: 1.4rem;
+}
+.notice-md li + li,
+.notice-md li > ul {
+  margin-top: 0.25rem;
+}
+.notice-md strong {
+  font-weight: 600;
+}
+.notice-md a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.notice-md code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--color-surface-2);
+  border-radius: 4px;
+  padding: 0.05rem 0.3rem;
+}
+.notice-md hr {
+  display: none;
+}
+.notice-md blockquote {
+  border-left: 4px solid var(--color-accent);
+  background: #eaf3fb;
+  border-radius: 0 10px 10px 0;
+  padding: 0.6rem 0.9rem;
+}
+.notice-md blockquote p {
+  margin: 0;
+}
+.notice-md table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+.notice-md th,
+.notice-md td {
+  border: 1px solid var(--color-border);
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+.notice-md th {
+  background: var(--color-surface-2);
+  font-weight: 600;
+}

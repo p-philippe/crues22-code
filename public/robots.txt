@@ -1,0 +1,6 @@
+# Crues 22 — https://crues22.vercel.app
+# Les pages sont publiques ; les routes /api/ interrogent Hub'Eau, Vigicrues et
+# Open-Meteo à chaque lecture : inutile de les indexer.
+User-agent: *
+Allow: /
+Disallow: /api/

@@ -1,0 +1,242 @@
+[
+  {
+    "id": "perros-douaniers",
+    "name": "Sentier des douaniers",
+    "place": "Perros-Guirec · Ploumanac’h",
+    "zone": "tregor",
+    "href": "https://www.perros-guirec.com/accueil/haut-de-page/webcams/",
+    "host": "perros-guirec.com",
+    "lat": 48.8283,
+    "lon": -3.4835
+  },
+  {
+    "id": "trestraou",
+    "name": "Plage de Trestraou",
+    "place": "Perros-Guirec",
+    "zone": "tregor",
+    "href": "https://www.perros-guirec.com/accueil/haut-de-page/webcams/",
+    "host": "perros-guirec.com",
+    "lat": 48.8183,
+    "lon": -3.454
+  },
+  {
+    "id": "saint-guirec",
+    "name": "Plage Saint-Guirec",
+    "place": "Perros-Guirec · Ploumanac’h",
+    "zone": "tregor",
+    "href": "https://www.perros-guirec.com/accueil/haut-de-page/webcams/",
+    "host": "perros-guirec.com",
+    "lat": 48.8288,
+    "lon": -3.4865
+  },
+  {
+    "id": "port-perros",
+    "name": "Port de Perros-Guirec",
+    "place": "Perros-Guirec",
+    "zone": "tregor",
+    "href": "https://www.perros-guirec.com/accueil/haut-de-page/webcams/",
+    "host": "perros-guirec.com",
+    "lat": 48.8145,
+    "lon": -3.4438
+  },
+  {
+    "id": "ploumanach-port",
+    "name": "Port de Ploumanac’h",
+    "place": "Perros-Guirec",
+    "zone": "tregor",
+    "href": "https://www.perros-guirec.com/accueil/haut-de-page/webcams/",
+    "host": "perros-guirec.com",
+    "lat": 48.828,
+    "lon": -3.4905
+  },
+  {
+    "id": "tregastel",
+    "name": "Trégastel",
+    "place": "Côte de granit rose",
+    "zone": "tregor",
+    "href": "https://www.vision-environnement.com/livecams/webcam.php?webcam=tregastel",
+    "host": "vision-environnement.com",
+    "lat": 48.831,
+    "lon": -3.508
+  },
+  {
+    "id": "trestel",
+    "name": "Plage de Trestel",
+    "place": "Trévou-Tréguignec",
+    "zone": "tregor",
+    "href": "https://trevou-treguignec.bzh/trestel-en-webcam/",
+    "host": "trevou-treguignec.bzh",
+    "lat": 48.8164,
+    "lon": -3.3575
+  },
+  {
+    "id": "lannion",
+    "name": "Lannion",
+    "place": "Léguer",
+    "zone": "tregor",
+    "href": "https://www.vision-environnement.com/livecams/webcam.php?webcam=lannion",
+    "host": "vision-environnement.com",
+    "lat": 48.7326,
+    "lon": -3.459
+  },
+  {
+    "id": "lannion-aero",
+    "name": "Aéroport de Lannion",
+    "place": "Servel",
+    "zone": "tregor",
+    "href": "https://www.windy.com/webcams/1614240801",
+    "host": "windy.com",
+    "lat": 48.7544,
+    "lon": -3.4719
+  },
+  {
+    "id": "loguivy",
+    "name": "Port de Loguivy-de-la-Mer",
+    "place": "Ploubazlanec · Goëlo",
+    "zone": "goelo",
+    "href": "https://www.vision-environnement.com/livecams/webcam.php?webcam=loguivy",
+    "host": "vision-environnement.com",
+    "lat": 48.815,
+    "lon": -3.0765
+  },
+  {
+    "id": "brehec",
+    "name": "Bréhec",
+    "place": "Plouézec · Goëlo",
+    "zone": "goelo",
+    "href": "https://www.vision-environnement.com/livecams/webcam.php?webcam=brehec",
+    "host": "vision-environnement.com",
+    "lat": 48.7195,
+    "lon": -2.947
+  },
+  {
+    "id": "saint-quay",
+    "name": "Saint-Quay-Portrieux",
+    "place": "Plage du Casino",
+    "zone": "baie",
+    "href": "https://www.saintquayportrieux.com/webcam/",
+    "host": "saintquayportrieux.com",
+    "lat": 48.6515,
+    "lon": -2.8305
+  },
+  {
+    "id": "port-armor",
+    "name": "Port d’Armor",
+    "place": "Saint-Quay-Portrieux",
+    "zone": "baie",
+    "href": "https://www.port-armor.com/webcam/",
+    "host": "port-armor.com",
+    "lat": 48.649,
+    "lon": -2.821
+  },
+  {
+    "id": "binic",
+    "name": "Port de Binic",
+    "place": "Binic-Étables-sur-Mer",
+    "zone": "baie",
+    "href": "https://www.binicetablessurmer.com/webcam/",
+    "host": "binicetablessurmer.com",
+    "lat": 48.6014,
+    "lon": -2.8218
+  },
+  {
+    "id": "etables",
+    "name": "Étables-sur-Mer",
+    "place": "Plage des Godelins",
+    "zone": "baie",
+    "href": "https://www.binicetablessurmer.com/webcam/",
+    "host": "binicetablessurmer.com",
+    "lat": 48.6275,
+    "lon": -2.8355
+  },
+  {
+    "id": "legue",
+    "name": "Port du Légué",
+    "place": "Saint-Brieuc — embouchure du Gouët",
+    "zone": "baie",
+    "href": "https://www.baiedesaintbrieuc.com/webcams/",
+    "host": "baiedesaintbrieuc.com",
+    "lat": 48.5365,
+    "lon": -2.7178
+  },
+  {
+    "id": "rosaires",
+    "name": "Plage des Rosaires",
+    "place": "Plérin",
+    "zone": "baie",
+    "href": "https://www.baiedesaintbrieuc.com/webcams/",
+    "host": "baiedesaintbrieuc.com",
+    "lat": 48.555,
+    "lon": -2.71
+  },
+  {
+    "id": "valandre",
+    "name": "Plage du Val-André",
+    "place": "Pléneuf-Val-André",
+    "zone": "penthievre",
+    "href": "https://www.pleneufvalandretourisme.fr/webcam-du-val-andre/",
+    "host": "pleneufvalandretourisme.fr",
+    "lat": 48.5918,
+    "lon": -2.5475
+  },
+  {
+    "id": "dahouet",
+    "name": "Port de Dahouët",
+    "place": "Pléneuf-Val-André",
+    "zone": "penthievre",
+    "href": "https://www.pleneufvalandretourisme.fr/webcam-du-port-de-dahouet/",
+    "host": "pleneufvalandretourisme.fr",
+    "lat": 48.5783,
+    "lon": -2.5695
+  },
+  {
+    "id": "erquy",
+    "name": "Port d’Erquy",
+    "place": "Cap d’Erquy",
+    "zone": "penthievre",
+    "href": "https://www.ville-erquy.com/publications/webcam/",
+    "host": "ville-erquy.com",
+    "lat": 48.6312,
+    "lon": -2.4628
+  },
+  {
+    "id": "saint-cast-plage",
+    "name": "Grande plage",
+    "place": "Saint-Cast-le-Guildo",
+    "zone": "rance",
+    "href": "https://villedesaintcastleguildo.fr/webcams/",
+    "host": "villedesaintcastleguildo.fr",
+    "lat": 48.6298,
+    "lon": -2.259
+  },
+  {
+    "id": "saint-cast",
+    "name": "Saint-Cast-le-Guildo",
+    "place": "Port et front de mer",
+    "zone": "rance",
+    "href": "https://villedesaintcastleguildo.fr/webcams/",
+    "host": "villedesaintcastleguildo.fr",
+    "lat": 48.64,
+    "lon": -2.247
+  },
+  {
+    "id": "lancieux",
+    "name": "Lancieux",
+    "place": "Plage · estuaire de l’Arguenon",
+    "zone": "rance",
+    "href": "https://www.mairie-lancieux.fr/webcam-lancieux.html",
+    "host": "mairie-lancieux.fr",
+    "lat": 48.6075,
+    "lon": -2.1508
+  },
+  {
+    "id": "dinan",
+    "name": "Dinan",
+    "place": "Rance",
+    "zone": "rance",
+    "href": "https://www.vision-environnement.com/livecams/webcam.php?webcam=dinan",
+    "host": "vision-environnement.com",
+    "lat": 48.454,
+    "lon": -2.046
+  }
+]

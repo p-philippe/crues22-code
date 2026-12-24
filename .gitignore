@@ -1,0 +1,13 @@
+node_modules
+.vercel
+.output
+dist
+.tanstack
+.env*
+*.log
+.DS_Store
+.cache/
+__pycache__/
+scripts/rejeu/donnees/
+.avis-local/
+.archives-local/

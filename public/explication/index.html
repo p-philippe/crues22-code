@@ -1,0 +1,1401 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07151e">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="manrope.woff2" as="font" type="font/woff2" crossorigin>
+<title>Crues 22 · Visite guidée du démonstrateur</title>
+<meta name="description" content="Crues 22 est un démonstrateur développé sous licence libre. Il utilise des données en libre accès sur les crues en Côtes-d’Armor pour favoriser le développement de projets et de services innovants.">
+<style>
+@font-face{font-family:Manrope;src:url(manrope.woff2) format('woff2');font-style:normal;font-weight:200 800;font-display:swap}
+:root{color-scheme:dark;--bg:#07141e;--ink:#f6fafc;--soft:#b0c4d2;--faint:#8ba3b4;--line:#c0e0ff2b;--hot:#ff835d;--aqua:#63f7e2;--pad:clamp(28px,4.7vw,100px);--edge:clamp(22px,3.8vw,82px);--side:clamp(350px,31vw,565px);--space:clamp(19px,3.3vh,42px)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:500 16px/1.5 Manrope,Arial,sans-serif;background:var(--bg);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}button,a{color:inherit;font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}a{text-decoration:none}button{padding:0;cursor:pointer;background:none;border:0}button:disabled{opacity:.34;cursor:default}
+button,a{transition:background .18s,color .18s,border-color .18s,opacity .18s}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+svg{display:block;flex-shrink:0}.ico{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+#app{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;background:radial-gradient(ellipse at 68% 46%,#103346 0%,#091e2c 39%,transparent 67%),var(--bg)}
+header,.brand,.toptools,.open,#info,.controls,.cta,.round,.eyebrow,.guide,.maptools button,.hint,#legend,.key,.links,.links a,.modalhead,.source,.choice,.safe{display:flex;align-items:center}
+header{height:clamp(70px,9.3svh,102px);padding:0 var(--edge);gap:clamp(16px,1.9vw,38px);border-bottom:1px solid #bbdfff20;background:#07141db5;z-index:5}
+.brand{gap:.65em}.logo{width:2.5em;color:var(--hot)}h1{font-size:clamp(24px,1.87vw,36px);line-height:1;font-weight:800;letter-spacing:-.06em;white-space:nowrap}h1 span{color:var(--hot)}
+.guide{height:1.6em;padding-left:clamp(16px,1.9vw,38px);border-left:1px solid var(--line);font-size:clamp(14px,1.05vw,18px);font-weight:600;color:var(--soft)}
+.toptools{margin-left:auto;gap:2.4vw;font-size:clamp(13px,1vw,17px)}
+#info{color:var(--soft);gap:.65em;font-weight:600;min-height:42px}
+#info .ico:last-child{width:1.2em;opacity:.8}#info:hover{color:white}
+.open{border:1px solid #99bbd354;padding:.72em 1.3em;gap:.8em;border-radius:100px;font-weight:700}
+.open .ico{width:1.12em;height:1.12em;stroke-width:2}
+.open:hover,.round:not(:disabled):hover,.maptools button:hover,.choice:hover,.source:hover{background:#ffffff12;border-color:#acc8dd91}
+main{position:relative;display:grid;grid-template-columns:calc(var(--pad) + var(--side)) 1fr;align-items:center}
+article{position:relative;z-index:3;grid-column:1;grid-row:1;padding:var(--space) 0 var(--space) var(--pad);pointer-events:none}
+.story{pointer-events:auto}
+.eyebrow{font-size:clamp(12px,.9vw,16px);font-weight:800;letter-spacing:.145em;color:var(--hot);gap:.75em;text-transform:uppercase;margin-bottom:clamp(14px,2.4vh,30px)}
+.eyebrow:before{content:"";width:2.35em;height:2px;background:var(--hot);margin-right:.32em}
+.over{color:#93adbf;font-weight:650}.over:nth-child(2){opacity:.6}
+#ttl{font-size:clamp(35px,min(3.45vw,5.75vh),64px);line-height:1.1;letter-spacing:-.051em;font-weight:800;text-wrap:balance}
+[data-step="0"] #ttl{font-size:clamp(46px,min(4.32vw,7.44vh),79px);line-height:1.085}
+#txt{font-size:clamp(15px,min(1.23vw,2.15vh),21px);line-height:1.66;margin-top:clamp(13px,2.2vh,28px);color:#c1d1dc;text-wrap:pretty;letter-spacing:-.006em}
+#txt strong{color:var(--ink);font-weight:700}
+[data-step="0"] #txt{max-width:24em;font-size:clamp(16px,min(1.28vw,2.34vh),23px)}
+#data{margin-top:var(--space);font-size:clamp(13px,min(1.03vw,1.85vh),18px);font-variant-numeric:tabular-nums}
+.stats{display:flex;gap:clamp(22px,2.5vw,56px);align-items:center}
+.stats>div+div{padding-left:clamp(22px,2.5vw,56px);border-left:1px solid #bfdffe35}
+.stats>div{color:var(--soft);font-size:1.04em;font-weight:600;line-height:1.35}
+.stats b{display:block;line-height:1;color:#f8fbff;font-size:clamp(32px,2.7vw,52px);font-weight:750;letter-spacing:-.045em;margin-bottom:.22em}
+.status{margin-top:1.15em;color:#9be0ca;display:flex;align-items:center;gap:.6em;font-size:.95em}
+.status:before{content:"";height:8px;width:8px;background:#67e7ac;border-radius:50%;box-shadow:0 0 0 4px #67e7ac18;margin:0 4px}
+.controls{margin-top:clamp(22px,3.9vh,52px);gap:.77em;font-size:clamp(14px,1.1vw,20px)}
+.cta,.round{justify-content:center;height:3.35em;border-radius:2em}
+.cta{gap:.72em;padding:0 1.5em;background:var(--hot);color:#24120e;font-weight:800;margin-right:.5em;letter-spacing:-.015em;min-width:11.35em}
+.cta:hover{background:#ff9974}.cta .ico{width:1.18em;height:1.18em}
+.round{width:3.15em;height:3.15em;border:1px solid #b2d6ef55;color:#eef8ff}
+.round .ico{width:1.35em;height:1.35em}
+nav{z-index:4;padding:0 var(--edge) clamp(10px,2.8svh,32px);background:#07141d6e}
+#chapters{list-style:none;display:grid;grid-template-columns:repeat(8,1fr);gap:clamp(6px,.8vw,18px)}
+#chapters button{width:100%;height:clamp(62px,8.4svh,100px);position:relative;display:flex;align-items:center;justify-content:center;gap:.65em;color:#9db3c3;font-size:clamp(13px,1.05vw,20px);font-weight:650;letter-spacing:-.015em;white-space:nowrap;padding-top:.45em}
+#chapters button:hover{color:white}
+#chapters .ico{width:1.47em;height:1.47em;stroke-width:1.65}
+#chapters button[aria-current]{color:var(--hot);font-weight:800}
+.track{background:#a2c6e035;height:3px;position:absolute;inset:0 0 auto;overflow:hidden;border-radius:2px}
+.track i{position:absolute;background:var(--hot);inset:0;transform-origin:left;transform:scaleX(0)}
+#chapters .seen .track{background:#ff835d88}
+#chapters button[aria-current] .track{background:#ff835d66}
+#chapters button[aria-current] .track.static{background:var(--hot)}
+/* Carte */
+#view{position:absolute;inset:0 0 0 calc(var(--pad) + var(--side) - 5vw);isolation:isolate;overflow:hidden;--me:clamp(21px,3.4vw,85px);user-select:none;-webkit-user-select:none}
+#view:after{content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(90deg,#091c29 0%,#091e2c00 18%);opacity:0}
+.grid{position:absolute;inset:0;background-image:radial-gradient(#bfeeff35 .9px, transparent 1.15px),linear-gradient(#c6eaff0b 1px,transparent 1px),linear-gradient(90deg,#c6eaff0b 1px,transparent 1px);background-size:70px 70px;background-position:50% 50%,calc(50% + 35px) calc(50% + 35px),calc(50% + 35px) calc(50% + 35px);mask-image:radial-gradient(ellipse farthest-side at 54% 46%,#000 55%,transparent 100%)}
+#scene,#cv,#labels,#back{position:absolute;inset:0;width:100%;height:100%}
+#scene{mask-image:linear-gradient(to right,transparent,#000 13%,#000 97%,transparent);cursor:grab;touch-action:none}
+#scene:active{cursor:grabbing}#cv,#still,#back,#labels{pointer-events:none}
+#cv,#still{filter:drop-shadow(0 18px 19px #020c19a6) drop-shadow(0 0 40px #14c8d31b)}
+#still{position:absolute;transform:translate(-50%,-50%);max-width:none}
+.compass,.maptools,.hint{position:absolute;right:var(--me);color:#c2d6e1}
+.compass{width:64px;top:5%;margin-right:-11px;pointer-events:none}
+.maptools{display:grid;gap:10px;top:50%;transform:translateY(-49%)}
+.maptools>*,#pop{border:1px solid #aacde542;background:#0b2130e8;box-shadow:0 4px 16px #04162145;overflow:hidden;backdrop-filter:blur(12px);border-radius:12px}
+.maptools button{justify-content:center;width:42px;height:42px;color:#dfeffa}
+.maptools button .ico{width:20px;height:20px}
+#out{border-top:1px solid var(--line)}
+#legend,.hint{position:absolute;bottom:5%;font-size:clamp(12px,.94vw,16px);color:#a7bfce;font-weight:600;gap:.6em;line-height:1.35;pointer-events:none}
+.hint{right:var(--me)}.hint .ico{width:1.55em;height:1.55em}
+#legend{gap:1.6em;left:13%;max-width:73%}
+.key{gap:.7em}.key i,.spot{width:.74em;height:.74em;display:inline-block;flex:none;border-radius:50%;background:var(--c,var(--aqua))}
+.key .light{box-shadow:0 0 0 3px #4ffff942,0 0 12px #00fdeb99;border:1.6px solid #e4ffff}
+.key .stream{width:2.1em;color:#69d7ff}
+.city,.sea,.tag,.pin,.flag,.measure,.node{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
+.city{color:#f5fbff;font-size:clamp(12px,.97vw,18px);font-weight:750;text-shadow:0 1px 3px #001721,0 1px 8px #000,0 0 3px #081e23;letter-spacing:.005em}
+.sea{font-family:Georgia,serif;font-size:clamp(15px,1.4vw,26px);font-style:italic;letter-spacing:.23em;color:#93bdcd;opacity:.84}
+.pin{pointer-events:auto;display:grid;place-items:center;width:26px;height:26px;cursor:pointer;z-index:2;--lift:clamp(13px,1.23vw,26px)}
+.pin:before{content:"";position:absolute;top:50%;width:1.5px;height:var(--lift);background:linear-gradient(#eaffff,#77fff999);box-shadow:0 0 5px #0ef8f9}
+.pin:after{content:"";width:13px;height:7px;position:absolute;top:calc(50% + var(--lift) - 4.5px);border:1px solid #7dffecb3;background:#48f5f836;border-radius:100%}
+.pin i{position:relative;border:1.7px solid #e8ffff;background:#25efcd;box-shadow:0 0 0 3px #00ecdc45,0 0 14px 3px #11f7e6a8,0 0 2px #001831;width:clamp(8px,.72vw,14px);height:clamp(8px,.72vw,14px);border-radius:50%;transition:transform .2s}
+.pin i:after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid #7effe2;animation:echo 4s infinite ease-out;animation-delay:var(--delay,0s)}
+@keyframes echo{0%{opacity:.9;transform:scale(1)}55%,100%{opacity:0;transform:scale(3)}}
+.pin:hover i,.pin:focus-visible i,.pin.selected i{transform:scale(1.5);background:#fff;box-shadow:0 0 0 4px #ff8059,0 0 12px #ff8059}
+#pop{position:absolute;z-index:5;padding:17px 19px;min-width:230px;max-width:86%;background:#071925f7;border-radius:17px;box-shadow:0 15px 50px #01081180;font-size:14px}
+#dismiss{position:absolute;top:5px;right:5px;width:35px;height:35px;display:grid;place-items:center}
+#detail h3{margin-right:28px;font-size:17px;letter-spacing:-.025em}
+#detail p{color:var(--soft);font-size:13px}#detail strong{font-size:25px}#detail strong+span{color:var(--aqua);margin-left:1em;font-size:13px}
+#detail .row{margin:.5em 0;display:flex;align-items:center}#detail>div+div{margin-top:.7em;padding-top:.7em;border-top:1px solid var(--line)}
+#detail small{display:block;font-size:12px;color:#b1ccdb}
+.tag,.node,.flag{padding:.52em .9em;font-weight:750;font-size:clamp(12px,1vw,18px);color:#f9fcff;background:#071a27ee;box-shadow:0 5px 16px #08131d45;border:1px solid #badbfc55;border-radius:10px;text-align:center;line-height:1.4}
+.tag small,.node small,.flag small{font-size:.9em;color:#c3d6e2;font-weight:600;display:block}
+.tag b{color:var(--aqua)}.tag.hit{border-color:#ff996d}.tag.hit b{color:#ffa87c}
+.flag{background:#281e49f5;border-color:#b59aff;color:#e3ddfe;pointer-events:auto}
+.flag b{color:white}.tag.hub,.node.hub{background:#ff926e;color:#261209;border:0}
+.node{color:var(--aqua)}.node.hub small{color:#3a1c12}
+#back svg{position:absolute;inset:0;overflow:visible}
+.flow{stroke-dasharray:3 15;stroke-linecap:round;animation:flow 1.5s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-36}}
+.rain{position:absolute;border-radius:100%;mask-image:radial-gradient(ellipse,black 45%,transparent 71%);background:repeating-linear-gradient(105deg,transparent 0 9px,#abf0ff99 10px 11px,transparent 12px 25px);mask-size:100% 100%;opacity:.39;pointer-events:none}
+.measure{width:36px;border-radius:50% / 6px;background:linear-gradient(90deg,#e1faff63,#699fb54a,#e1faff8a);transform:translate(-50%,-100%);box-shadow:inset 0 0 0 1px #e6fcff9c,0 3px 13px #07335390}
+.measure .fill{position:absolute;bottom:0;left:10%;width:80%;background:linear-gradient(90deg,#ffffff33,#ffffff00 55%,#00263933),var(--c);border-radius:50% / 5px;box-shadow:0 0 14px var(--c)}
+.fill:after,.ring,.base{position:absolute;left:50%;transform:translate(-50%,50%);border-radius:100%}
+.fill:after{content:"";width:100%;height:9px;bottom:100%;background:#ffffff85}
+.ring{height:16px;width:126%;border:3px solid var(--c);box-shadow:0 2px 3px #00152570}
+.ring em{position:absolute;left:calc(100% + 1em);font-size:13px;top:-.5em;font-style:normal;color:var(--c);background:#071927ed;padding:2px 8px;border-radius:5px;font-weight:800}
+.base{width:200%;bottom:0;height:21px;background:var(--c);border:1px solid #fff9;box-shadow:0 3px 4px #04273d88}
+/* Détails des chapitres */
+#app:not([data-step="0"]) #data{margin-top:clamp(16px,2.4vh,30px)}
+#app:not([data-step="0"]) .controls{margin-top:clamp(18px,3.2vh,38px)}
+.table{border-top:1px solid var(--line);line-height:1.35}
+.source,.choice,.safe{gap:.65em;padding:.6em 0;justify-content:space-between;border-bottom:1px solid var(--line);color:var(--soft)}
+.source b,.choice strong,.safe b{color:var(--ink);font-weight:700}
+.source span{text-align:right}
+.tablehead{display:flex;justify-content:space-between;align-items:center;color:#a6bfd0;font-size:.95em;padding:.6em 0;font-weight:650}
+.choice{width:100%;text-align:left}
+.zones>*{display:grid;grid-template-columns:1fr 26% 26%;gap:.25em}
+.zones>*:not(.tablehead){padding:.68em 0}.zones>* *+*{text-align:right}
+.zones .wet{color:#ffa483}
+.risks .choice{position:relative;padding:.58em .06em .7em;border-bottom:0}
+.risks .choice i,.risks .choice:after{position:absolute;height:3px;bottom:0;left:0;border-radius:4px}
+.risks .choice i{width:var(--w);background:var(--c)}.risks .choice:after{content:"";width:100%;background:#c2adff28}
+.risks .choice b{color:#e2d5ff}
+.choice[aria-pressed=true]{background:#98dff71a}
+.note,#event{margin-top:1em;font-size:.96em;color:var(--soft);line-height:1.54}
+#event{color:#dce9f1}
+[data-step="2"] #event{min-height:4.7em}
+.switch{display:flex;border:1px solid var(--line);border-radius:12px;padding:4px;gap:3px;background:#030d175c}
+.switch button{padding:.8em .2em;line-height:1.28;flex:1;font-size:.96em;font-weight:700;border-radius:8px;color:#c1d5df}
+.switch button:hover,.tides button:hover{background:#e5f7ff15}
+.switch button[aria-pressed=true]{background:#dff5ff;color:#092636}
+.switch button b{display:block;font-size:.94em;margin-top:.3em;font-weight:650}
+.impact,.levels,.keys,.tides{display:grid;grid-template-columns:repeat(3,1fr);gap:1em;margin-top:1.25em;line-height:1.38;color:var(--soft);font-size:.96em}
+.levels{grid-template-columns:1fr 1fr;padding:1em 0;border-block:1px solid var(--line);margin:.7em 0 1.4em}
+.levels b,.impact b,.tides b{display:block;font-size:1.85em;line-height:1.18;color:var(--ink);letter-spacing:-.03em}
+.levels b{margin-top:.18em}
+.impact b{font-size:2.05em;margin-bottom:.25em}
+.impact span:nth-child(2) b{color:#ff8269}
+.keys{display:flex;gap:.45em;justify-content:space-between;margin-top:.55em;font-size:.92em;color:#d4e4eb}
+.spot{margin-right:.45em}
+.tidecap{display:flex;justify-content:space-between;align-items:center;font-size:1.08em}
+.tidecap output{color:#6bdeff;font-weight:750}
+.chart{margin-top:.55em;position:relative}
+.chart svg{width:100%;font-size:12px;font-weight:650}
+.chart input{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;opacity:0}
+.chart:focus-within{outline:2px solid #fff;outline-offset:3px}
+.tides{border-top:1px solid var(--line);gap:0}
+.tides button{padding:.8em 0 0}.tides b{font-size:1.15em;margin:.22em 0}
+.safe{justify-content:start;padding:.92em 0;gap:1em}
+.safe .ico:first-child{color:var(--aqua);width:1.64em;height:1.64em}.safe .ico:last-child{margin-left:auto}
+.safe strong{font-size:1.58em;font-weight:800;color:#ff916a}.safe:last-child .ico{color:var(--hot)}
+a.safe:hover{color:white}
+.flag,.tag.zone{pointer-events:auto}
+.emph{border-color:white!important;box-shadow:0 0 0 3px #ffffff59}.subdued{opacity:.59}
+.drop{position:absolute;height:16px;width:1px;transform:rotate(12deg);background:linear-gradient(transparent,#bceaff);animation:rain 1.3s linear infinite}
+@keyframes rain{from{transform:translate(13px,-75px) rotate(12deg);opacity:0}25%,80%{opacity:.85}to{transform:rotate(12deg);opacity:0}}
+.paused :is(.flow,.drop,.pin i:after){animation-play-state:paused}
+.fallback #scene{cursor:default;touch-action:pan-y}.fallback .hint svg{display:none}
+:is([data-step="2"],[data-step="4"],[data-step="5"],[data-step="6"]) #scene{mask-image:linear-gradient(90deg,transparent 0%,#000 20%,#000 94%,transparent 100%),linear-gradient(0deg,transparent 0%,#000 25%,#000 88%,transparent);mask-composite:intersect}
+[data-step="6"] #scene{mask-image:linear-gradient(90deg,transparent 0%,#000 20%,#000 100%),linear-gradient(0deg,transparent 0%,#000 23%,#000 98%);mask-composite:intersect}
+:is([data-step="2"],[data-step="4"],[data-step="5"],[data-step="6"]) :is(#legend,.hint,.compass){text-shadow:0 1px 5px #06141a;color:#cde4ef}
+dialog{background:#0b202f;color:var(--ink);padding:0;max-width:min(660px,92vw);width:100%;border-radius:22px;border:1px solid var(--line);overflow:hidden;box-shadow:0 16px 76px #0008}
+dialog::backdrop{background:#020a11be;backdrop-filter:blur(7px)}
+.modalhead{padding:1.35em 1.8em;justify-content:space-between;border-bottom:1px solid var(--line);gap:1em}
+.modalhead h2{font-size:1.55em;letter-spacing:-.04em}.modalhead button{font-size:.8em;flex:none}
+.notes{max-height:65svh;overflow:auto;overscroll-behavior:contain;padding:0 2em 2em;font-size:15px;color:#c1d6e0;line-height:1.6}
+.notes h3{margin-top:1.25em;letter-spacing:-.02em;color:var(--ink)}
+.notes p{margin-top:.55em}
+.notes a{color:var(--aqua);font-weight:650}.notes a:hover{text-decoration:underline}
+.links{gap:1.5em;margin-top:1.3em;flex-wrap:wrap}
+.links a{gap:.4em}.links .ico{width:1em}
+@media(min-width:1650px){#view{--me:3.75vw}.maptools button{width:50px;height:50px}.compass{width:76px}.pin{width:32px;height:32px}}
+@media(max-height:800px) and (min-width:901px){
+ :root{--space:2.6vh}
+ .eyebrow{margin-bottom:1.8vh}
+ #app:not([data-step="0"]) .story #data{margin-top:1.8vh;font-size:13px}
+ #app:not([data-step="0"]) .controls{margin-top:2.3vh}
+ #txt{margin-top:1.8vh;line-height:1.53}
+ .controls{font-size:14px}.note{margin-top:.8em}
+ .source,.zones>*:not(.tablehead){padding:.49em 0}.risks .choice{padding:.46em 0 .58em}
+ nav{padding-bottom:1.6vh}#chapters button{height:clamp(57px,8.8svh,70px)}
+ .chart svg{max-height:114px}.tides{margin-top:.65em}
+}
+@media(max-width:1180px){
+ :root{--edge:3.1vw;--pad:4vw;--side:max(330px,33vw)}
+ #chapters button{gap:.43em;font-size:12.5px}
+ .stats,.stats>div+div{font-size:13.5px}
+ #legend{left:10%;gap:1.3em}
+ .hint,#legend{font-size:11.5px}
+ .maptools button{width:37px;height:37px}.compass{width:58px}
+ #view{--me:2.4vw}
+ .pin{--lift:13px}#data{font-size:13px}
+ #ttl{font-size:clamp(33px,3.5vw,41px)}
+ [data-step="0"] #ttl{font-size:clamp(44px,4.6vw,52px)}
+ #app[data-step="0"] #txt{font-size:16px}
+}
+@media(min-width:901px) and (max-width:1040px){
+ #chapters button{flex-direction:column;font-size:12px;gap:.3em;height:74px}
+ #legend{left:9%}#app:not([data-step="0"]) .hint{display:none}
+ .controls{gap:.6em}.cta{margin-right:.15em}
+}
+@media(max-width:900px){
+ :root{--edge:5vw;--pad:6vw;--space:18px}
+ #app{display:flex;flex-direction:column;min-height:100svh;overflow:clip;background:radial-gradient(ellipse at 55% 22%,#103547,transparent 44%),var(--bg)}
+ header{height:64px;gap:1em;flex:none}.guide{font-size:13px;padding-left:1em}
+ h1{font-size:23px}.logo{width:33px}.brand{gap:.48em}
+ main{display:flex;flex-direction:column;flex:1}
+ #view{--me:3.3vw;position:relative;inset:auto;width:100%;height:clamp(320px,min(51svh,67vw),560px);flex:none}
+ article{padding:10px var(--pad) 24px;width:100%;max-width:700px}
+ .eyebrow{margin-bottom:10px;font-size:11px}
+ [data-step="0"] #ttl,#ttl{font-size:clamp(30px,5.6vw,44px);line-height:1.1;letter-spacing:-.048em;text-wrap:pretty}
+ #ttl br{display:none}#ttl br+span:before{content:' '}
+ #txt,#app[data-step="0"] #txt{font-size:16px;line-height:1.56;margin-top:12px;max-width:none}
+ .stats{gap:24px}.stats>div{display:flex;align-items:center;font-size:14px;gap:.65em}
+ .stats>div+div{padding-left:24px}.stats b{font-size:31px;margin:0}
+ .controls,#app:not([data-step="0"]) .controls{margin-top:22px}
+ #data,#app:not([data-step="0"]) #data{font-size:14px;margin-top:18px}
+ .controls{font-size:14px}.cta{min-width:12em}.round{width:3.4em;height:3.4em}
+ #view #scene{mask-image:linear-gradient(0deg,transparent 0%,#000 22%,#000 97%,transparent);mask-composite:add}
+ .compass{width:48px;top:3%;margin-right:-4px}
+ #legend{left:6%;bottom:4%;font-size:12px}.hint{bottom:4%;font-size:12px}
+ .maptools{gap:6px;top:51%}.maptools>*{border-radius:10px}
+ nav{position:sticky;bottom:0;width:100%;padding:0 0 max(5px,env(safe-area-inset-bottom));background:#07141ef7;box-shadow:0 -1px 0 #92c7ff25;backdrop-filter:blur(10px)}
+ #chapters{display:flex;position:relative;gap:.56em;overflow:auto;scrollbar-width:none;padding:0 5vw}
+ #chapters li{flex:none}#chapters button{padding:6px 6px 0;min-width:80px;height:67px;display:flex;flex-direction:column;gap:.3em;font-size:12px}
+ #chapters button .ico{width:20px;height:20px}
+ .tides{font-size:14px}.chart svg{max-height:155px}
+ [data-step="2"] #event{min-height:3em}
+ #pop{font-size:13px}
+}
+@media(max-width:695px){
+ .guide{display:none}#info{font-size:11px;gap:.5em}#info .ico:first-child{display:none}
+ .open{font-size:12px;padding:.65em 1em;gap:.5em}
+ #view{height:clamp(285px,min(43svh,77vw),405px)}
+ #legend{font-size:11.5px;max-width:90%;gap:1.8em;bottom:4.4%}
+ .hint{display:none}.city{font-size:11px}.sea{font-size:13px}
+ .tag,.node,.flag{font-size:11px;padding:.45em .65em;line-height:1.32;border-radius:7px}
+ .measure{width:22px}.ring{height:9px;border-width:2px}.ring em{font-size:10px;left:calc(100% + .38em)}
+ .base{height:13px}
+ #app[data-step="0"] #ttl{font-size:clamp(30px,6.7vw,39px)}
+ .maptools button{width:34px;height:34px}.maptools button .ico{width:17px}
+ .pin{--lift:10px;width:20px;height:20px}.pin i{width:7px;height:7px;border-width:1px}
+ .pin:after{width:8px;height:5px;top:calc(50% + var(--lift) - 3.5px)}
+ .pin:before{width:1px}
+}
+@media(max-width:525px){
+ header{height:58px}.brand{gap:.42em}.logo{width:28px}h1{font-size:21px}
+ .open{font-size:11.5px;padding:.66em 1em}#info{font-size:16px;min-width:35px;justify-content:center}
+ #info span{display:none}#info .ico:last-child{height:1.28em;width:1.28em;opacity:1}
+ .toptools{gap:.6em}
+ .maptools{top:12px;right:var(--edge);transform:none;display:flex;gap:6px}
+ .compass{left:var(--edge);top:8px;width:43px}#zoom{display:flex}
+ #out{border:0;border-left:1px solid var(--line)}
+ .maptools button{width:33px;height:33px}
+ #view{height:clamp(280px,76vw,370px)}
+ #legend{font-size:11px;max-width:92%;gap:1.25em}
+ .city{font-size:10.5px}.sea{font-size:11px}
+ .pin{width:18px}
+ article{padding-top:12px;padding-bottom:22px}
+ .eyebrow{position:relative}.eyebrow:after{content:'19 déc. 2026';position:absolute;right:0;color:#b1c8d6;letter-spacing:0;font-weight:550;text-transform:none;font-size:12px}
+ #app[data-step="0"] #ttl,#ttl{font-size:clamp(29px,7.36vw,37px)}
+ #app[data-step="0"] #ttl br{display:block}
+ #txt,#app[data-step="0"] #txt{font-size:15px;line-height:1.53}
+ .stats{gap:1em}.stats>div,.stats>div+div{font-size:12px;gap:.6em}.stats>div+div{padding-left:1.35em}
+ .stats b{font-size:28px}
+ .controls{gap:.65em}.cta{margin-right:auto;min-width:0;padding:0 1.3em}
+ .controls,#app:not([data-step="0"]) .controls{margin-top:19px}
+ #chapters button{min-width:71px;font-size:11.5px;height:61px}
+ #data,#app:not([data-step="0"]) #data{font-size:13px;margin-top:16px}
+ #app[data-step="2"] #event{min-height:4.75em}
+ #pop{min-width:208px;max-height:96%;overflow:auto}
+ .tablehead{font-size:11px}
+ .modalhead{font-size:13px}.notes{font-size:14px;padding:0 1.6em 1.6em}
+ #app:is([data-step="4"],[data-step="5"],[data-step="1"],[data-step="3"]) .maptools{top:7px}
+ .zone{font-size:10px;letter-spacing:-.01em;padding:.4em .5em}
+}
+@media(max-width:360px){
+ .stats{gap:12px}.stats>div+div{padding-left:12px}.stats>div{gap:.5em}
+ .controls{font-size:13px}.controls .round{height:42px;width:42px}
+ #legend{font-size:10px}.keys{flex-wrap:wrap}
+ .source,.zones .choice,.risks .choice{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+/* Cadrage selon l’écran */
+#cv,#still{filter:drop-shadow(0 11px 9px #01081777)}
+#labels,#back{transition:opacity .2s}
+#scene:active #labels,#scene:active #back{transition:none}
+#scene .ring:nth-child(4) em{left:auto;right:calc(100% + .8em)}
+#scene #tmeter+.ring em{left:auto;right:calc(100% + .5em)}
+#app[data-step="6"] #scene{mask-image:linear-gradient(90deg,transparent 4%,#000 29%),linear-gradient(0deg,transparent 0%,#000 24%,#000 98%);mask-composite:intersect}
+[data-step="6"] .compass{background:#061a2580;border-radius:100%}
+#pop{max-height:calc(100% - 14px);overflow:auto}
+.paused .pin i:after,.paused .flow,.paused .drop{animation-play-state:paused}
+@media(min-width:901px){
+ #app:not([data-step="0"]) #ttl{font-size:clamp(31px,min(3.2vw,5.25svh),62px)}
+ #app:not([data-step="0"]) #txt{line-height:1.55;margin-top:1.65svh;font-size:clamp(15px,min(1.19vw,2.03svh),21px)}
+ #app:not([data-step="0"]) #data{font-size:clamp(13px,min(1.02vw,1.76vh),18px);margin-top:2svh}
+ #app:not([data-step="0"]) .eyebrow{margin-bottom:1.85svh}
+ #app:not([data-step="0"]) .controls{margin-top:2.6svh}
+ .source,.zones>*:not(.tablehead){padding:.55em 0}
+ .chart svg{max-height:16vh}
+ .note{margin-top:.85em}
+ .tides{margin-top:.72em}
+}
+@media(min-width:901px) and (max-height:755px){
+ #app:not([data-step="0"]) article{padding-block:12px}
+ #app:not([data-step="0"]) #txt{font-size:14.5px}
+ .source,.zones>*:not(.tablehead){padding:.47em 0}
+ .risks .choice{padding:.37em 0 .53em}
+ .level,.note{margin-top:.75em}
+}
+@media(min-width:901px) and (max-height:665px){
+ header{height:60px}nav{padding-bottom:4px}#chapters button{height:55px;flex-direction:row}
+ #app:not([data-step="0"]) #ttl{font-size:29px}
+ #app:not([data-step="0"]) #txt{font-size:14px;line-height:1.4}
+ #app:not([data-step="0"]) .controls{font-size:12.5px;margin-top:13px}
+ #app:not([data-step="0"]) #data{font-size:12.5px}
+ #app:not([data-step="0"]) .story #data .source,.zones>*:not(.tablehead){padding:.38em 0}
+}
+@media(max-width:900px){
+ #app[data-step="6"] #scene{mask-image:linear-gradient(0deg,transparent 0%,#000 25%,#000 100%)}
+ #app:not([data-step="0"]) #view{height:clamp(245px,32svh,410px)}
+ #app:not([data-step="0"]) #ttl{font-size:clamp(26px,5.25vw,36px);line-height:1.1}
+ #app:not([data-step="0"]) #data{margin-top:13px}
+ #app:not([data-step="0"]) #txt{font-size:15px;line-height:1.48}
+ .source,.zones>*:not(.tablehead){padding:.44em 0}
+ .risks .choice{padding:.4em 0 .62em}
+ .tides{margin-top:.65em}
+ #app:not([data-step="0"]) .controls{margin-top:16px}
+ #app:not([data-step="0"]) article{padding-bottom:16px}
+ #app:not([data-step="0"]) .chart svg{max-height:120px}
+}
+@media(max-width:525px){
+ #app:not([data-step="0"]) #view{height:clamp(244px,30.5svh,290px)}
+ #app:not([data-step="0"]) .eyebrow{margin-bottom:7px}
+ #app:not([data-step="0"]) #txt{font-size:14.5px;line-height:1.45;margin-top:9px}
+ #app:not([data-step="0"]) article{padding-top:8px}
+ #app:not([data-step="0"]) #ttl{font-size:clamp(23px,6.45vw,30px)}
+ #app:not([data-step="0"]) #data{font-size:12.5px}
+ #app:not([data-step="0"]) .note{margin-top:.7em}
+ #app:not([data-step="0"]) .controls{font-size:13px}
+ #app[data-step="2"] #event{min-height:3.1em}
+ .levels{margin-bottom:.8em;padding:.6em 0}
+ .tides{font-size:12px;margin-top:.5em}
+ #app:not([data-step="0"]) .chart svg{max-height:95px}
+ .zone{font-size:10px}
+ .tag,.flag{font-size:10.5px}.node{font-size:10px}
+ .measure{width:21px}
+ .ring em{font-size:10px;padding:1px 5px}
+ .measure .ring:nth-child(5) em{margin-top:-3px}
+ .measure .ring:nth-child(3) em{margin-top:3px}
+ #tmeter+.ring em{margin-top:0!important}
+ .scen b{font-size:.97em}
+ .notes{line-height:1.55}
+}
+@media(max-width:525px) and (min-height:805px){
+ #app[data-step="0"] #ttl{font-size:clamp(36px,9vw,44px)}
+ #app[data-step="0"] #view{height:clamp(310px,39svh,370px)}
+ #app[data-step="0"] .eyebrow{margin-bottom:14px}
+ #app[data-step="0"] #txt{font-size:16px}
+ #app[data-step="0"] #data{margin-top:22px}
+ #app[data-step="0"] .controls{margin-top:25px}
+}
+.pin:before,.pin:after,.pin i{pointer-events:none}
+.current{stroke-linecap:round;stroke-dasharray:3 79;animation:current 4s infinite linear;opacity:.76}
+.paused .current{animation-play-state:paused}
+@keyframes current{to{stroke-dashoffset:-82}}
+#app:not([data-step="0"]) #scene:active #labels{pointer-events:none}
+@media(min-width:901px) and (max-height:665px){
+ #app[data-step="2"] #event{min-height:3em}
+}
+@media(max-width:525px){
+ #app:not([data-step="0"]) .compass{top:3px}
+ #app:not([data-step="0"]) .ring:nth-child(3) em{margin-top:0}
+}
+@media(max-width:385px){
+ #app:not([data-step="0"]) #txt{font-size:14px}
+ #app:not([data-step="0"]) .controls{margin-top:13px}
+ #app:not([data-step="0"]) #data{font-size:12px}
+ #app:not([data-step="0"]) article{padding-bottom:10px}
+ #app:not([data-step="0"]) .chart svg{max-height:91px}
+}
+
+#speed{height:3.1em;background:#102936;color:#fff;border-radius:1.6em;border:1px solid #b2d6ef55;padding:0 .65em;cursor:pointer;font:700 .94em Manrope,Arial,sans-serif}
+#speed:focus-visible{outline:2px solid #fff}
+#app .controls{gap:clamp(5px,.72vw,12px)}
+#app .controls .cta{margin-right:0;min-width:0;padding-inline:1.2em}
+#app #cv,#app #still{filter:none}
+#labels,#back{transition:opacity .1s}
+.maptools>*,nav{backdrop-filter:none}
+#app .pin i:after{animation:none}
+#app .pin.selected i:after{animation:echo 2s infinite}
+#app .maptools>*,#app nav{backdrop-filter:none}
+@media(max-width:1050px){#app .controls .cta{padding-inline:1.04em}#speed{padding-inline:.43em}}
+@media(max-width:525px){#app .controls{gap:7px}#app .controls .cta{margin-right:auto}.controls .round{height:42px;width:42px}}
+@media(max-width:365px){#app .controls{font-size:12px;gap:4px}#app .controls .cta{padding-inline:.8em}#app .controls .round{width:37px;height:37px}#speed{padding-inline:.23em}}
+#speak{display:inline-flex;align-items:center;justify-content:center;gap:.45em;min-height:40px;color:var(--aqua);font-weight:700}
+#speak[aria-pressed=false]{color:var(--soft)}
+#speak[aria-pressed=true] .silent,#speak[aria-pressed=false] .speaking{display:none}
+#speed{font-variant-numeric:tabular-nums;padding-inline:.6em}
+#speak .ico{width:21px;height:21px}
+#speak:hover{color:white}
+.notes summary{cursor:pointer;color:var(--aqua);font-weight:700;margin:1.2em 0 .4em}
+.notes small{display:block;color:#a6bbc9;margin-top:1.5em}
+#app .controls{gap:clamp(6px,.65vw,12px)}
+@media(max-width:1100px){
+ #app .controls .cta{padding-inline:.9em}
+ #speed{padding-inline:.32em}
+ #app .controls .round{height:42px;width:42px}
+}
+@media(max-width:855px){.guide,#speak span{display:none}}
+@media(max-width:525px){#speak{width:31px}.toptools{gap:.25em}.controls .cta{padding-inline:.82em}#app .controls{font-size:13px}}
+@media(max-width:378px){#app .controls .round{width:36px;height:36px}#app .controls{font-size:12px;gap:4px}#app .controls .cta{padding-inline:.73em}#speed{padding-inline:.17em}}
+@media(max-width:355px){header{gap:4px}.brand{gap:.2em}.brand h1{font-size:18px}.logo{width:22px}#info,#speak{min-width:28px;width:28px}.open{padding-inline:.65em}.toptools{gap:2px}}
+#app[data-step="0"] .story #txt{font-size:clamp(15px,1.21vw,21px);line-height:1.55}
+@media(max-width:1010px){.guide{display:none}.toptools{gap:1.8vw}}
+@media(max-width:730px){#info span,#info .ico:first-child{display:none}#info{font-size:16px;justify-content:center;min-width:32px}.toptools{gap:1em}}
+@media(max-width:540px){#app[data-step="0"] .story #txt{font-size:15px;line-height:1.48}.toptools{gap:5px}.toptools .open span{display:none}.toptools .open{padding:0;justify-content:center;width:34px;height:34px;font-size:15px}}
+@media(max-width:369px){.toptools{gap:1px}header{gap:4px}#info,#speak{min-width:28px;width:28px}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></symbol>
+<symbol id="i-external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="i-contract" viewBox="0 0 24 24"><path d="M9 4v5H4m11-5v5h5M9 20v-5H4m11 5v-5h5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+<symbol id="i-rotate" viewBox="0 0 24 24"><path d="M6 13 3 16 1 12M4.6 8.6C6.5 7.6 9 7 12 7c5.8 0 10.5 2.3 10.5 5.3s-4.7 5.4-10.5 5.4c-4.1 0-7.4-1.1-9-3M12 3.2v9"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6.5 4.5q0-2 2-1l12 7.3q1.6 1.2 0 2.4l-12 7.3q-2 1-2-1Z" stroke="none" fill="currentColor"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+<symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="m2 6 6.5-3 7 3L22 3v15l-6.5 3-7-3L2 21zM8.5 3v15m7-12v15"/></symbol>
+<symbol id="i-data" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 4 16 4 16 0v-13M4 12c0 4 16 4 16 0"/></symbol>
+<symbol id="i-station" viewBox="0 0 24 24"><circle cx="12" cy="10" r="2"/><path d="M12 12v9m-4 0h8M7.6 14a6 6 0 0 1 0-8.1m8.8 8.1a6 6 0 0 0 0-8.1M5 17A10 10 0 0 1 5 3m14 14a10 10 0 0 0 0-14"/></symbol>
+<symbol id="i-rain" viewBox="0 0 24 24"><path d="M5 14A4 4 0 0 1 6 6a6 6 0 0 1 11.6 1A3.5 3.5 0 0 1 19 14M9 12l-2 4m7-4-2 4m-2 2-1.5 3m7-4-1.5 3"/></symbol>
+<symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 6q2.5 3 5 0t5 0 5 0 5 0M2 12q2.5 3 5 0t5 0 5 0 5 0M2 18q2.5 3 5 0t5 0 5 0 5 0"/></symbol>
+<symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 3v17h18M6 14l5-6 4 3 6-7m0 5V4h-5"/></symbol>
+<symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5m-9 5v10m-4.5-17L16 10"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5.4 4 9 8 11 4-2 8-5.6 8-11V5ZM8.5 11.8l2.4 2.4 4.8-5"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M7 3H4Q2 3 3 7c1 7 7 13 14 14q4 1 4-1v-4l-6-2-2 2a14 14 0 0 1-5-5l2-2Z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+</defs></svg>
+<div id="app">
+<header>
+  <div class="brand"><svg class="logo" viewBox="0 0 42 36" aria-hidden="true"><path d="M3 11Q10 1 21 8T39 5M3 20Q10 10 21 17T39 14M3 29Q10 19 21 26T39 23" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><h1>Crues <span>22</span></h1></div>
+  <div class="guide">Visite guidée</div>
+  <div class="toptools">
+    <button id="speak" type="button" aria-label="Narration française" aria-pressed="true" title="Couper la voix">
+    <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="speaking" d="M15.5 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/><path class="silent" d="m16 9 6 6m-6 0 6-6"/></svg><span>Voix</span></button>
+    <button id="info" aria-label="Données de démonstration du 19 décembre 2026, sources et méthode" title="Données, sources et méthode"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg><span>Démo du 19 déc. 2026</span><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg></button>
+    <a class="open" aria-label="Ouvrir Crues 22" href="/"><span>Ouvrir Crues 22</span> <svg class="ico" aria-hidden="true"><use href="#i-external"/></svg></a>
+  </div>
+</header>
+<main id="stage">
+  <div id="view" aria-label="Carte interactive des Côtes-d’Armor" role="region">
+    <div class="grid"></div>
+    <div id="scene">
+      <canvas id="cv" aria-hidden="true"></canvas>
+      <img alt="" id="still" hidden>
+      <div id="back"></div>
+      <div id="labels"></div>
+    </div>
+    <div class="compass" aria-hidden="true"><svg viewBox="-35 -35 70 70"><g id="north">
+      <text x="0" y="-24" text-anchor="middle" fill="currentColor" font-size="11" font-weight="800">N</text>
+      <circle r="21" cy="5" stroke="currentColor" fill="none" opacity=".6" stroke-width=".8" stroke-dasharray="1 3.125"/>
+      <path d="M0 -12L7 18 0 13 -7 18Z" fill="#ecf8ff"/><path d="M0 -12L7 18 0 13Z" fill="#ff8056"/>
+      <path d="M-25 5h7m36 0h7M0 24v5" stroke="currentColor" stroke-width="1"/></g></svg></div>
+    <div class="maptools">
+      <div id="zoom"><button id="in" title="Zoom avant" aria-label="Zoom avant"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button><button id="out" title="Zoom arrière" aria-label="Zoom arrière"><svg class="ico" aria-hidden="true"><use href="#i-minus"/></svg></button></div>
+      <button id="reset" title="Recentrer la carte" aria-label="Recentrer la carte"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg></button>
+      <button id="full" title="Plein écran (F)" aria-label="Plein écran"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></button>
+    </div>
+    <div id="legend"></div>
+    <div class="hint"><svg class="ico" aria-hidden="true"><use href="#i-rotate"/></svg><span id="hint">Glisser pour tourner</span></div>
+    <section id="pop" hidden aria-label="Détail de la station"><button id="dismiss" aria-label="Fermer la fiche"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button><div id="detail"></div></section>
+  </div>
+  <article>
+    <div class="story">
+      <div class="eyebrow"><span id="num">Étape 01</span><span class="over">/</span><span class="over">08</span></div>
+      <div id="copy">
+        <h2 id="ttl" aria-live="polite"></h2>
+        <p id="txt"></p>
+        <div id="data"></div>
+      </div>
+      <div class="controls">
+        <button id="play" class="cta"></button>
+        <select id="speed" title="Vitesse de lecture" aria-label="Vitesse de lecture">
+<option value=".9">0,9×</option><option value="1">1×</option><option value="1.25" selected>1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select>
+<button id="prev" class="round" title="Étape précédente (←)" aria-label="Étape précédente"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg></button>
+        <button id="next" class="round" title="Étape suivante (→)" aria-label="Étape suivante"><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></button>
+      </div>
+    </div>
+  </article>
+</main>
+<nav aria-label="Étapes de la visite"><ol id="chapters"></ol></nav>
+</div>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <div class="modalhead"><h2 id="aboutTitle">Données et méthode</h2><button id="close" class="round" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="notes">
+    <h3>Le projet Crues 22</h3><p>Crues 22 est un démonstrateur développé sous licence libre. Il utilise des données en libre accès sur les crues en Côtes-d’Armor pour favoriser le développement de projets et de services innovants. Le code est sous licence EUPL-1.2. Les données restent soumises aux conditions de chaque producteur.</p><h3>Un aperçu daté du 19 décembre 2026</h3>
+    <p>Cette visite reprend les données du fichier de démonstration vers 9 h, heure de Paris. Les valeurs sont figées. Pour connaître la vigilance en cours, consultez <a href="https://www.vigicrues.gouv.fr/" target="_blank" rel="noopener">Vigicrues</a>.</p>
+    <h3>Mesures et vigilance</h3>
+    <p>Les hauteurs proviennent de Hub’Eau. La tendance porte sur trois heures. Le bulletin Vigicrues du 18 décembre à 15 h 55 classait les six tronçons en vert. Le passage au jaune à l’étape 3 est fictif. La station de Binic n’est associée à aucun tronçon dans ce fichier.</p>
+    <p>Les anneaux indiquent trois crues historiques, de la moins haute (s1) à la plus haute (s3). À Jugon-les-Lacs, s1 manque. Les repères ne déterminent pas la vigilance officielle.</p>
+    <h3>Pluie, sols et mer</h3>
+    <p>Open-Meteo fournit pluie, humidité et pression. Les couleurs du sol interpolent l’indice de cinq zones. Les critères du bulletin incluent 15 mm en une journée sur un sol à 75 % ou plus, 25 mm en une journée ou 40 mm en trois jours.</p>
+    <p>Les hauteurs de marée à Perros-Guirec se rapportent au zéro des cartes marines. La courbe relie les extrêmes d’Open-Meteo Marine recalés sur les données du SHOM. Une grande marée commence au coefficient 95. Pour le 25 décembre, le fichier indique 98 et une pleine mer à 9,69 m.</p>
+    <h3>Prévision expérimentale</h3>
+    <p>Chaque matin vers 10 h, un modèle d’apprentissage automatique estime le risque de forte crue à un et deux jours. Au test, le modèle a annoncé la veille 49 % des débuts de crue. Les cinq valeurs affichées concernent le 20 décembre, d’après le calcul du 18. Le fichier ne comportait alors aucune prévision officielle.</p>
+    <h3>Relief et simulation</h3>
+    <p>Relief IGN RGE ALTI et Terrain Tiles (SRTM, GMTED, ETOPO1), recalé sur le trait de côte IGN. Rivières du département d’après le Sandre. Bâtiments, routes et rivières de la vallée d’après l’IGN BD TOPO. Pour rendre le relief lisible, les altitudes sont amplifiées 9 fois sur le département et 2,5 fois dans la vallée.</p>
+    <p>À Belle-Isle-en-Terre, Crues 22 recense 1 534 bâtiments dans le secteur de 3,3 km de côté. Les totaux affichés reprennent les résultats du fichier source. Le relief et les contours simplifiés des bâtiments donnent une vue indicative des zones touchées. La simulation ignore la vitesse du courant, les ponts et les digues. Le plan de prévention du risque inondation (PPRi) fait foi.</p>
+    <h3>Commandes</h3>
+    <p>La visite démarre à 1,25×. Réglez la vitesse à côté du bouton de lecture. Le haut-parleur coupe ou réactive la voix. Pour écouter une étape, sélectionnez-la et appuyez sur lecture. Les flèches gauche et droite changent d’étape. La barre d’espace commande la lecture. La touche F active le plein écran si le navigateur le permet. Sur la carte 3D, faites glisser pour tourner et utilisez la molette ou deux doigts pour zoomer. Sélectionnez une station à la première étape pour lire sa mesure. Quand les repères sont très proches, la fiche regroupe plusieurs stations.</p>
+    <details><summary>Transcription de la narration</summary><h3>Le projet</h3><p>Crues 22 est un démonstrateur développé sous licence libre. Il utilise des données en libre accès sur les crues en Côtes-d’Armor pour favoriser le développement de projets et de services innovants.</p><h3>Sources</h3><p>D’où viennent ces données ? Hub’Eau fournit les hauteurs et les débits. Vigicrues publie la vigilance officielle. Pensez à vérifier l’heure de la mesure.</p><h3>Stations</h3><p>À Belle-Isle-en-Terre, la colonne indique la hauteur du Léguer. Les anneaux marquent les crues passées. Dans cet exemple fictif, seule la vigilance change. La pastille devient jaune.</p><h3>Pluie et sols</h3><p>Quand le sol est déjà gorgé d’eau, la pluie ruisselle plus vite. Ici, l’Argoat et le Centre attendent près de vingt millimètres de pluie.</p><h3>Marées</h3><p>À marée haute, la mer freine l’écoulement des rivières. À Perros-Guirec, la pleine mer atteint huit mètres seize à treize heures trente-six.</p><h3>Prévisions</h3><p>À Pluzunet, le modèle estime à soixante-huit pour cent le risque de forte crue à deux jours. Cette prévision reste expérimentale.</p><h3>Simulation</h3><p>Observons la vallée de Belle-Isle-en-Terre. Au niveau de la crue de deux mille dix, l’eau toucherait cent soixante et onze bâtiments. Au niveau de deux mille treize, ce serait cent quatre-vingt-neuf. Et pour la crue de l’an deux mille, deux cent trente.</p><h3>Sécurité</h3><p>En cas de crue, consultez Vigicrues et suivez les consignes des autorités locales. En cas de danger immédiat, appelez le cent douze.</p></details><small>Voix de synthèse française produite avec Piper et le modèle SIWIS. <a href="https://datashare.is.ed.ac.uk/handle/10283/2353" target="_blank" rel="noopener">Corpus SIWIS</a> sous licence <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</small><div class="links"><a href="/notice">Notice du site</a><a href="/relief/">Carte 3D du site <svg class="ico" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  </div>
+</dialog>
+<audio id="reader" preload="auto" src="visite.mp3"></audio>
+<noscript>Activez JavaScript pour parcourir la carte interactive de Crues 22.</noscript>
+<!--
+The MIT License
+
+Copyright © 2010-2021 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
+<script src="three.min.js"></script>
+<script src="donnees.js"></script>
+<script>
+(()=>{
+'use strict';
+const D=window.CRUES22_VISITE;
+const stills=["0","1","2","3","4","5","6-0","6-1","6-2","6-3","7"];
+const $=id=>document.getElementById(id);
+const voice=$('reader'),speak=$('speak');
+const offsets=[0, 10.10408, 18.15224, 28.64802, 36.58244, 44.46353, 51.82099, 64.93813, 72.86117],cues=[[0.08], [0.09, 1.387, 3.38], [0.09, 3.635, 5.443], [0.09, 3.466], [0.09, 3.298], [0.09, 4.871], [0.09, 2.234, 6.737, 9.93], [0.09, 4.601]];
+let rate=Number($('speed').value),fallbackClock=false;
+function speed(){rate=Number($('speed').value);voice.playbackRate=rate;voice.preservesPitch=true}
+speed();$('speed').onchange=speed;
+speak.onclick=()=>{
+ voice.muted=!voice.muted;
+ speak.setAttribute('aria-pressed',String(!voice.muted));
+ speak.title=voice.muted?'Activer la voix':'Couper la voix'
+};
+function voiceFailed(){
+ if(!playing)return;
+ fallbackClock=true;
+ speak.setAttribute('aria-pressed','false');
+ speak.title='Audio indisponible sur ce navigateur';
+ speed();
+}
+voice.addEventListener('ended',()=>{if(playing){if(index!==7)go(7,false);elapsed=steps[7][4];finished=true;pause()}});
+voice.addEventListener('error',voiceFailed);
+function startVoice(){
+ const t=offsets[index]+elapsed;
+ fallbackClock=false;
+ if(voice.error){voiceFailed();return}
+ if(Math.abs(voice.currentTime-t)>.035)voice.currentTime=t;
+ speed();voice.play().catch(e=>{if(e.name!=='AbortError')voiceFailed()});
+}
+const icon=k=>'<svg class="ico" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
+const fr=(x,d=2)=>Number(x).toFixed(d).replace('.',',');
+const pct=v=>Math.round(100*v)+' %';
+const pad=n=>String(n).padStart(2,'0');
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const ZN=D.R.zones,st=D.R.st,BI=st.find(s=>s.c==='J223301001');
+const top5=[...st].sort((a,b)=>b.p-a.p).slice(0,5);
+const short=s=>s.r.replace(' aval Kerné-Uhel','');
+const scenario=[
+ ['Mesure',.718,'Mesure du 19 décembre 2026 à 9 h 10',1,0,1.9],
+ ['2010',2.18,'Crue du 28 février 2010 · Tempête Xynthia',171,134,38.9],
+ ['2013',2.45,'Crue du 24 décembre 2013',189,164,43],
+ ['2000',2.95,'Crue du 12 décembre 2000 · Record connu',230,198,48.8]
+];
+const steps=[
+ ['map','Le projet','Les crues en <br>Côtes-d’Armor','Crues 22 est un <strong>démonstrateur développé sous licence libre</strong>. Il utilise des <strong>données en libre accès</strong> pour favoriser le développement de projets et de services innovants.',15],
+ ['data','Sources','D’où viennent les données ?','Crues 22 rassemble les données de plusieurs services. L’heure de chaque mesure permet de savoir si elle est récente.',19],
+ ['station','Stations','Lire une station','La colonne indique la hauteur du Léguer à <strong>Belle-Isle-en-Terre</strong>. Les anneaux marquent trois crues passées. Vigicrues détermine la couleur de la pastille au sol.',23],
+ ['rain','Pluie et sols','Pluie et ruissellement','Sur un sol très humide, la pluie rejoint plus vite la rivière. Le bulletin signale les zones qui attendent au moins <strong>15 mm</strong> de pluie sur un sol à <strong>75 %</strong> ou plus.',20],
+ ['waves','Marées','L’effet des marées','À marée haute, le Léguer s’écoule moins vite. Le 19 décembre, malgré un coefficient de 47, la basse pression surélève la mer d’environ <strong>40 cm</strong>.',20],
+ ['trend','Prévisions','Prévoir à 48 heures','Le 18 décembre, le modèle expérimental estimait à <strong>68 %</strong> le risque de forte crue à Pluzunet le 20. Les prévisions de Vigicrues restent prioritaires.',20],
+ ['cube','Simulation','Simuler une crue','Choisissez une hauteur du Léguer à <strong>Belle-Isle-en-Terre</strong> pour voir quels bâtiments l’eau pourrait atteindre dans la vallée.',25],
+ ['shield','Sécurité','En cas de crue','Crues 22 est un démonstrateur indépendant. Vigicrues publie la vigilance officielle. Une valeur manquante, un zéro ou un risque faible ne garantissent pas votre sécurité.',16]
+];
+steps.forEach((s,i)=>s[4]=offsets[i+1]-offsets[i]);
+const chapters=$('chapters');
+chapters.innerHTML=steps.map(([ico,label],i)=>`<li><button data-step="${i}" aria-label="Étape ${i+1} sur 8, ${label}"><span class="track"><i></i></span>${icon(ico)}<span>${label}</span></button></li>`).join('');
+const nav=[...chapters.querySelectorAll('button')];
+let index=0,playing=false,elapsed=0,played=false,finished=false,selected=0,hour=13.6,focusZone=-1,focusP=-1;
+const events=[[1+16/60,8.05],[7+31/60,4.27],[13.6,8.16],[20.2,3.98],[26+16/60,7.92]];
+function tideAt(h){
+ const i=events.findIndex(a=>a[0]>=h),[t,v]=events[i-1],[u,w]=events[i];return v+(w-v)*(1-Math.cos(Math.PI*(h-t)/(u-t)))/2
+}
+const stamp=h=>Math.floor(Math.round(h*60)/60)+' h '+pad(Math.round(h*60)%60);
+const tideX=h=>12+(h-6)*19.7,tideY=v=>98-(v-3.5)*12;
+function tideChart(){
+ const path=Array.from({length:181},(_,j)=>{const h=6+j/10;return (j?'L':'M')+tideX(h).toFixed(1)+' '+tideY(tideAt(h)).toFixed(1)}).join('');
+ return `<div class="tidecap"><strong>Perros-Guirec</strong><output id="tvalue"></output></div><div class="chart">
+ <svg viewBox="0 0 380 122" aria-hidden="true"><defs><linearGradient id="tfill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#4dd8ff" stop-opacity=".42"/><stop offset="1" stop-color="#4dd8ff" stop-opacity=".03"/></linearGradient></defs>
+ <path d="M12 24H367" stroke="#ff976e" stroke-dasharray="4 4"/><text x="365" y="16" text-anchor="end" fill="#ffb797">25 déc. · 9,69 m</text>
+ <path d="${path} L366.6 102H12Z" fill="url(#tfill)"/><path d="${path}" fill="none" stroke="#6bdeff" stroke-width="2.5"/>
+ ${[6,9,12,15,18,21,24].map(h=>`<text x="${tideX(h)}" y="119" fill="#b0c9d8" text-anchor="middle">${h%24} h</text>`).join('')}
+ <line id="tline" y1="26" y2="102" stroke="white" opacity=".55" stroke-dasharray="3 4"/><circle id="tdot" r="5" stroke="#6eeaff" fill="#fff" stroke-width="2"/></svg>
+ <input id="time" type="range" min="360" max="1440" step="1" aria-label="Heure de la marée le 19 décembre"></div>
+ <div class="tides">${events.slice(1,4).map(([h,v],i)=>`<button data-hour="${h}">${i===1?'Pleine':'Basse'} mer<b>${stamp(h)}</b>${fr(v)} m</button>`).join('')}</div>`
+}
+function updateHour(){
+ const x=tideX(hour),v=tideAt(hour),value=stamp(hour)+' · '+fr(v)+' m';
+ $('tdot').setAttribute('cx',x);$('tdot').setAttribute('cy',tideY(v));for(const key of ['x1','x2'])$('tline').setAttribute(key,x);
+ $('tvalue').textContent=value;$('time').value=Math.round(hour*60);$('time').setAttribute('aria-valuetext',value);
+ if($('tsea'))$('tsea').textContent=value;if($('tmeter'))$('tmeter').style.height=v/11*100+'%';
+}
+const sourceItems=[['Hub’Eau','Hauteurs et débits'],['Vigicrues','Vigilance et prévisions'],['Météo-France','Pluies intenses (APIC)'],['Open-Meteo','Pluie, sols et pression'],['Open-Meteo Marine<br>et api-maree.fr','Marées']];
+const modes=['Mesure','Crue de 2010','Vigilance fictive'];
+const ranges=['Faible','Possible','Élevé','Très élevé'];
+const category=p=>p>=.5?3:p>=.3?2:p>=.1?1:0;
+const zoneHit=z=>z.pl>=15&&z.sol>=75;
+function content(){
+ switch(index){
+ case 0:return '<div class="stats"><div><b>27</b>stations de mesure</div><div><b>6</b>tronçons surveillés</div></div>';
+ case 1:return `<div class="table">${sourceItems.map(([a,b])=>`<div class="source"><b>${a}</b><span>${b}</span></div>`).join('')}</div><p class="note">Le site actualise la page toutes les 5 minutes et signale les mesures de plus de 2 heures.</p>`;
+ case 2:return `<div class="switch">${modes.map((m,i)=>`<button data-k="${i}">${m}</button>`).join('')}</div><div id="event"></div><div class="levels"><span>Hauteur à la station<b id="gauge"></b></span><span>Vigilance du tronçon<b id="alert"></b></span></div><p class="note">Crues de référence sur le Léguer</p><div class="keys">${scenario.slice(1).map(([a,h],i)=>`<span><i class="spot" style="--c:${colors[i]}"></i>${a} · ${fr(h)} m</span>`).join('')}</div>`;
+ case 3:return `<div class="table zones"><div class="tablehead"><span>Zone</span><span>Pluie prévue</span><span>Indice du sol</span></div>${ZN.map((z,i)=>`<button class="choice" data-zone="${i}"><strong>${z.z}</strong><span>${fr(z.pl,1)} mm</span><b class="${zoneHit(z)?'wet':''}">${fr(z.sol,0)} %</b></button>`).join('')}</div><p class="note">Le 19 décembre, l’Argoat et le Centre remplissent ces critères.</p>`;
+ case 4:return tideChart();
+ case 5:return `<div class="table risks"><div class="tablehead"><span>Station et rivière</span><span>Risque le 20 déc.</span></div>${top5.map((s,i)=>`<button class="choice" data-p="${i}"><span><strong>${s.n}</strong> · ${short(s)}</span><b>${pct(s.p)}</b><i style="--w:${s.p*100}%;--c:${['#aea7d9','#c9bcff','#b093ff','#9971ff'][category(s.p)]}"></i></button>`).join('')}</div><p class="note">Lors des tests, le modèle a annoncé la veille 49 % des débuts de crue.</p>`;
+ case 6:return `<div class="switch scen">${scenario.map(([a,h],i)=>`<button data-k="${i}">${a}<b>${fr(h)} m</b></button>`).join('')}</div><div id="event"></div><div class="impact" aria-live="polite"></div><p class="note">La simulation ignore le courant, les ponts et les digues. Le PPRi fait foi.</p>`;
+ case 7:return `<div class="safety"><a class="safe" href="https://www.vigicrues.gouv.fr/" target="_blank" rel="noopener">${icon('shield')}<span>Consultez la vigilance officielle sur <b>Vigicrues</b>.</span>${icon('external')}</a><div class="safe">${icon('info')}<span>Suivez les consignes de la <b>préfecture</b> et de votre <b>mairie</b>.</span></div><div class="safe">${icon('phone')}<span>En cas de danger immédiat, appelez le <strong>112</strong>.</span></div></div>`;
+ }
+}
+const colors=['#ffcf40','#ff9135','#ff5657'];
+function setLevel(k,instant=false){
+ selected=k;
+ document.querySelectorAll('[data-k]').forEach((b,j)=>b.setAttribute('aria-pressed',j===k));
+ if(index===2){
+  $('event').textContent=['Le 19 décembre à 9 h 10, le niveau du Léguer était stable.','Au repère de février 2010, la colonne devient jaune. La pastille reste verte.','Dans cet exemple fictif, le tronçon BT13 passe en vigilance jaune et la hauteur reste à 2,18 m.'][k];
+  $('gauge').textContent=k?'2,18 m':'0,72 m';$('gauge').style.color=k?colors[0]:'#6fdcff';
+  $('alert').textContent=k===2?'Jaune':'Verte';$('alert').style.color=k===2?colors[0]:'#75e9ac';
+ }else{
+  const [,h,label,a,r,s]=scenario[k];
+  $('event').textContent=label;
+  document.querySelector('.impact').innerHTML=`<span><b>${a}</b>${a===1?'bâtiment touché':'bâtiments touchés'}</span><span><b>${r}</b>avec au moins 0,5 m d’eau</span><span><b>${fr(s,1)}</b>hectares inondés hors du lit</span>`;
+ }
+ aimLevel(index===2?scenario[k?1:0][1]:scenario[k][1],instant);
+}
+function playSync(){
+ const end=finished;
+ const title=playing?'Pause':end?'Revoir la visite':index===0&&!played?'Lancer la visite':elapsed>0?'Reprendre':'Lecture auto';
+ $('play').innerHTML=icon(playing?'pause':end?'replay':'play')+title;$('play').title=title+' (Espace)';
+ $('app').classList.toggle('paused',!playing&&played);updateBar()
+}
+function updateBar(){
+ const bar=nav[index].querySelector('.track');
+ bar.classList.toggle('static',!playing&&elapsed===0);
+ bar.firstElementChild.style.transform='scaleX('+clamp(elapsed/steps[index][4],0,1)+')';
+}
+function pause(){
+ if(!playing)return;
+ playing=false;voice.pause();playSync();
+ if(mark){level=targetLevel;mark=0;if(index===6)dirty=true;else if(index===2)updateGauge()}
+}
+function toggle(){
+ if(playing){pause();return}
+ if(gl&&!finished){if(motion)pose=motion.goal;change(look[index],650)}
+ if(finished)go(0);
+ if(autoPin===-1)hidePop();playing=true;played=true;last=performance.now();startVoice();playSync();auto();
+}
+function auto(){
+ if(index===0&&!motion){
+  const k=elapsed<2.8||elapsed>9.6?-1:elapsed<6.2?13:20;
+  if(autoPin!==k){
+   autoPin=k;hidePop();
+   if(k!==-1){
+    const button=labels.querySelector('[data-pins~="'+k+'"]');
+    if(button)openStation(button,[k],true)
+   }
+  }
+ }
+ if(index===2||index===6){
+  const k=Math.max(0,cues[index].filter(t=>t<=elapsed+.08).length-1);
+  if(k!==selected)setLevel(k);
+ }else if(index===4){hour=6+7.6*clamp(elapsed/4.4,0,1);updateHour()}
+}
+function go(i,manual=true){
+ if(i<0||i>7)return;
+ if(manual){pause();if(innerWidth<=900&&scrollY>0)window.scrollTo({top:0,behavior:'instant'})}
+ hidePop();autoPin=-1;mark=0;const old=index;index=i;elapsed=0;finished=false;focusZone=focusP=-1;
+ $('app').dataset.step=i;
+ const s=steps[i];$('num').textContent='Étape '+pad(i+1);$('ttl').innerHTML=s[2];$('txt').innerHTML=s[3];$('data').innerHTML=content();
+ if(!reduce.matches&&i!==old)$('copy').animate([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{duration:115,easing:'ease-out'});
+ $('prev').disabled=i===0;$('next').disabled=i===7;
+ nav.forEach((b,j)=>{if(j===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.classList.toggle('seen',j<i);b.querySelector('i').style.transform='scaleX(0)'});
+ const b=nav[i];chapters.scrollTo({left:b.offsetLeft-(chapters.clientWidth-b.offsetWidth)/2,behavior:reduce.matches?'instant':'smooth'});
+ if(i===2||i===6)setLevel(i===6&&!playing?1:0,true);
+ if(i===4){hour=playing?6:13.6;updateHour()}
+ playSync();enterMap(i,old);
+}
+$('play').onclick=toggle;
+$('prev').onclick=()=>go(index-1);$('next').onclick=()=>go(index+1);
+chapters.onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.step)};
+$('data').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;pause();
+ const a=b.dataset;
+ if('k' in a){setLevel(+a.k);elapsed=Math.max(0,cues[index][selected]-.06)}
+ if('hour' in a)seek(+a.hour);
+ if('zone' in a||'p' in a)emphasize(+(a.zone??a.p));
+ updateBar()
+};
+function emphasize(k){
+ if(index===3)focusZone=focusZone===k?-1:k;
+ else focusP=focusP===k?-1:k;
+ const current=index===3?focusZone:focusP;
+ document.querySelectorAll('.choice').forEach((b,j)=>b.setAttribute('aria-pressed',j===current));
+ layout();
+}
+function seek(h){hour=h;elapsed=0;updateHour();updateBar()}
+$('data').oninput=e=>{if(e.target.id==='time'){pause();seek(+e.target.value/60)}};
+$('info').onclick=()=>{pause();hidePop();$('about').showModal();document.querySelector('.notes').scrollTop=0};
+$('close').onclick=()=>$('about').close();
+$('about').onclick=e=>{if(e.target===$('about'))$('about').close()};
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('full').hidden=true}};
+$('full').hidden=!document.fullscreenEnabled;
+document.addEventListener('fullscreenchange',()=>{const f=!!document.fullscreenElement;$('full').innerHTML=icon(f?'contract':'expand');$('full').ariaLabel=$('full').title=f?'Quitter le plein écran':'Plein écran'});
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]')||e.target.matches('input,select'))return;
+ switch(e.key){
+ case 'ArrowRight':go(index+1);break;
+ case 'ArrowLeft':go(index-1);break;
+ case 'Home':go(0);break;case 'End':go(7);break;
+ case ' ':if(e.target.closest('button,a'))return;toggle();break;
+ case 'Escape':hidePop();break;
+ case 'f':case 'F':if(!$('full').hidden)$('full').click();break;
+ default:return
+ }e.preventDefault()
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();last=performance.now()});
+function unz(s,T){const raw=atob(s),u=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);return new T(u.buffer)}
+const C=h=>new THREE.Color(h);
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+
+/* ---------- projection régionale : 1 unité = 1 km ---------- */
+const LONC=-2.8,LATC=48.47,KX=111.32*Math.cos(LATC*Math.PI/180),KZ=111.32,VEX=9/1000;
+const X=lon=>(lon-LONC)*KX,Z=lat=>-(lat-LATC)*KZ;
+const RD=D.R.dem,NX=RD.nx,NY=RD.ny,[BW,BS,BE,BN]=RD.bbox;
+const eD=unz(RD.e,Int16Array);
+const E=new Float32Array(NX*NY);
+for(let j=0;j<NY;j++){let a=0;for(let i=0;i<NX;i++){a+=eD[j*NX+i];E[j*NX+i]=a*0.5}}
+function elev(lon,lat){let fx=(lon-BW)/(BE-BW)*(NX-1),fy=(BN-lat)/(BN-BS)*(NY-1);fx=Math.max(0,Math.min(NX-1.001,fx));fy=Math.max(0,Math.min(NY-1.001,fy));const i=fx|0,j=fy|0,a=fx-i,b=fy-j,g=(ii,jj)=>E[jj*NX+ii];return g(i,j)*(1-a)*(1-b)+g(i+1,j)*a*(1-b)+g(i,j+1)*(1-a)*b+g(i+1,j+1)*a*b}
+const Y=(lon,lat)=>Math.max(0,elev(lon,lat))*VEX;
+const ring=D.R.outline;
+const inDep=(lon,lat)=>{let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const[xi,yi]=ring[i],[xj,yj]=ring[j];if((yi>lat)!==(yj>lat)&&lon<(xj-xi)*(lat-yi)/(yj-yi)+xi)c=!c}return c};
+
+const R={scene:new THREE.Scene()};const L={scene:new THREE.Scene(),built:false};
+const cam=new THREE.PerspectiveCamera(38,1,0.15,2000);
+const U={uT:{value:0}};
+const FOG={uFogCol:{value:C('#0e3549')},uFogNear:{value:120},uFogFar:{value:320}};
+
+/* ---------- morceaux de shader ---------- */
+const GL_FOG=`uniform vec3 uFogCol;uniform float uFogNear,uFogFar;vec3 fogMix(vec3 c,vec3 w){float d=length(w-cameraPosition);return mix(c,uFogCol,smoothstep(uFogNear,uFogFar,d)*.85);}`;
+const NOISE=`float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}`;
+
+/* ---------- ruban posé sur une surface ---------- */
+function ribbon(pts,w,yf,keep){const P=[],I=[],S=[],Sd=[];let acc=0;
+  for(let k=0;k<pts.length;k++){const a=pts[Math.max(0,k-1)],b=pts[Math.min(pts.length-1,k+1)];let dx=b[0]-a[0],dz=b[1]-a[1];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
+    if(k)acc+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);
+    const y=yf(pts[k][0],pts[k][1]);if(keep){P.push(pts[k][0],y,pts[k][1],pts[k][0],y,pts[k][1]);Sd.push(-dz*w/2,0,dx*w/2,dz*w/2,0,-dx*w/2)}else P.push(pts[k][0]-dz*w/2,y,pts[k][1]+dx*w/2,pts[k][0]+dz*w/2,y,pts[k][1]-dx*w/2);S.push(acc,acc);
+    if(k){const o=(k-1)*2;I.push(o,o+1,o+2,o+1,o+3,o+2)}}
+  return{P,I,S,Sd}}
+function merge(parts){const P=[],I=[],S=[],Sd=[];let o=0;for(const p of parts){for(const v of p.P)P.push(v);for(const v of p.S)S.push(v);for(const v of p.Sd)Sd.push(v);for(const i of p.I)I.push(i+o);o+=p.P.length/3}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('aS',new THREE.Float32BufferAttribute(S,1));if(Sd.length)g.setAttribute('aSide',new THREE.Float32BufferAttribute(Sd,3));g.setIndex(I);return g}
+
+const LS=20,VEXL=2.5,HB=1.8;   // 1 unité = 20 m
+function buildLocal(){
+  if(L.built)return;L.built=true;
+  const M=D.L,n=M.n;
+  const zd=unz(M.z,Int16Array),hd=unz(M.hand,Uint16Array),bd=unz(M.b,Int16Array),rd=unz(M.r,Int16Array),vd=unz(M.v,Int16Array);
+  const Zm=new Float32Array(n*n);for(let j=0;j<n;j++){let a=0;for(let i=0;i<n;i++){a+=zd[j*n+i];Zm[j*n+i]=a/20}}
+  const Hm=new Float32Array(n*n);for(let k=0;k<n*n;k++)Hm[k]=hd[k]/100;
+  const ky=VEXL/LS;
+  const zAt=(xm,zm)=>{let fx=(xm-M.x0)/M.dx,fy=(zm-M.z0)/M.dz;fx=Math.max(0,Math.min(n-1.001,fx));fy=Math.max(0,Math.min(n-1.001,fy));const i=fx|0,j=fy|0,a=fx-i,b=fy-j,g=(ii,jj)=>Zm[jj*n+ii];return g(i,j)*(1-a)*(1-b)+g(i+1,j)*a*(1-b)+g(i,j+1)*(1-a)*b+g(i+1,j+1)*a*b};
+  L.yAt=(xm,zm)=>zAt(xm,zm)*ky;
+  const pos=new Float32Array(n*n*3),aH=new Float32Array(n*n),aB=new Float32Array(n*n),aUV=new Float32Array(n*n*2);
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=j*n+i,xm=M.x0+i*M.dx,zm=M.z0+j*M.dz;pos[k*3]=xm/LS;pos[k*3+1]=Zm[k]*ky;pos[k*3+2]=zm/LS;aH[k]=Hm[k];aB[k]=Zm[k]-Hm[k];aUV[k*2]=i/(n-1);aUV[k*2+1]=j/(n-1)}
+  const idx=new Uint32Array((n-1)*(n-1)*6);let q=0;for(let j=0;j<n-1;j++)for(let i=0;i<n-1;i++){const a=j*n+i,b=a+1,c=a+n,d=c+1;idx[q++]=a;idx[q++]=c;idx[q++]=b;idx[q++]=b;idx[q++]=c;idx[q++]=d}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(new THREE.BufferAttribute(idx,1));g.computeVertexNormals();
+  g.setAttribute('aH',new THREE.BufferAttribute(aH,1));g.setAttribute('aB',new THREE.BufferAttribute(aB,1));g.setAttribute('aUV',new THREE.BufferAttribute(aUV,2));
+  L.U={uRise:{value:.45}};
+  const LF={uFogCol:FOG.uFogCol,uFogNear:{value:180},uFogFar:{value:340}};
+  const terr=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,extensions:{derivatives:true},uniforms:{...U,...LF},
+    vertexShader:`attribute vec2 aUV;varying vec3 vN,vW;varying vec2 vUV;varying float vY;void main(){vN=normal;vUV=aUV;vY=position.y;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader:`varying vec3 vN,vW;varying vec2 vUV;varying float vY;${GL_FOG}${NOISE}void main(){vec3 n=normalize(vN);float dif=max(dot(n,normalize(vec3(-.5,.8,-.35))),0.);float slope=1.-n.y;
+      vec3 meadow=mix(vec3(.23,.44,.38),vec3(.52,.63,.46),vnoise(vW.xz*.08));vec3 wood=vec3(.08,.27,.25)*(.85+.3*vnoise(vW.xz*.6));
+      vec3 c=mix(meadow,wood,smoothstep(.06,.2,slope));c*=.42+.72*dif;
+      float ci=vY/(5.*${(VEXL/LS).toFixed(5)});float cl=1.-min(abs(fract(ci-.5)-.5)/max(fwidth(ci),1e-4),1.);c*=1.-.12*cl;
+      float edge=min(min(vUV.x,1.-vUV.x),min(vUV.y,1.-vUV.y));gl_FragColor=vec4(fogMix(c,vW),smoothstep(0.,.06,edge));}`}));
+  terr.renderOrder=-1;L.scene.add(terr);
+  // eau : surface = lit + montée, visible là où le terrain est plus bas
+  const water=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...U,...LF,...L.U},
+    vertexShader:`attribute float aH,aB;uniform float uRise;varying float vD;varying vec3 vW;void main(){vD=uRise-aH;vec3 p=position;p.y=(aB+uRise)*${ky.toFixed(5)}+.03;vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader:`uniform float uT;varying float vD;varying vec3 vW;${GL_FOG}${NOISE}void main(){if(vD<=0.)discard;float a=smoothstep(0.,.07,vD);vec3 c=mix(vec3(.37,.88,.97),vec3(.02,.48,.75),smoothstep(0.,1.8,vD));float r=vnoise(vW.xz*.9+vec2(uT*.35,uT*.2))*.5+vnoise(vW.xz*2.3-vec2(uT*.4,0.))*.5;c*=.9+.18*r;vec3 v=normalize(cameraPosition-vW);c=mix(c,vec3(.75,.9,.97),pow(1.-max(v.y,0.),4.)*.4);gl_FragColor=vec4(fogMix(c,vW),a*.86);}`}));
+  water.renderOrder=2;L.scene.add(water);
+  // routes et cours d’eau
+  const strips=(arr,yoff,wmul)=>{const parts=[];let k=0;while(k<arr.length){const np=arr[k],w=arr[k+1]/10*wmul;const raw=[];for(let j=0;j<np;j++)raw.push([arr[k+2+j*2]/4/LS,arr[k+3+j*2]/4/LS]);k+=2+np*2;const pts=[];for(let j=0;j<raw.length-1;j++){const a=raw[j],b=raw[j+1],m=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.8));for(let t=0;t<m;t++)pts.push([a[0]+(b[0]-a[0])*t/m,a[1]+(b[1]-a[1])*t/m])}if(raw.length)pts.push(raw[raw.length-1]);if(pts.length>1)parts.push(ribbon(pts,w/LS,(x,z)=>zAt(x*LS,z*LS)*ky+yoff))}return merge(parts)};
+  const roads=new THREE.Mesh(strips(rd,.05,1),new THREE.MeshBasicMaterial({color:'#efe9da',transparent:true,opacity:.85,depthWrite:false,side:THREE.DoubleSide}));roads.renderOrder=1;L.scene.add(roads);
+  const rivs=new THREE.Mesh(strips(vd,.04,1.15),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{...U},vertexShader:`attribute float aS;varying float vS;void main(){vS=aS;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float uT;varying float vS;void main(){float p=fract(vS*.05-uT*.25);gl_FragColor=vec4(mix(vec3(.24,.6,.85),vec3(.75,.93,1.),smoothstep(.8,1.,p)*.7),.95);}`}));
+  rivs.renderOrder=1;L.scene.add(rivs);
+  // bâtiments réels (BD TOPO), couleur selon l’eau au pied
+  const P=[],Nn=[],Hb=[],Vv=[],I=[];let o=0;let k=0;
+  while(k<bd.length){const nv=bd[k],h=bd[k+1]/10,hb=bd[k+2]/100,gz=bd[k+3]/20;const pts=[];for(let j=0;j<nv;j++)pts.push(new THREE.Vector2(bd[k+4+j*2]/4/LS,bd[k+5+j*2]/4/LS));k+=4+nv*2;
+    if(THREE.ShapeUtils.isClockWise(pts))pts.reverse();
+    const y0=gz*ky-.06,y1=gz*ky+h*HB/LS;
+    let cx=0,cz=0;for(const p of pts){cx+=p.x/nv;cz+=p.y/nv}
+    for(let j=0;j<nv;j++){const a=pts[j],b=pts[(j+1)%nv];const ex=b.x-a.x,ez=b.y-a.y,l=Math.hypot(ex,ez)||1;let nx=ez/l,nz=-ex/l;if(nx*((a.x+b.x)/2-cx)+nz*((a.y+b.y)/2-cz)<0){nx=-nx;nz=-nz}
+      P.push(a.x,y0,a.y,b.x,y0,b.y,b.x,y1,b.y,a.x,y1,a.y);for(let t=0;t<4;t++){Nn.push(nx,0,nz);Hb.push(hb)}Vv.push(0,0,1,1);I.push(o,o+1,o+2,o,o+2,o+3);o+=4}
+    const tri=THREE.ShapeUtils.triangulateShape(pts,[]);for(const p of pts){P.push(p.x,y1,p.y);Nn.push(0,1,0);Hb.push(hb);Vv.push(1.2)}for(const t of tri)I.push(o+t[0],o+t[2],o+t[1]);o+=pts.length}
+  const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));bg.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));bg.setAttribute('aHb',new THREE.Float32BufferAttribute(Hb,1));bg.setAttribute('aV',new THREE.Float32BufferAttribute(Vv,1));bg.setIndex(I);
+  L.blds=new THREE.Mesh(bg,new THREE.ShaderMaterial({uniforms:{...LF,...L.U},side:THREE.DoubleSide,
+    vertexShader:`attribute float aHb,aV;uniform float uRise;varying float vD,vV;varying vec3 vN,vW;void main(){vD=uRise-aHb;vV=aV;vN=normal;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader:`varying float vD,vV;varying vec3 vN,vW;${GL_FOG}void main(){vec3 base=vec3(.95,.92,.86);vec3 c=mix(base,vec3(1.,.61,.14),step(.0999,vD));c=mix(c,vec3(1.,.23,.17),step(.4999,vD));
+      float dif=max(dot(normalize(vN),normalize(vec3(-.5,.8,-.35))),0.);c*=.55+.5*dif+(vV>1.1?.08:0.);c*=.78+.22*min(vV,1.);gl_FragColor=vec4(fogMix(c,vW),1.);}`}));
+  L.scene.add(L.blds);
+  // secteur simulé (3,3 km)
+  const sq=[];for(const[a,b]of[[-1650,-1650],[1650,-1650],[1650,1650],[-1650,1650],[-1650,-1650]])sq.push([a,b]);
+  const sqp=[];for(let k2=0;k2<4;k2++){const[a,b]=sq[k2],[c,d]=sq[k2+1];for(let t=0;t<=60;t++){const xm=a+(c-a)*t/60,zm=b+(d-b)*t/60;sqp.push(V3(xm/LS,zAt(xm,zm)*ky+.25,zm/LS))}}
+  const sql=new THREE.Line(new THREE.BufferGeometry().setFromPoints(sqp),new THREE.LineDashedMaterial({color:0xffffff,dashSize:2.2,gapSize:1.6,transparent:true,opacity:.7}));sql.computeLineDistances();L.scene.add(sql);
+
+}
+
+/* Le contour, les rivières et le relief utilisent la même projection. */
+const points=ring.map(([lon,lat])=>[X(lon),Z(lat)]);
+const surface=(x,z)=>Y(x/KX+LONC,-z/KZ+LATC);
+const zonePoints=ZN.map(z=>[X(z.lon),Z(z.lat),z.sol]);
+function buildRegion(){
+ const tex=document.createElement('canvas'),ctx=tex.getContext('2d');
+ tex.width=2048;tex.height=1366;
+ ctx.setTransform(tex.width/160,0,0,tex.height/112,tex.width/2,tex.height/2);
+ ctx.lineCap=ctx.lineJoin='round';
+ const outline=new Path2D();
+ for(const [x,z]of points)outline.lineTo(x,z);
+ outline.closePath();ctx.fillStyle='#ff0000';ctx.fill(outline);
+ ctx.globalCompositeOperation='lighter';
+ const paths=D.R.rivers.map(r=>{
+  const p=new Path2D(),xy=r.p.map(a=>[X(a[0]),Z(a[1])]);p.moveTo(...xy[0]);
+  for(let i=1;i<xy.length-1;i++){const a=xy[i],b=xy[i+1];p.quadraticCurveTo(...a,(a[0]+b[0])/2,(a[1]+b[1])/2)}
+  p.lineTo(...xy.at(-1));return [p,[0,.36,.28,.22,.155][r.c]||.15]
+ });
+ for(const [w,a]of [[4,.065],[2.1,.16],[1,.92]]){
+   ctx.strokeStyle='rgba(0,255,0,'+a+')';for(const [p,size]of paths){ctx.lineWidth=size*w;ctx.stroke(p)}
+ }
+ ctx.strokeStyle='#0000ff';ctx.lineWidth=.27;ctx.stroke(outline);
+ const mask=new THREE.CanvasTexture(tex);mask.flipY=false;mask.anisotropy=2;
+ const pos=[],heights=[],humid=[],idx=[];
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){
+   const k=i+j*NX,x=X(BW+(BE-BW)*i/(NX-1)),z=Z(BN-(BN-BS)*j/(NY-1)),h=E[k];
+   pos.push(x,Math.max(0,h)*VEX,z);heights.push(h);
+   let v=0,t=0;for(const [a,b,s]of zonePoints){const w=1/((a-x)**2+(b-z)**2+40);t+=w;v+=s*w}humid.push(v/t);
+   if(i<NX-1&&j<NY-1&&Math.abs(x)<69&&Math.abs(z)<52)idx.push(k,k+NX,k+1,k+1,k+NX,k+NX+1);
+ }
+ const mesh=new THREE.BufferGeometry();
+ for(const [n,p,c]of [['position',pos,3],['aH',heights,1],['aSoil',humid,1]])mesh.setAttribute(n,new THREE.Float32BufferAttribute(p,c));
+ mesh.setIndex(idx);mesh.computeVertexNormals();
+ R.un={uMask:{value:mask},uSoil:{value:0}};
+ const mat=new THREE.ShaderMaterial({uniforms:R.un,extensions:{derivatives:true},vertexShader:`
+  attribute float aH,aSoil; varying vec3 vN,vP; varying float h,s;
+  void main(){vP=position;vN=normal;h=aH;s=aSoil;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D uMask;uniform float uSoil;
+ varying vec3 vN,vP;varying float h,s;
+ void main(){
+   vec3 m=texture2D(uMask,vP.xz/vec2(160.,112.)+.5).rgb;
+   if(m.r<.42&&m.b<.32)discard;
+   vec3 n=normalize(vN);
+   float hill=clamp(dot(n,normalize(vec3(-.69,.55,-.56))),-.3,1.);
+   float light=.48+.92*hill;
+   float ao=clamp(dot(n,vec3(0.,1.,0.)),0.,1.);
+   vec3 a=mix(vec3(.10,.36,.35),vec3(.20,.46,.37),smoothstep(0.,90.,h));
+   a=mix(a,vec3(.48,.60,.39),smoothstep(90.,280.,h));
+   a=mix(a,vec3(.76,.73,.51),smoothstep(275.,360.,h));
+   vec3 soil=mix(vec3(.95,.74,.15),vec3(.94,.43,.12),smoothstep(60.,76.,s));
+   soil=mix(soil,vec3(.8,.21,.17),smoothstep(76.,92.,s));
+   a=mix(a,soil,.85*uSoil);
+   float ci=h/40.;float contour=1.-clamp(abs(fract(ci+.5)-.5)/max(fwidth(ci)*.88,.001),0.,1.);
+   a=a*light*(.67+.33*ao)*(1.-contour*.14)+vec3(.0,.038,.061);
+   a+=vec3(.07,.054,.03)*smoothstep(.78,1.,hill);
+   a=mix(a,vec3(.02,.37,.69),smoothstep(.0,.2,m.g)*.73);
+   a=mix(a,vec3(.24,.87,1.),smoothstep(.08,.65,m.g));
+   a=mix(a,vec3(.75,.99,1.),smoothstep(.78,1.,m.g)*.55);
+   a=mix(a,vec3(.68,.95,.85),m.b*.78);
+   gl_FragColor=vec4(a,1.);
+ }`});
+ R.scene.add(new THREE.Mesh(mesh,mat));
+ // Coupe verticale du relief, le long de la limite départementale.
+ const wall=[],attrs=[],ix=[];let k=0;
+ for(let i=0;i<points.length;i++){
+   const [x,z]=points[i],[bx,bz]=points[(i+1)%points.length],dx=bx-x,dz=bz-z,dist=Math.hypot(dx,dz)||.01;
+   const n=Math.ceil(dist/.22),side=.45+.55*(dx*.5+dz*.8)/dist;
+   for(let j=0;j<=n;j++){
+     const a=x+dx*j/n,b=z+dz*j/n,y=surface(a,b);
+     wall.push(a,y+.022,b,a,-3.35,b);attrs.push(1,side,0,side);
+     if(j)ix.push(k-2,k-1,k,k,k-1,k+1);k+=2;
+   }
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(wall,3));geo.setAttribute('a',new THREE.Float32BufferAttribute(attrs,2));geo.setIndex(ix);
+ R.scene.add(new THREE.Mesh(geo,new THREE.ShaderMaterial({side:THREE.DoubleSide,
+ vertexShader:`attribute vec2 a;varying vec2 v;varying float h;void main(){v=a;h=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec2 v;varying float h;void main(){
+ vec3 c=mix(vec3(.025,.1,.15),vec3(.08,.29,.31),v.x)*(.55+v.y*.74);
+ c+=vec3(.015,.05,.05)*step(.82,fract(h*1.35));
+ c+=vec3(.25,.55,.49)*smoothstep(.93,.999,v.x)+vec3(.06,.22,.25)*(1.-smoothstep(.0,.055,v.x));
+ gl_FragColor=vec4(c,1.);}`})));
+}
+
+const view=$('view'),scene=$('scene'),cv=$('cv'),labels=$('labels'),back=$('back'),pop=$('pop');
+const coordinates=(lon,lat,dy=0)=>V3(X(lon),Y(lon,lat)+dy,Z(lat));
+const stationPos=st.map(s=>coordinates(s.lon,s.lat));
+const cities=[['Saint-Brieuc',48.514,-2.765],['Lannion',48.732,-3.456],['Guingamp',48.562,-3.15],['Dinan',48.455,-2.05],['Loudéac',48.178,-2.754],['Rostrenen',48.235,-3.317],['Paimpol',48.778,-3.049],['Lamballe',48.469,-2.517]];
+const look=[
+ [0,0,3,144,6,48],
+ [0,4,1,153,0,27],
+ [X(BI.lon),Y(BI.lon,BI.lat)+3,Z(BI.lat),60,16,34],
+ [0,0,3,148,3,58],
+ [-36,0,-29,71,-8,47],
+ [-33,0,2,91,9,55],
+ [2,3,-2,99,205,44],
+ [0,0,3,148,-5,52]
+];
+let W,H,K,centerX,centerY,gl=null,dirty=true,pose=look[0].slice(),motion=null,targetLevel=0,level=0,localLevel=0,mark=0;
+const tmp=new THREE.Vector3();
+const merc=(v)=>{tmp.copy(v).project(cam);return [(tmp.x*.5+.5)*W,(.5-tmp.y*.5)*H]};
+const scale=n=>n*clamp(W/950,.68,1.3);
+const XY=(node,x,y)=>{node.style.left=x+'px';node.style.top=y+'px';return node};
+const node=(text,cls,x,y,button=false)=>{
+ const el=document.createElement(button?'button':'div');el.className=cls;el.innerHTML=text;
+ XY(el,x,y);labels.appendChild(el);return el
+};
+const legendItem=(content,label)=>'<span class="key">'+content+label+'</span>';
+const key=(c,name)=>legendItem('<i style="--c:'+c+'"></i>',name);
+const stream=legendItem('<svg class="stream" viewBox="0 0 32 12"><path d="M1 9C10 -6 22 17 31 2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/></svg>','Cours d’eau');
+const legends=[
+ legendItem('<i class="light"></i>','Station de mesure')+stream,
+ key('#69eed5','Flux de données'),
+ key('#6fdcff','Hauteur d’eau')+key('#75e9ac','Vigilance du tronçon'),
+ key('#ecbf4d','Sol humide')+key('#f26935','Sol très humide'),
+ key('#6fdcff','Marée du 19 décembre')+key('#ff9067','Pleine mer de Noël'),
+ key('#bc9afa','Risque de forte crue · Modèle expérimental'),
+ key('#ffad38','Bâtiment touché')+key('#ff6253','Au moins 0,5 m d’eau'),
+ key('#72e2ae','Vigilance verte le 18 décembre à 15 h 55')
+];
+let boot=true,offline=false;
+function fallback(){
+ gl=null;offline=true;$('app').classList.add('fallback');cv.hidden=true;$('still').hidden=false;
+ $('hint').textContent='Vue fixe du relief';$('in').parentElement.hidden=true;$('reset').hidden=true;
+ pose=look[index].slice();motion=null;dirty=true;
+}
+let renderer=null;
+function flatView(){
+ gl=null;cv.hidden=true;$('still').hidden=false;
+ pose=look[index].slice();motion=null;dirty=true;
+}
+function explore(){
+ if(offline)return false;
+ if(gl){try{if(index===6)buildLocal();else if(!R.un)buildRegion();return true}catch{fallback();return false}}
+ try{
+  if(!renderer){
+   const options={alpha:true,antialias:false,powerPreference:'high-performance'};
+   const context=cv.getContext('webgl2',options)||cv.getContext('webgl',options);
+   if(!context)throw Error('WebGL');
+   renderer=new THREE.WebGLRenderer({canvas:cv,context,...options});
+   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.3));
+  }
+  if(index===6){if(!L.built)buildLocal()}
+  else if(!R.un)buildRegion();
+  gl=renderer;cv.hidden=false;$('still').hidden=true;dimensions();return true
+ }catch{fallback();return false}
+}
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()});
+function dimensions(){
+ W=view.clientWidth;H=view.clientHeight;
+ const slim=W<610;
+ K=Math.min(W*(slim?.61:.58),H*.925);centerX=W*(slim?.479:.476);centerY=H*(slim?.475:.47);
+ if(index===1)centerY=H*.59;
+ if(W<526&&[1,3,4,5].includes(index)){K=Math.min(K,H*.80);centerY=H*.5}
+ if(index===2)centerY=H*.545;
+ if(index===4)centerY=H*(W<526?.645:.56);
+ if(index===6)centerY=H*.5;
+ if(gl&&(cv.clientWidth&&Math.abs(cv.width-W*gl.getPixelRatio())>=1||Math.abs(cv.height-H*gl.getPixelRatio())>=1))gl.setSize(W,H,false);
+ hidePop();dirty=true
+}
+new ResizeObserver(dimensions).observe(view);
+function change(to,duration=700){
+ if(!gl||reduce.matches||!duration){
+  pose=to.slice();motion=null
+ }else{
+  const a=pose.slice(),b=to.slice();a[4]=((a[4]%360)+360)%360;
+  b[4]=a[4]+((b[4]-a[4]+540)%360-180);
+  motion={a,b,goal:to.slice(),start:performance.now(),duration}
+ }dirty=true
+}
+function enterMap(i,old){
+ if(live())explore();else flatView();
+ if(!gl&&i===6&&!L.yAt)L.yAt=()=>2.22;
+ const sceneChange=(i===6)!==(old===6),fly=gl&&!boot&&!sceneChange&&i!==old&&!reduce.matches;
+ if(!boot&&!fly&&!reduce.matches)scene.animate([{opacity:.06},{opacity:1}],{duration:sceneChange&&gl?420:115,easing:'ease-out'});
+ $('legend').innerHTML=legends[i];
+ dimensions();
+ if(fly)change(look[i],flight(old,i));else change(look[i],0);
+ render();boot=false;
+}
+function live(){return !offline&&!reduce.matches}
+function flight(a,b){return Math.round(clamp(900+Math.abs(look[a][4]-look[b][4])*2.5+Math.abs(look[a][3]-look[b][3])*4,900,1600))}
+function camera(){
+ let [x,y,z,d,az,el]=pose;
+ const a=az*Math.PI/180,e=el*Math.PI/180;
+ cam.position.set(x+d*Math.cos(e)*Math.sin(a),y+d*Math.sin(e),z+d*Math.cos(e)*Math.cos(a));cam.lookAt(x,y,z);
+ cam.setViewOffset(K*2,K,K-centerX,K/2-centerY,W,H);
+ cam.near=d*.01;cam.far=800;cam.updateProjectionMatrix();cam.updateMatrixWorld();
+ $('north').setAttribute('transform','translate(0 5) rotate('+az+') translate(0 -5)');
+}
+function render(){
+ dirty=false;camera();
+ if(gl){
+  if(R.un)R.un.uSoil.value=index===3?1:0;
+  if(index===6)L.U.uRise.value=level-.264;
+  gl.render(index===6?L.scene:R.scene,cam)
+ }else{
+  const key=index===6?'6-'+selected:index;
+  const img=$('still');if(img.dataset.key!==String(key)||!img.hasAttribute('src')){
+    img.dataset.key=key;img.src='vues/'+(stills.includes(String(key))?key:'0')+'.webp'
+  }
+  img.style.width=2.2*K+'px';XY(img,centerX,centerY);
+ }
+ if(motion){labels.style.visibility='hidden';labels.style.opacity='0';back.style.opacity='0'}
+ else{layout();labels.style.visibility='visible';labels.style.opacity='1';back.style.opacity='1'}
+}
+function svgAdd(tag,attrs){
+ const p=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ Object.entries(attrs).forEach(([k,v])=>p.setAttribute(k,v));back.firstElementChild.appendChild(p);return p
+}
+function connector(x,y,a,b,c='#eefaff',animated=false){
+ svgAdd('path',{d:`M${x},${y} L${a},${b}`,fill:'none',stroke:c,'stroke-width':1.3,opacity:'.85'});
+ svgAdd('circle',{cx:x,cy:y,r:3,fill:c,stroke:'#0b2a34','stroke-width':1})
+}
+function tag(html,x,y,dx,dy,cls='tag',color='#d8fff9',click=false){
+ const el=node(html,cls,x+dx,y+dy,click);
+ const w=el.offsetWidth,h=el.offsetHeight;
+ const margin=W<526?5:12;
+ let a=clamp(x+dx,w/2+margin,W-w/2-margin),b=clamp(y+dy,h/2+7,H-h/2-9);
+ const isSmall=W<526;
+ const yMin=isSmall?53+h/2:8+h/2,yMax=H-h/2-(isSmall?36:55);
+ b=clamp(b,yMin,yMax);
+ const blocks=[...labels.querySelectorAll('.flag,.tag,.measure')].filter(k=>k!==el).map(n=>[n.offsetLeft,n.offsetTop,n.offsetWidth+6,n.offsetHeight+6]);
+ if(!isSmall)blocks.push([W-37,H*.5,78,194]);
+ const ok=(u,v)=>!blocks.some(([xx,yy,ww,hh])=>Math.abs(u-xx)<(w+ww)/2&&Math.abs(v-yy)<(h+hh)/2);
+ if(!ok(a,b)){
+  let best=Infinity,ax=a,by=b;
+  for(let i=margin+w/2;i<=W-margin-w/2;i+=5)for(let j=yMin;j<=yMax;j+=5){
+   const f=(i-a)**2+(j-b)**2+.15*((i-x)**2+(j-y)**2);
+   if(f<best&&ok(i,j)){best=f;ax=i;by=j}
+  }a=ax;b=by;
+ }
+ XY(el,a,b);connector(x,y,a,b,color);return el
+}
+const groupStations=st.map((s,i)=>[i]);
+groupStations[0]=[0,1];groupStations[1]=[];
+let popAnchor=null,autoPin=-1;
+function hidePop(){pop.hidden=true;popAnchor?.classList.remove('selected');popAnchor=null}
+function openStation(btn,ids,guided=false){
+ if(popAnchor===btn){hidePop();return}
+ if(!guided)pause();hidePop();popAnchor=btn;btn.classList.add('selected');
+ $('detail').innerHTML=ids.map(id=>{
+ const s=st[id],date=new Date(s.at);
+ return `<div><h3>${s.n}</h3><p>${s.r}</p><div class="row"><strong>${fr(s.h)} m</strong><span>${s.tr==='stable'?'Stable':s.tr==='hausse'?'En hausse':'En baisse'} sur 3 h</span></div><small>19 déc. 2026 à ${date.getUTCHours()+1} h ${pad(date.getUTCMinutes())} · Hub’Eau</small><small>${s.t?'Vigilance verte · '+s.t:'Aucun tronçon associé'}</small></div>`
+ }).join('');
+ pop.hidden=false;
+ const x=btn.offsetLeft,y=btn.offsetTop,w=pop.offsetWidth,h=pop.offsetHeight;
+ let left=x-w/2,top=y-h-22;
+ if(top<8){top=y+24;if(top+h>H-6){top=H-h-6;left=x>W/2?x-w-20:x+20}}
+ XY(pop,clamp(left,8,W-w-8),Math.max(6,top))
+}
+$('dismiss').onclick=()=>{popAnchor?.focus({preventScroll:true});hidePop()};
+document.addEventListener('pointerdown',e=>{if(!pop.hidden&&!e.target.closest('#pop,.pin,#play'))hidePop()});
+function territory(){
+ const lift=innerWidth<=695?10:parseFloat(getComputedStyle(view).getPropertyValue('--pin-height'))||clamp(innerWidth*.0123,13,26);
+ const pts=[];
+ if(index===0){
+ if(!reduce.matches){
+  const d=[];
+  for(const r of D.R.rivers){
+   if(r.c>2)continue;
+   let connect=false;
+   for(const [lon,lat]of r.p){
+    if(!inDep(lon,lat)){connect=false;continue}
+    const [u,v]=merc(coordinates(lon,lat));
+    d.push((connect?'L':'M')+u.toFixed(1)+' '+v.toFixed(1));connect=true
+   }
+  }
+  svgAdd('path',{d:d.join(' '),fill:'none',stroke:'#c7fdff','stroke-width':W<500?1:1.75,class:'current'});
+ }
+ const groups=[];
+ for(const ids of groupStations){
+  if(!ids.length)continue;
+  const [x,y]=merc(stationPos[ids[0]]);
+  const group=groups.find(g=>{const [a,b]=merc(stationPos[g[0]]);return Math.abs(a-x)<(innerWidth<=695?11.2:14.5)&&Math.abs(b-y)<(innerWidth<=695?11.2:14.5)});
+  if(group)group.push(...ids);else groups.push([...ids]);
+ }
+ for(const ids of groups){
+  if(!ids.length)continue;
+  const i=ids[0],[x,y]=merc(stationPos[i]),s=st[i];
+  if(x<8||x>W-7||y<lift+5||y>H-14)continue;
+  const btn=node('<i style="--delay:-'+(i*.371%4)+'s"></i>','pin',x,y-lift,true);
+  btn.setAttribute('aria-label',ids.map(j=>st[j].n+', '+st[j].r+', '+fr(st[j].h)+' m').join(' · '));
+  btn.dataset.pins=ids.join(' ');btn.onclick=()=>openStation(btn,ids);pts.push([x,y-lift+4,15,12])
+ }}
+ const small=W<600;
+ const offsets=[[8,-16],[-16,-8],[0,-14],[17,0],[12,14],[-15,9],[8,-13],[28,14]];
+ cities.forEach(([name,lat,lon],i)=>{
+  if(small&&[2,5,7].includes(i))return;
+  const [x,y]=merc(coordinates(lon,lat));const text=node(name,'city',x,y);
+  const w=text.offsetWidth/2,h=text.offsetHeight/2,vec=offsets[i];
+  for(const [a,b]of[vec,[0,-17],[0,17],[w+3,-6],[-w-3,-8],[12,26],[-16,22],[7,-29]]){
+   const u=x+a,v=y+b;
+   if(u<w+6||u>W-w-6||v<h+6||v>H*.87||pts.some(([px,py,pw,ph])=>Math.abs(u-px)<w+pw&&Math.abs(v-py)<h+ph))continue;
+   XY(text,u,v);pts.push([u,v,w+5,h+2]);return
+  }text.remove();
+ });
+ const [x,y]=merc(coordinates(-2.66,48.875));
+ if(x<W*.84&&x>W*.16&&y>16&&y<H*.6&&Math.abs(pose[4]%360)<33&&(index===0||W>820)){
+  const ax=x+(W<526?31:0);
+  if(!pts.some(([u,v,w,h])=>Math.abs(u-ax)<w+(W<526?36:62)&&Math.abs(v-y+6)<h+9))node('La Manche','sea',ax,y-6)
+ }
+}
+function sources(){
+ const mobile=W<670;
+ const hub=[W*.48,H*(W<526?.54:.47)];
+ const nodes=W<526?[[.16,.27],[.47,.26],[.80,.27],[.25,.385],[.71,.385]]:mobile?[[.18,.13],[.47,.08],[.76,.18],[.24,.30],[.71,.31]]:[[.14,.28],[.29,.155],[.475,.105],[.655,.155],[.80,.28]];
+ const names=['Hub’Eau','Vigicrues','Météo-France','Open-Meteo','Marées'];
+ function arc(a,b){
+  const d=`M${a[0]} ${a[1]} Q${(a[0]+b[0])/2} ${a[1]+4} ${b[0]} ${b[1]}`;
+  svgAdd('path',{d,fill:'none',stroke:'#78fff1',opacity:.43,'stroke-width':1.5});
+  svgAdd('path',{d,fill:'none',stroke:'#b7fff5','stroke-width':2.5,class:'flow'})
+ }
+ nodes.forEach(([u,v],k)=>{node(names[k],'node',u*W,v*H);arc([u*W,v*H],hub)});
+ arc(hub,[W*.48,H*.72]);node('Crues 22','node hub',...hub);node('Votre écran','node',W*.48,H*.72);
+}
+function meter(x,y,h,tide=false){
+ const el=node(`<div class="base" id="foot"></div><div class="fill" id="${tide?'tmeter':'water'}"></div>`+(tide?
+ '<div class="ring" style="bottom:88%;--c:#ff956e"><em>9,69 m</em></div>':
+ [2.18,2.45,2.95].map((v,i)=>`<div class="ring" style="bottom:${100*v/3.5}%;--c:${colors[i]}"><em>${fr(v)} m</em></div>`).join('')),'measure',x,y);
+ el.style.height=h+'px';if(tide){$('tmeter').style.setProperty('--c','#4ecaff');$('foot').style.setProperty('--c','#a5dfea');updateHour()}else updateGauge()
+}
+function updateGauge(){
+ if(!$('water'))return;
+ $('water').style.height=level/3.5*100+'%';$('water').style.setProperty('--c',level>=2.179?colors[0]:'#2db9ff');
+ $('foot').style.setProperty('--c',selected===2?colors[0]:'#19b966');
+ $('legend').innerHTML=key(level>=2.179?colors[0]:'#6fdcff','Hauteur d’eau')+key(selected===2?colors[0]:'#75e9ac',selected===2?'Vigilance fictive':'Vigilance du tronçon');
+}
+function station(){
+ const [x,y]=merc(coordinates(BI.lon,BI.lat));const h=clamp(K*.43,90,H*.43);
+ meter(x,y,h);node('Belle-Isle-en-Terre<small>Le Léguer</small>','tag',x,y+48);
+ if(W>600){const [a,b]=merc(coordinates(-3.15,48.562));node('Guingamp','city',a,b)}
+}
+function weather(){
+ const mobile=W<630;
+ const diffs=mobile?[[14,-6],[2,-7],[-18,9],[-13,0],[10,10]]:[[8,-4],[-8,-12],[-28,8],[0,5],[-14,0]];
+ ZN.forEach((s,i)=>{
+  const [x,y]=merc(coordinates(s.lon,s.lat));
+  const n=mobile?['Baie de St-Brieuc','Trégor','Argoat','Centre','Rance'][i]:s.z;
+  const hot=zoneHit(s),dx=diffs[i][0],dy=diffs[i][1];
+  const el=tag(`${n}<small>${fr(s.pl,1)} mm · <b>${fr(s.sol,0)} %</b></small>`,x,y,dx,dy-(mobile?20:38),'tag zone'+(hot?' hit':''),hot?'#ffbf78':'#95edff',true);
+  el.onclick=()=>{pause();emphasize(i)};el.classList.toggle('emph',focusZone===i);el.classList.toggle('subdued',focusZone>=0&&i!==focusZone)
+ });
+ for(let i=0;i<80;i++){
+  const r=D.R.rivers[(i*37)%D.R.rivers.length].p;
+  const [x,y]=merc(coordinates(...r[i%r.length]));
+  const drop=document.createElement('i');drop.className='drop';drop.style.animationDelay='-'+(i*.365%1.3)+'s';XY(drop,x,y);back.appendChild(drop)
+ }
+}
+function coast(){
+ const [x,y]=merc(coordinates(-3.445,48.83)),[a,b]=merc(coordinates(-3.47,48.735)),small=W<600;
+ const h=clamp(K*.23,45,H*.26);
+ meter(x,y,h,true);node('Perros-Guirec<small id="tsea"></small>','tag',x,Math.max(W<526?62:28,y-h-34));updateHour();
+ tag('Léguer à Lannion<small>À surveiller le 20 déc.</small>',a,b,small?5:-16,small?28:54,'tag hit');
+ const [u,v]=merc(coordinates(-3.225,48.79));tag('Tréguier<small>Jaudy et Guindy</small>',u,v,small?42:10,-43);
+ const [p,q]=merc(coordinates(-3.15,48.705));tag('Pontrieux<small>Trieux</small>',p,q,24,small?34:44)
+}
+function forecast(){
+ const mobile=W<600;
+ const offsets=mobile?[[-5,-32],[22,40],[-50,18],[76,-16],[-16,39]]:[[-6,-58],[24,56],[88,0],[100,-37],[-20,52]];
+ top5.forEach((s,i)=>{
+  const [x,y]=merc(coordinates(s.lon,s.lat));
+  const el=tag(`${i===2&&mobile?'Belle-Isle':s.n} <b>${pct(s.p)}</b><small>${ranges[category(s.p)]}</small>`,x,y,...offsets[i],'flag','#cfbcff',true);
+  el.onclick=()=>{pause();emphasize(i)};el.classList.toggle('emph',focusP===i);el.classList.toggle('subdued',focusP>=0&&focusP!==i)
+ })
+}
+function local(){
+ const [x,y]=merc(V3(0,L.yAt(0,0),0));
+ tag('Belle-Isle-en-Terre<small id="localH">'+fr(level)+' m · Le Léguer</small>',x,y,scale(75),-clamp(H*.215,54,164));
+ if(gl)for(const [n,a,b] of [['Le Guic',-1200,300],['Le Léguer',-30,-930]]){
+   const [u,v]=merc(V3(a/20,L.yAt(a,b)+1,b/20));if(u>60&&u<W-60&&v>55&&v<H*.81&&(Math.abs(u-x)>scale(205)||Math.abs(v-y)>H*.32||v>y))node(n,'city',u,v)
+ }
+}
+function layout(){
+ labels.replaceChildren();back.innerHTML='<svg width="100%" height="100%" aria-hidden="true"></svg>';
+ [territory,sources,station,weather,coast,forecast,local,territory][index]();
+}
+function aimLevel(h,instant){
+ targetLevel=h;localLevel=level;
+ mark=instant||reduce.matches||(!gl&&index===6)?0:performance.now();
+ if(!mark){level=h;if(!instant)render()}else if(index===2)updateGauge()
+}
+const pointers=new Map();let pinch=0;
+function zoom(f){
+ if(!explore())return;
+ hidePop();pause();if(motion)pose=motion.goal;motion=null;
+ pose[3]=clamp(pose[3]*f,look[index][3]*.42,look[index][3]*1.52);dirty=true
+}
+$('in').onclick=()=>zoom(.82);$('out').onclick=()=>zoom(1/.82);
+$('reset').onclick=()=>{hidePop();if(gl){if(motion)pose=motion.goal;change(look[index],650)}else{flatView();render()}};
+scene.addEventListener('wheel',e=>{if(offline||e.ctrlKey)return;e.preventDefault();zoom(Math.exp(clamp(e.deltaY*.0011,-.38,.38)))},{passive:false});
+scene.onpointerdown=e=>{
+ if(offline||e.target.closest('button'))return;
+ scene.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);pinch=0;
+};
+scene.onpointermove=e=>{
+ const p=pointers.get(e.pointerId);if(!p||!explore())return;
+ const x=e.clientX,y=e.clientY;pointers.set(e.pointerId,[x,y]);
+ if(pointers.size>1){const [a,b]=[...pointers.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch&&d)zoom(pinch/d);pinch=d;return}
+ pause();if(motion)pose=motion.goal;motion=null;pose[4]-=(x-p[0])*.29;pose[5]=clamp(pose[5]+(y-p[1])*.25,16,84);dirty=true;
+};
+scene.onlostpointercapture=scene.onpointerup=scene.onpointercancel=e=>{pointers.delete(e.pointerId);pinch=0};
+let last=performance.now();
+function frame(t){
+ requestAnimationFrame(frame);
+ const flow=gl&&index===6&&!reduce.matches;
+ if(!dirty&&!motion&&!mark&&(!(playing||flow)||t-last<31))return;
+ U.uT.value=t/1000;
+ const dt=clamp((t-last)/1000,0,1.5);last=t;
+ if(document.hidden)return;
+ if(playing){
+  const at=fallbackClock?offsets[index]+elapsed+dt*rate:voice.currentTime;
+  let desired=index;
+  while(desired<7 && at>=offsets[desired+1])desired++;
+  if(desired!==index)go(desired,false);
+  elapsed=clamp(at-offsets[index],0,steps[index][4]);
+  if(fallbackClock&&at>=offsets[8]){finished=true;pause()}
+  if(playing){auto();updateBar()}
+ }
+ if(motion){
+  let k=clamp((t-motion.start)/motion.duration,0,1);k=k*k*(3-2*k);
+  pose=motion.a.map((v,i)=>v+(motion.b[i]-v)*k);dirty=true;if(k>=1){pose=motion.goal;motion=null}
+ }
+ if(mark){
+  const k=clamp((t-mark)/(index===2?650:gl?1100:215),0,1);
+  level=localLevel+(targetLevel-localLevel)*k*k*(3-2*k);
+  if(k===1){mark=0;level=targetLevel}
+  if(index===6)dirty=true;else if(index===2)updateGauge();else mark=0
+ }
+ if(dirty)render();
+ else if(flow&&!motion){camera();gl.render(L.scene,cam)}
+}
+
+go(0);requestAnimationFrame(frame);
+
+
+})();
+</script>
+</body></html>

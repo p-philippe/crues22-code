@@ -1,0 +1,56 @@
+name: Catalogue des stations
+# Recopie chaque semaine les seuils (crues de référence), les crues et le
+# rattachement aux tronçons depuis le catalogue du connecteur Crues 22, après
+# son relevé du lundi. Un changement est testé, construit puis publié sur main ;
+# un échec ouvre un ticket.
+on:
+  schedule:
+    - cron: '53 6 * * 1' # lundi 06:53 UTC, après le relevé du connecteur (04:17)
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: catalogue
+  cancel-in-progress: false
+jobs:
+  sync:
+    # Éteint par défaut. Pour l'activer dans votre copie : variable de dépôt TACHES_ACTIVES = oui.
+    if: vars.TACHES_ACTIVES == 'oui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Recopie du catalogue
+        run: node scripts/sync-catalogue.mjs
+      - name: Tests et build
+        run: |
+          if git diff --quiet -- src/lib/crues public/relief/stations.json; then echo "Catalogue inchangé."; exit 0; fi
+          npm ci --no-audit --no-fund
+          # Les seuils changent le bulletin rejoué : la référence suit le
+          # catalogue, et son diff dans le commit montre ce qui change.
+          npm run rejeu:reference
+          node --test scripts/sync-catalogue.test.mjs
+          npx vite build
+      - name: Publication
+        run: |
+          if git diff --quiet -- src/lib/crues public/relief/stations.json; then echo "Rien à publier."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/lib/crues/stations.json src/lib/crues/catalogue-meta.json public/relief/stations.json scripts/rejeu/fevrier-2026/reference.json
+          git commit -m "Seuils et tronçons repris du catalogue du connecteur Crues 22 ($(date -u +%F))"
+          git push
+      - name: Ticket en cas d'échec
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          titre="Recopie du catalogue des stations en échec"
+          lien="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          n=$(gh issue list --state open --search "$titre in:title" --json number --jq '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body "Nouvel échec : $lien"
+          else gh issue create --title "$titre" --body "La recopie hebdomadaire a échoué : $lien. Le site garde les seuils de la dernière recopie réussie."; fi

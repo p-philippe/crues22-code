@@ -1,0 +1,5 @@
+{
+  "releve_le": "2026-12-15",
+  "source": "https://crues22-mcp-git.vercel.app/stations.json",
+  "regle_seuils": "s1, s2, s3 = hauteurs des trois plus hautes crues de référence publiées par le SPC Vilaine et côtiers bretons (DREAL Bretagne) dans Hydroportail pour la station, s3 étant la plus haute ; ce sont celles que Vigicrues trace sur ses graphiques. Repères historiques, pas des seuils de vigilance : le niveau de vigilance ne vient que de Vigicrues."
+}

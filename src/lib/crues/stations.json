@@ -1,0 +1,700 @@
+[
+  {
+    "code": "J061161001",
+    "name": "St-Jouan-de-l'Isle [Pont Rimbert]",
+    "river": "Rance",
+    "predicted": false,
+    "s1": 1.98,
+    "s2": 2.44,
+    "s3": 2.6,
+    "lat": 48.254107,
+    "lon": -2.167618,
+    "floods": [
+      {
+        "label": "Crue du 28/02/2010 - tempête Xynthia",
+        "height": 2.6
+      },
+      {
+        "label": "Crue du 16/01/2008",
+        "height": 2.44
+      },
+      {
+        "label": "Crue du 12/02/2026",
+        "height": 1.98
+      }
+    ],
+    "troncon": "BT15"
+  },
+  {
+    "code": "J100452001",
+    "name": "Pleslin-Trigavou [Vieux Moulin]",
+    "river": "Frémur",
+    "predicted": false,
+    "s1": 1.22,
+    "s2": 1.49,
+    "s3": 1.92,
+    "lat": 48.550659,
+    "lon": -2.074754,
+    "floods": [
+      {
+        "label": "Crue du 25/05/2010",
+        "height": 1.92
+      },
+      {
+        "label": "Crue du 28/02/2010 - tempête Xynthia",
+        "height": 1.49
+      },
+      {
+        "label": "Crue du 12/02/2026",
+        "height": 1.22
+      }
+    ],
+    "troncon": "BT15"
+  },
+  {
+    "code": "J110301001",
+    "name": "Jugon-les-Lacs [Bois Léard]",
+    "river": "Arguenon",
+    "predicted": true,
+    "s1": null,
+    "s2": 2.12,
+    "s3": 2.17,
+    "lat": 48.402669,
+    "lon": -2.333372,
+    "floods": [
+      {
+        "label": "Crue du 28/02/2010 - tempête Xynthia",
+        "height": 2.17
+      },
+      {
+        "label": "Crue du 06/01/2001",
+        "height": 2.12
+      }
+    ],
+    "troncon": "BT15"
+  },
+  {
+    "code": "J110581001",
+    "name": "Plénée-Jugon [La Salle ès Pies]",
+    "river": "Quiloury",
+    "predicted": false,
+    "s1": 2.02,
+    "s2": 2.04,
+    "s3": 2.06,
+    "lat": 48.371178,
+    "lon": -2.383216,
+    "floods": [
+      {
+        "label": "Crue du 28/02/2010 - tempête Xynthia",
+        "height": 2.06
+      },
+      {
+        "label": "Crue du 05/01/2001",
+        "height": 2.04
+      },
+      {
+        "label": "Crue du 18/01/2024",
+        "height": 2.02
+      }
+    ],
+    "troncon": "BT15"
+  },
+  {
+    "code": "J111401001",
+    "name": "Mégrit [Pont D 19]",
+    "river": "Rosette",
+    "predicted": true,
+    "s1": 1.46,
+    "s2": 1.6,
+    "s3": 1.72,
+    "lat": 48.364962,
+    "lon": -2.248394,
+    "floods": [
+      {
+        "label": "Crue du 07/02/2014",
+        "height": 1.72
+      },
+      {
+        "label": "Crue du 28/02/2010 - tempête Xynthia",
+        "height": 1.6
+      },
+      {
+        "label": "Crue du 12/02/2026",
+        "height": 1.46
+      }
+    ],
+    "troncon": "BT15"
+  },
+  {
+    "code": "J131301001",
+    "name": "Andel [Le Quingueret]",
+    "river": "Gouessant",
+    "predicted": true,
+    "s1": 2.591,
+    "s2": 2.94,
+    "s3": 3.43,
+    "lat": 48.484562,
+    "lon": -2.567963,
+    "floods": [
+      {
+        "label": "Crue du 28/02/2010 - tempête Xynthia",
+        "height": 3.43
+      },
+      {
+        "label": "Crue du 28/12/1999 - tempête Martin",
+        "height": 2.94
+      },
+      {
+        "label": "crue du 18/01/2024",
+        "height": 2.591
+      }
+    ],
+    "troncon": "BT15"
+  },
+  {
+    "code": "J132401001",
+    "name": "Coëtmieux [La Rue]",
+    "river": "Evron",
+    "predicted": false,
+    "s1": 2.01,
+    "s2": 2.27,
+    "s3": 2.66,
+    "lat": 48.490325,
+    "lon": -2.606063,
+    "floods": [
+      {
+        "label": "Crue du 28/02/2010 - tempête Xynthia",
+        "height": 2.66
+      },
+      {
+        "label": "Crue du 12/02/1988",
+        "height": 2.27
+      },
+      {
+        "label": "crue du 18/01/2024",
+        "height": 2.01
+      }
+    ],
+    "troncon": "BT15"
+  },
+  {
+    "code": "J140531001",
+    "name": "Plédran [Magenta]",
+    "river": "Urne",
+    "predicted": false,
+    "s1": 1.46,
+    "s2": 1.57,
+    "s3": 1.66,
+    "lat": 48.466786,
+    "lon": -2.751962,
+    "floods": [
+      {
+        "label": "Crue du 03/10/2020",
+        "height": 1.66
+      },
+      {
+        "label": "Crue du 28/12/1999 - tempête Martin",
+        "height": 1.57
+      },
+      {
+        "label": "Crues des 21/01 et 14/02/2026",
+        "height": 1.46
+      }
+    ],
+    "troncon": "BT14"
+  },
+  {
+    "code": "J151301001",
+    "name": "St-Julien [La Saudraie]",
+    "river": "Gouët",
+    "predicted": true,
+    "s1": 1.95,
+    "s2": 2.18,
+    "s3": 2.24,
+    "lat": 48.446553,
+    "lon": -2.833334,
+    "floods": [
+      {
+        "label": "Crues du 06/02/2014 et du 28/02/2010 - tempête Xynthia",
+        "height": 2.24
+      },
+      {
+        "label": "Crue du 01/05/2001",
+        "height": 2.18
+      },
+      {
+        "label": "Crue du 19/02/2026",
+        "height": 1.95
+      }
+    ],
+    "troncon": "BT14"
+  },
+  {
+    "code": "J161401002",
+    "name": "Binic [Saint Gilles]",
+    "river": "Ic",
+    "predicted": false,
+    "s1": 1.84,
+    "s2": 1.92,
+    "s3": 2.16,
+    "lat": 48.601097,
+    "lon": -2.852455,
+    "floods": [
+      {
+        "label": "Crue du 03/10/2020",
+        "height": 2.16
+      },
+      {
+        "label": "Crue du 28/02/2010 - tempête Xynthia",
+        "height": 1.92
+      },
+      {
+        "label": "Crue du 19/02/2026",
+        "height": 1.84
+      }
+    ],
+    "troncon": null
+  },
+  {
+    "code": "J171171001",
+    "name": "St-Péver [Pont Locminé]",
+    "river": "Trieux",
+    "predicted": true,
+    "s1": 1.74,
+    "s2": 2.14,
+    "s3": 2.22,
+    "lat": 48.483218,
+    "lon": -3.114503,
+    "floods": [
+      {
+        "label": "Crue du 28/02/2010 - tempête Xynthia",
+        "height": 2.22
+      },
+      {
+        "label": "Crue du 26/01/1995",
+        "height": 2.14
+      },
+      {
+        "label": "Crue du 19/02/2026",
+        "height": 1.74
+      }
+    ],
+    "troncon": "BT14"
+  },
+  {
+    "code": "J172172001",
+    "name": "St-Clet [Chateaulin]",
+    "river": "Trieux",
+    "predicted": false,
+    "s1": 2.007,
+    "s2": 2.25,
+    "s3": 2.5,
+    "lat": 48.690103,
+    "lon": -3.167077,
+    "floods": [
+      {
+        "label": "Crue du 28/02/2010 - tempête Xynthia",
+        "height": 2.5
+      },
+      {
+        "label": "Crue du 13/12/2000",
+        "height": 2.25
+      },
+      {
+        "label": "Crue du 18/01/2024",
+        "height": 2.007
+      }
+    ],
+    "troncon": "BT14"
+  },
+  {
+    "code": "J180301001",
+    "name": "Boqueho [Moulin Neuf]",
+    "river": "Leff",
+    "predicted": true,
+    "s1": 1.75,
+    "s2": 1.86,
+    "s3": 1.88,
+    "lat": 48.481872,
+    "lon": -2.951262,
+    "floods": [
+      {
+        "label": "Crue du 28/02/2010 - tempête Xynthia",
+        "height": 1.88
+      },
+      {
+        "label": "Crue du 01/05/2001",
+        "height": 1.86
+      },
+      {
+        "label": "Crue du 19/02/2026",
+        "height": 1.75
+      }
+    ],
+    "troncon": "BT14"
+  },
+  {
+    "code": "J181301001",
+    "name": "Quemper-Guézennec [Rivoallan]",
+    "river": "Leff",
+    "predicted": false,
+    "s1": 1.866,
+    "s2": 2.26,
+    "s3": 2.61,
+    "lat": 48.705903,
+    "lon": -3.068189,
+    "floods": [
+      {
+        "label": "Crue du 28/02/2010 - tempête Xynthia",
+        "height": 2.61
+      },
+      {
+        "label": "Crue du 10/01/1982",
+        "height": 2.26
+      },
+      {
+        "label": "crue du 18/01/2024",
+        "height": 1.866
+      }
+    ],
+    "troncon": "BT14"
+  },
+  {
+    "code": "J202301001",
+    "name": "Mantallot [Kerbrido]",
+    "river": "Jaudy",
+    "predicted": true,
+    "s1": 3.08,
+    "s2": 3.21,
+    "s3": 3.25,
+    "lat": 48.713855,
+    "lon": -3.270272,
+    "floods": [
+      {
+        "label": "Crue du 28/02/2010 - tempête Xynthia",
+        "height": 3.25
+      },
+      {
+        "label": "Crue du 11/12/2017",
+        "height": 3.21
+      },
+      {
+        "label": "Crue du 03/10/2020",
+        "height": 3.08
+      }
+    ],
+    "troncon": "BT13"
+  },
+  {
+    "code": "J203401001",
+    "name": "Plouguiel [Kerallio]",
+    "river": "Guindy",
+    "predicted": true,
+    "s1": 1.2,
+    "s2": 1.29,
+    "s3": 1.33,
+    "lat": 48.782555,
+    "lon": -3.256646,
+    "floods": [
+      {
+        "label": "Crue du 26/01/1995",
+        "height": 1.33
+      },
+      {
+        "label": "Crues du 28/12/1999 et du 09/02/2001",
+        "height": 1.29
+      },
+      {
+        "label": "Crue du 01/03/2010 - tempête Xynthia",
+        "height": 1.2
+      }
+    ],
+    "troncon": "BT13"
+  },
+  {
+    "code": "J223301001",
+    "name": "Belle-Isle-en-Terre",
+    "river": "Léguer",
+    "predicted": true,
+    "s1": 2.18,
+    "s2": 2.45,
+    "s3": 2.95,
+    "lat": 48.547094,
+    "lon": -3.398424,
+    "floods": [
+      {
+        "label": "Crue du 12/12/2000",
+        "height": 2.95
+      },
+      {
+        "label": "Crue du 24/12/2013",
+        "height": 2.45
+      },
+      {
+        "label": "Crue du 28/02/2010 - tempête Xynthia",
+        "height": 2.18
+      }
+    ],
+    "troncon": "BT13"
+  },
+  {
+    "code": "J223302001",
+    "name": "Pluzunet [Pont Coat Dunois]",
+    "river": "Léguer",
+    "predicted": true,
+    "s1": 2.57,
+    "s2": 2.71,
+    "s3": 2.89,
+    "lat": 48.63578,
+    "lon": -3.414355,
+    "floods": [
+      {
+        "label": "Crue du 13/12/2000",
+        "height": 2.89
+      },
+      {
+        "label": "Crue du 24/12/2013",
+        "height": 2.71
+      },
+      {
+        "label": "Crue du 28/02/2010 - tempête Xynthia",
+        "height": 2.57
+      }
+    ],
+    "troncon": "BT13"
+  },
+  {
+    "code": "J371301001",
+    "name": "Trébrivan [Le Nezert]",
+    "river": "Hyère",
+    "predicted": false,
+    "s1": 2.56,
+    "s2": 2.61,
+    "s3": 2.87,
+    "lat": 48.321005,
+    "lon": -3.510224,
+    "floods": [
+      {
+        "label": "Crue du 13/12/2000",
+        "height": 2.87
+      },
+      {
+        "label": "Crues du 26/01/1995 et du 28/12/1999 - tempête Martin",
+        "height": 2.61
+      },
+      {
+        "label": "Crue du 02/01/2024",
+        "height": 2.56
+      }
+    ],
+    "troncon": "BT2"
+  },
+  {
+    "code": "J520211001",
+    "name": "Kerien [Kerlouët]",
+    "river": "Blavet",
+    "predicted": false,
+    "s1": 0.72,
+    "s2": 0.78,
+    "s3": 0.82,
+    "lat": 48.391519,
+    "lon": -3.250834,
+    "floods": [
+      {
+        "label": "Crue du 26/01/1995",
+        "height": 0.82
+      },
+      {
+        "label": "Crue du 12/12/2000",
+        "height": 0.78
+      },
+      {
+        "label": "Crue du 28/02/2010 - tempête Xynthia",
+        "height": 0.72
+      }
+    ],
+    "troncon": "BT5"
+  },
+  {
+    "code": "J520521001",
+    "name": "Kerien [Moulin de Camel]",
+    "river": "Moulin Estolet",
+    "predicted": false,
+    "s1": 1.117,
+    "s2": 1.19,
+    "s3": 1.22,
+    "lat": 48.387442,
+    "lon": -3.244292,
+    "floods": [
+      {
+        "label": "Crue du 19/07/2007",
+        "height": 1.22
+      },
+      {
+        "label": "Crue du 28/02/2010 - tempête Xynthia",
+        "height": 1.19
+      },
+      {
+        "label": "Crue du 02/01/2024",
+        "height": 1.117
+      }
+    ],
+    "troncon": "BT5"
+  },
+  {
+    "code": "J521212001",
+    "name": "Lanrivain [Pont D 87]",
+    "river": "Blavet aval Kerné-Uhel",
+    "predicted": false,
+    "s1": 1.48,
+    "s2": 1.76,
+    "s3": 1.8,
+    "lat": 48.342317,
+    "lon": -3.248554,
+    "floods": [
+      {
+        "label": "Crue du 13/12/2000",
+        "height": 1.8
+      },
+      {
+        "label": "Crue du 28/02/2010 - tempête Xynthia",
+        "height": 1.76
+      },
+      {
+        "label": "Crue du 02/01/2024",
+        "height": 1.48
+      }
+    ],
+    "troncon": "BT5"
+  },
+  {
+    "code": "J522401002",
+    "name": "Ste-Tréphine [Trozulon]",
+    "river": "Sulon",
+    "predicted": false,
+    "s1": 1.53,
+    "s2": 1.53,
+    "s3": 1.67,
+    "lat": 48.255921,
+    "lon": -3.152622,
+    "floods": [
+      {
+        "label": "Crue du 19/02/2026",
+        "height": 1.67
+      },
+      {
+        "label": "Crue du 29/12/2020",
+        "height": 1.53
+      },
+      {
+        "label": "Crue du 31/12/2022",
+        "height": 1.53
+      }
+    ],
+    "troncon": "BT5"
+  },
+  {
+    "code": "J540212001",
+    "name": "Plélauff [Bon-Repos]",
+    "river": "Blavet",
+    "predicted": true,
+    "s1": 2.13,
+    "s2": 2.23,
+    "s3": 2.33,
+    "lat": 48.21266,
+    "lon": -3.130689,
+    "floods": [
+      {
+        "label": "Crue du 07/02/2014",
+        "height": 2.33
+      },
+      {
+        "label": "Crue du 28/02/2010 - tempête Xynthia",
+        "height": 2.23
+      },
+      {
+        "label": "Crue du 19/02/2026",
+        "height": 2.13
+      }
+    ],
+    "troncon": "BT5"
+  },
+  {
+    "code": "J800231002",
+    "name": "St-Martin-des-Prés",
+    "river": "Oust",
+    "predicted": false,
+    "s1": 1.27,
+    "s2": 1.6,
+    "s3": 1.61,
+    "lat": 48.321917,
+    "lon": -2.965181,
+    "floods": [
+      {
+        "label": "Crue du 01/05/2001",
+        "height": 1.61
+      },
+      {
+        "label": "Crue du 11/02/1988",
+        "height": 1.6
+      },
+      {
+        "label": "Crue du 27/01/2025",
+        "height": 1.27
+      }
+    ],
+    "troncon": "BT7"
+  },
+  {
+    "code": "J802231003",
+    "name": "Hémonstoir [Pont D 69]",
+    "river": "Oust",
+    "predicted": false,
+    "s1": 2.52,
+    "s2": 2.54,
+    "s3": 2.54,
+    "lat": 48.158519,
+    "lon": -2.816776,
+    "floods": [
+      {
+        "label": "Crue du 02/01/2014",
+        "height": 2.54
+      },
+      {
+        "label": "Crue du 27/01/2026",
+        "height": 2.54
+      },
+      {
+        "label": "Crue du 28/02/2010 - tempête Xynthia",
+        "height": 2.52
+      }
+    ],
+    "troncon": "BT7"
+  },
+  {
+    "code": "J813301001",
+    "name": "Plémet [St-Sauveur-le-Haut]",
+    "river": "Lié",
+    "predicted": false,
+    "s1": 2.34,
+    "s2": 2.42,
+    "s3": 2.43,
+    "lat": 48.201986,
+    "lon": -2.622115,
+    "floods": [
+      {
+        "label": "Crues du 12/02/1988 et du 04/10/2020",
+        "height": 2.43
+      },
+      {
+        "label": "Crue du 08/02/2026",
+        "height": 2.42
+      },
+      {
+        "label": "Crue du 05/01/2001",
+        "height": 2.34
+      }
+    ],
+    "troncon": "BT7"
+  }
+]

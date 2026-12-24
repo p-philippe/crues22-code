@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Les 27 stations hydrométriques des Côtes-d'Armor sur le relief, avec les hauteurs en direct, la vigilance Vigicrues, les PPRi et les établissements sensibles.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Crues 22 en relief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Fond clair pour tous, comme le reste du site, même sur un appareil réglé en sombre. */
+/* Carte hydrographique : bandeau de synthèse, puis carte 3D large avec panneau stations à droite (empilé sur mobile) */
+:root{color-scheme:light;
+  --bg:#EEF2F1; --surface:#FFFFFF; --ink:#14201E; --muted:#56676A; --line:#D3DCDA;
+  --accent:#0D6B73; --water:#2B78B0; --ok:#3B8A5C;
+  --s1:#D9A800; --s2:#DC7419; --s3:#C3352A;
+  --t-lo:#E4E3D7; --t-hi:#B1A58B; --t-out:#F3F4F1; --t-sea:#D3DEE6; --edge:#1B2B29; --plate-ink:#1E2A28;
+  --river:#1259B0; --lit:#051E40; --gfill:#1E6FD0;
+  --foam:#FFFFFF; --w1:#7CC4F2; --w2:#2E8BD8; --w3:#155FAE; --w4:#0A3570; --bld:#7F8986; --road:#98A19E;
+  --d0:#F1E9F5; --d1:#DCC7E8; --d2:#C1A0D6; --d3:#9C6FBE; --d4:#7444A0; --d5:#4A1D6E; --dam:#33403F;
+  --f-disp:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 28px}
+.wrap{max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+h1{font-family:var(--f-disp);font-weight:700;font-size:clamp(24px,3vw,32px);letter-spacing:-.01em;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;font-size:14px}
+/* Largeur fixe (46 caractères) et hauteur de 3 lignes réservées : l'en-tête garde la même disposition avant et après remplissage ; sur téléphone l'horodatage passe sous le titre, et son remplissage ne doit pas décaler la page. */
+.stamp{flex:0 1 46ch;font-family:var(--f-mono);font-size:12px;line-height:1.5;min-height:4.5em;color:var(--muted);text-align:right}
+.stamp .lnk{font:inherit;font-weight:600;color:var(--ink);border:none;padding:0;background:none;text-decoration:underline dotted;text-underline-offset:3px}
+.stamp .lnk:hover{color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.kpi{background:var(--surface);padding:12px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.kpi .lab{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .val{font-family:var(--f-disp);font-weight:500;font-size:20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:30px}
+.kpi .val.link{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.kpi .val.link:hover{color:var(--accent)}
+/* Hauteurs réservées avant remplissage par app.js : la page ne se décale pas à l'arrivée des valeurs. */
+.kpi .det{font-size:12px;line-height:1.5;min-height:3em;color:var(--muted);font-family:var(--f-mono)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-body);font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;border:1px solid currentColor}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+@media (max-width:960px){.main{grid-template-columns:minmax(0,1fr)}}
+/* Sur ordinateur, la colonne de droite est bien plus haute que la carte : la carte reste à l'écran pendant qu'on la parcourt, au lieu de laisser un grand vide sous elle. Pas sur un écran trop bas pour la contenir. */
+@media (min-width:961px) and (min-height:600px){.main>.map{position:sticky;top:12px}}
+.map{position:relative;height:clamp(540px,72vh,800px);border-radius:12px;overflow:hidden;background:var(--surface);border:1px solid var(--line);touch-action:none}
+.map canvas{display:block;width:100%;height:100%;cursor:grab}
+.map canvas:active{cursor:grabbing}
+.lbl{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;transform:translate(-50%,-100%);will-change:transform}
+.city{font-size:11px;font-weight:500;color:var(--ink);opacity:.72;letter-spacing:.02em;text-shadow:0 0 3px var(--surface),0 0 3px var(--surface)}
+.tag{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px;line-height:1.3;transform:translate(-50%,calc(-100% - 8px))}
+.tag b{font-weight:600}
+.tag .m{font-family:var(--f-mono);color:var(--muted)}
+.legend{z-index:2;position:absolute;left:12px;top:12px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:5px;max-width:250px}
+.legend .row{display:flex;align-items:center;gap:8px}
+.sw{width:14px;height:4px;border-radius:2px;flex:none}
+.legend .sw{box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 30%,transparent)}
+.sw.dam{height:10px;width:14px;background:none;box-shadow:none;flex:none}
+.legend .ramp{box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 30%,transparent)}
+.legend summary{cursor:pointer;font-weight:600;color:var(--ink);list-style-position:inside}
+.legend[open] summary{margin-bottom:2px}
+.dens{display:flex;flex-direction:column;gap:3px;margin-top:2px}
+.ramp{display:grid;grid-template-columns:repeat(6,1fr);height:8px;border-radius:2px;overflow:hidden}
+.ticks{display:flex;justify-content:space-between;padding:0 8.33%;font-family:var(--f-mono);font-size:11px}
+.ticks span{width:0;display:flex;justify-content:center}
+.chk{display:flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}
+.chk input{accent-color:var(--accent);width:15px;height:15px;margin:0}
+details.card summary{cursor:pointer}
+details.card summary h2{display:inline}
+.st .u{grid-column:1/-1;font-size:11px;color:var(--muted)}
+.controls{z-index:2;position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px}
+.ctl{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 220px}
+.ctl label{color:var(--muted);white-space:nowrap}
+.ctl input[type=range]{flex:1;min-width:80px;accent-color:var(--accent)}
+.ctl output{font-family:var(--f-mono);font-size:12px;min-width:48px}
+#jugon .ctl{flex:1 0 300px;max-width:100%}
+.ctl.tl{flex:1 1 100%;flex-wrap:wrap}.ctl.tl input[type=range]{min-width:140px}.ctl.tl output{min-width:160px}
+button{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button:focus-visible,input:focus-visible,.st:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.simnote{z-index:2;display:none;position:absolute;right:12px;top:12px;background:var(--surface);color:var(--s2);border:1px solid var(--s2);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:500;max-width:260px}
+.simnote.on{display:block}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.card h2{font-family:var(--f-disp);font-weight:500;font-size:17px;margin:0;text-wrap:balance}
+.card .meta{font-size:12px;color:var(--muted);margin-top:2px}
+:root{--enj:#5b4bd6;--wx:#B3C3CF}
+.lbl.ppri{pointer-events:auto;cursor:pointer;transform:translate(-50%,4px);font:600 11px/16px var(--f-body);padding:1px 7px;border-radius:999px;background:var(--surface);color:var(--ink);border:1.5px solid var(--w3);white-space:nowrap}
+.lbl.ppri:hover,.lbl.ppri:focus-visible{border-color:var(--accent);color:var(--accent)}
+.pick select optgroup{font-weight:600}
+.stlinks{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.rows .full{grid-column:1/-1;font-size:13px}
+.lbl.enj{pointer-events:auto;cursor:pointer;transform:translate(-50%,-120%);font:700 11px/16px var(--f-body);min-width:18px;text-align:center;padding:0 4px;border-radius:4px;color:#fff;background:var(--enj);border:1px solid rgba(255,255,255,.7);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.lbl.enj[data-lv="s1"]{background:var(--s1)}.lbl.enj[data-lv="s3"]{background:var(--s3)}.lbl.enj[data-lv="muted"]{background:var(--muted)}
+.lbl.enj.sel{outline:2px solid var(--ink);z-index:3}
+.lbl.enj.leg,.enjrow .lbl.enj{position:static;transform:none;display:inline-block;flex:none}
+.enjlist{display:flex;flex-direction:column;gap:4px;margin:8px 0;max-height:360px;overflow:auto}
+.enjit{border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:6px}.enjit.sel{border-color:var(--ink)}
+.enjrow{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;text-align:left;padding:6px 8px;border:none;border-radius:6px;background:none;color:inherit;font:inherit;cursor:pointer;width:100%}
+.enjct{display:flex;flex-direction:column;gap:1px;padding:0 8px 7px 34px;font-size:12px;line-height:1.4;overflow-wrap:anywhere;user-select:text}.enjct a{font-size:12px}.enjct .id{font-size:11px;color:var(--muted)}
+.enjrow .n{font-size:13px;font-weight:600}.enjrow .v{font-size:13px;text-align:right}
+.enjrow .c{grid-column:2/4;font-size:11px;color:var(--muted)}.enjrow .x{font-size:11px}
+.pv{margin:10px 0;padding:8px 10px;border:1px solid color-mix(in srgb,var(--ink) 15%,transparent);border-radius:8px}.pv svg{display:block;margin:6px 0}
+.pvb{display:inline-block;margin-left:6px;font-size:10px;font-weight:700;line-height:14px;padding:0 4px;border-radius:4px;border:1px solid currentColor;color:var(--muted);text-decoration:none;vertical-align:1px}
+.big{display:flex;align-items:baseline;gap:10px;margin:10px 0 6px;flex-wrap:wrap}
+.big .h{font-family:var(--f-disp);font-weight:700;font-size:34px;font-variant-numeric:tabular-nums}
+.thr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.thr div{border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-family:var(--f-mono);font-size:12px}
+.thr small{display:block;font-family:var(--f-body);font-size:10.5px;color:var(--muted);line-height:1.3;margin-top:2px}
+.thr span{display:block;font-family:var(--f-body);font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+.hist{list-style:none;margin:8px 0 0;padding:0;font-size:13px;display:flex;flex-direction:column;gap:3px}
+.hist li{display:flex;justify-content:space-between;gap:12px}
+.hist .v{font-family:var(--f-mono)}
+.card a{color:var(--accent);font-size:13px}
+.list{display:flex;flex-direction:column;max-height:clamp(320px,52vh,560px);overflow-y:auto;margin:8px -16px -14px;border-top:1px solid var(--line)}
+.st{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 16px;border-bottom:1px solid var(--line);cursor:pointer;text-align:left;background:none;border-left:3px solid transparent;border-radius:0;border-right:none;border-top:none;width:100%;font:inherit;color:inherit}
+.st:hover{background:color-mix(in srgb,var(--accent) 7%,transparent);color:inherit}
+.st.sel{border-left-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.st .n{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st .c{font-size:11px;color:var(--muted)}
+.st .v{font-family:var(--f-mono);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.gauge{grid-column:1/-1;position:relative;height:6px;border-radius:3px;background:color-mix(in srgb,var(--muted) 18%,transparent);margin-top:4px}
+.gauge i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--water)}
+.gauge b{position:absolute;top:-2px;bottom:-2px;width:2px}
+.pilot{display:flex;flex-direction:column;gap:12px;margin-top:12px;padding-top:20px;border-top:1px solid var(--line)}
+.pilot>div>h2{font-family:var(--f-disp);font-weight:700;font-size:clamp(20px,2.4vw,26px);margin:0;text-wrap:balance}
+.presets{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}
+.now{font-size:13px;line-height:1.45;border-left:3px solid var(--accent);display:flex;flex-direction:column;gap:6px}
+.now .t{font-family:var(--f-disp);font-weight:500;font-size:17px}
+.rows{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:13px;margin-top:10px}
+.rows .v{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+.cls{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:2px 0 4px}
+.cls div{border:1px solid var(--line);border-radius:6px;padding:5px 7px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.cls b{font-family:var(--f-mono);font-weight:500;font-size:14px;font-variant-numeric:tabular-nums}
+.cls span{font-size:11px;line-height:1.25;color:var(--muted)}
+.cls i{display:block;height:4px;border-radius:2px;margin-bottom:3px}
+.rows .note{grid-column:1/-1;font-size:11.5px;color:var(--muted);margin-top:-4px}
+.rows .sep{grid-column:1/-1;border-top:1px solid var(--line);margin:4px 0;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-top:8px}
+ul.lim{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.sw.sq{height:10px;width:10px}
+[hidden]{display:none!important}
+.jmsg{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted);background:var(--surface);pointer-events:none}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px;font-size:14px}
+.pick select{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px;max-width:100%}
+.cal{font-size:12px;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+body{margin:0}
+header>div:first-child{flex:1 1 420px;min-width:0}
+.back{display:inline-block;margin-bottom:6px;font-size:13px;color:var(--accent);text-decoration:none}.back:hover{text-decoration:underline}
+.back.avis{margin-left:14px}
+.livebar{margin:0 0 12px;padding:10px 14px;border-radius:8px;border:1px solid var(--s3);background:color-mix(in srgb,var(--s3) 10%,var(--surface));font-size:13px;line-height:1.45}
+.livebar button{margin-left:8px}
+.livebar.info{border-color:var(--line);background:var(--surface)}
+/* Sans WebGL : message et lien vers la carte 2D à la place du relief ; synthèse, liste et curseur de temps restent. */
+.map.nogl{height:auto;touch-action:auto;display:flex;flex-direction:column}
+.map.nogl>:not(.nogl-msg):not(.controls){display:none!important}
+.map.nogl .controls{position:static;margin:0 12px 12px}
+#map.nogl .controls>:not(.tl),#jmap.nogl .controls{display:none}
+.nogl-msg{display:flex;flex-direction:column;align-items:center;gap:10px;padding:36px 24px;text-align:center;color:var(--muted);font-size:14px;line-height:1.45}
+.nogl-msg b{color:var(--ink);font-size:16px}
+.nogl-msg .btn{display:inline-block;margin-top:4px;padding:8px 16px;border-radius:6px;background:var(--accent);color:var(--surface);font-weight:600;text-decoration:none}
+.nogl-msg .btn:hover,.nogl-msg .btn:focus-visible{filter:brightness(1.08)}
+#jugon.nogl .pick,#jugon.nogl .main>aside{display:none}
+#jugon.nogl .main{grid-template-columns:minmax(0,1fr)}
+/* Écran : seulement ce qui sert à décider. Explications, méthode, calage, barrages et sources : dans la notice (bouton « Notice »). */
+.ttl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.demo{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;line-height:1;padding:4px 9px;border:1px solid var(--line);border-radius:999px;color:var(--ink);white-space:nowrap}
+.nbtn{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;line-height:20px;padding:3px 12px;border:2px solid var(--accent);border-radius:999px;color:var(--accent);background:var(--surface)}
+.nbtn:hover{background:var(--accent);color:var(--surface)}
+.nbtn svg{width:16px;height:16px;flex:none}
+.sw3{display:inline-grid;grid-template-columns:repeat(3,6px);gap:2px;flex:none;width:22px}
+.sw3 i{height:4px;border-radius:2px;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 30%,transparent)}
+.rows .lv{grid-column:1/-1}
+.rows .lv b{font-weight:600}
+.calw{margin-top:8px;padding:6px 10px;border-left:3px solid var(--s2);background:color-mix(in srgb,var(--s2) 9%,var(--surface));font-size:12.5px;line-height:1.4}
+dialog.notice{width:min(880px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:0;overflow:auto;overscroll-behavior:contain;border:2px solid var(--accent);border-radius:12px;background:var(--bg);color:var(--ink)}
+dialog.notice::backdrop{background:rgba(10,20,20,.5)}
+.nhead{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.nhead h2{font-family:var(--f-disp);font-weight:700;font-size:20px;margin:0;display:flex;align-items:center;gap:8px}
+.nhead h2 svg{width:20px;height:20px;color:var(--accent)}
+.ntoc{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0;font-size:12.5px}
+.ntoc a{color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--surface)}
+.ntoc a:hover{border-color:var(--accent)}
+.nbody{padding:12px 16px 20px;display:flex;flex-direction:column;gap:12px}
+.notice section{scroll-margin-top:64px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:13px;line-height:1.55;min-width:0}
+.notice h3{font-family:var(--f-disp);font-weight:500;font-size:17px;margin:0 0 4px}
+.notice h4{font-size:13px;font-weight:600;margin:12px 0 2px}
+.notice p{margin:6px 0}
+.notice a{color:var(--accent)}
+.notice ul.lim{color:var(--ink)}
+.notice .rows{max-width:560px}
+.notice .list{margin:8px 0 0;border:1px solid var(--line);border-radius:8px;max-height:340px}
+.notice .list .st:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <a class="back" href="/">← Crues 22</a> <a class="back avis" href="/?avis=carte3d">Votre avis</a>
+      <div class="ttl"><h1>Crues 22 en relief</h1><span class="demo" title="Démonstrateur développé sous licence libre avec des données libres d’accès : ce n’est pas un service officiel.">Démonstrateur</span><button type="button" class="nbtn" data-notice="" aria-haspopup="dialog" aria-controls="notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Notice</button></div>
+    </div>
+    <div class="stamp" id="stamp">Lecture des mesures en direct…</div>
+  </header>
+  <div class="livebar" id="live" role="status" hidden></div>
+
+  <section class="kpis" aria-label="Synthèse">
+    <div class="kpi"><span class="lab">Vigilance Vigicrues</span><span class="val" id="kVig"></span><span class="det" id="kVigD"></span></div>
+    <div class="kpi"><span class="lab">Stations au-dessus de leur premier repère</span><span class="val" id="kS1"></span><span class="det" id="kS1D"></span></div>
+    <div class="kpi"><span class="lab">Plus proche de son premier repère</span><span class="val link" id="kTop" style="font-size:16px" role="button" tabindex="0" title="Sélectionner cette station"></span><span class="det" id="kTopD"></span></div>
+    <div class="kpi"><span class="lab">APIC et Vigicrues Flash</span><span class="val" id="kApic"></span><span class="det" id="kApicD"></span></div>
+  </section>
+
+  <div class="main">
+    <div class="map" id="map">
+      <details class="legend" id="legend"><summary>Légende</summary>
+        <div class="row"><span class="sw" style="background:var(--gfill)"></span>Hauteur d'eau mesurée</div>
+        <div class="row"><span class="sw3" aria-hidden="true"><i style="background:var(--s1)"></i><i style="background:var(--s2)"></i><i style="background:var(--s3)"></i></span>Crues de référence : basse, médiane, haute</div>
+        <div class="row"><span class="sw" style="background:var(--ink)"></span>Maximum prévu par Vigicrues</div>
+        <div class="row" id="legPpr"><span class="sw" style="background:var(--w3)"></span>Zones d'aléa des PPRi</div>
+        <div class="row" id="legDam"><svg class="sw dam" viewBox="0 0 14 10" aria-hidden="true"><path d="M4 .5h6L13.5 9.5H.5z" style="fill:var(--dam);stroke:var(--ink);stroke-opacity:.45"/></svg>Barrage</div>
+        <div class="dens" id="legDens"><div>Densité de population, hab/km²</div>
+          <div class="ramp"><i style="background:var(--d0)"></i><i style="background:var(--d1)"></i><i style="background:var(--d2)"></i><i style="background:var(--d3)"></i><i style="background:var(--d4)"></i><i style="background:var(--d5)"></i></div>
+          <div class="ticks"><span>30</span><span>60</span><span>120</span><span>300</span><span>1000</span></div></div>
+      </details>
+      <div class="simnote" id="simnote">Simulation : hauteurs interpolées vers la plus haute crue connue de chaque station. La vigilance n'est pas simulée.</div>
+      <div class="controls">
+        <div class="ctl tl"><label for="tl">Temps</label><input id="tl" type="range" min="-48" max="0" step="0.25" value="0" aria-describedby="tlO"><output id="tlO">relevé</output><button id="tlPlay" type="button">Rejouer les 48 h</button></div>
+        <label class="chk"><input type="checkbox" id="lDens" checked> Densité de population</label>
+        <label class="chk"><input type="checkbox" id="lDam"> Barrages</label>
+        <label class="chk"><input type="checkbox" id="lPpr"> PPRi</label>
+        <button id="reset" type="button">Vue d'ensemble</button>
+      </div>
+    </div>
+
+    <aside>
+      <div class="card" id="detail"></div>
+      <div class="card">
+        <h2>Stations, par écart à leur premier repère</h2>
+        <div class="list" id="list" role="list"></div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="pilot" id="jugon">
+    <div>
+      <div class="ttl"><h2>Inondations : stations et PPRi</h2><button type="button" class="nbtn" data-notice="n-inond" aria-haspopup="dialog" aria-controls="notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Notice</button></div>
+      <p class="sub">Station : ordre de grandeur simulé, sans valeur réglementaire. PPRi : zonage officiel de la crue de référence, qui fait foi.</p>
+      <div class="pick"><label for="jsel">Secteur</label><select id="jsel"></select><span class="meta" id="jriv"></span></div>
+    </div>
+    <div class="main">
+      <div class="map" id="jmap">
+        <div class="jmsg" id="jmsg">Chargement du relief…</div>
+        <details class="legend" id="jlegend"><summary>Légende</summary>
+          <div class="row lsim"><span class="sw sq" style="background:var(--lit)"></span>Lit du cours d'eau</div>
+          <div class="row lsim"><span class="sw sq" style="background:var(--w1)"></span>Eau simulée, moins de 0,5 m</div>
+          <div class="row lsim"><span class="sw sq" style="background:var(--w2)"></span>0,5 à 1 m</div>
+          <div class="row lsim"><span class="sw sq" style="background:var(--w3)"></span>1 à 2 m</div>
+          <div class="row lsim"><span class="sw sq" style="background:var(--w4)"></span>plus de 2 m</div>
+          <div class="row lsim"><span class="sw sq" style="background:var(--t-sea)"></span>Plans d'eau, non simulés</div>
+          <div class="row lsim"><span class="sw sq" style="background:var(--s3)"></span>Bâtiment sous 0,5 m d'eau ou plus</div>
+          <div class="row lsim"><span class="sw sq" style="background:var(--s1)"></span>Bâtiment atteint, moins de 0,5 m</div>
+          <div class="row lsim"><span class="lbl enj leg" data-lv="enj">H</span>Établissement sensible : rouge sous 0,5 m d'eau ou plus, orange atteint</div>
+          <div class="row lo" hidden><span class="sw sq" style="background:var(--w1)"></span>Aléa faible</div>
+          <div class="row lo" hidden><span class="sw sq" style="background:var(--w2)"></span>Aléa moyen</div>
+          <div class="row lo" hidden><span class="sw sq" style="background:var(--w3)"></span>Aléa fort</div>
+          <div class="row lo" hidden><span class="sw sq" style="background:var(--w4)"></span>Aléa très fort</div>
+          <div class="row lo" hidden id="jLegX"><span class="sw sq" style="background:var(--wx)"></span>Zone d'expansion des crues ou aléa non qualifié</div>
+          <div class="row lo" hidden><span class="sw sq" style="background:var(--t-sea)"></span>Mer et plans d'eau</div>
+          <div class="row lo" hidden><span class="sw sq" style="background:var(--s3)"></span>Bâtiment en aléa moyen, fort ou très fort</div>
+          <div class="row lo" hidden><span class="sw sq" style="background:var(--s1)"></span>Bâtiment en aléa faible ou zone d'expansion</div>
+          <div class="row lo" hidden><span class="lbl enj leg" data-lv="enj">H</span>Établissement sensible : rouge aléa moyen ou plus, orange aléa faible, violet à moins de 50 m</div>
+          <div class="row" id="jLegP"><span class="sw" style="background:var(--d4)"></span>Enveloppe d'aléa du PPRi</div>
+          <div class="row" id="jLegA"><span class="sw" style="background:var(--plate-ink)"></span>Atlas des zones inondables</div>
+        </details>
+        <div class="controls">
+          <div class="ctl"><label for="jh" id="jhL">Hauteur à la station</label><input id="jh" type="range" min="0" max="2.6" step="0.01" value="0"><output id="jhO"></output></div>
+          <div class="ctl" id="jh2c" hidden><label for="jh2" id="jh2L">Niveau de la mer</label><input id="jh2" type="range" min="0" max="12" step="0.05" value="0"><output id="jh2O"></output></div>
+          <label class="chk"><input type="checkbox" id="jB" checked> Bâtiments</label>
+          <label class="chk" id="jFl"><input type="checkbox" id="jF" checked> Animation du cours d’eau</label>
+          <label class="chk" id="jPl"><input type="checkbox" id="jP" checked> <span id="jPt">PPRi</span></label>
+          <label class="chk" id="jAl"><input type="checkbox" id="jA"> AZI</label>
+          <label class="chk"><input type="checkbox" id="jE" checked> Établissements sensibles</label>
+          <label class="chk lp" id="jOl" hidden><input type="checkbox" id="jO"> Aléa officiel</label>
+          <div id="jSources" hidden>
+            <label class="chk"><input type="checkbox" id="jRiverOn" checked> Activer les cours d’eau</label>
+            <label class="chk"><input type="checkbox" id="jSeaOn" checked> Activer la mer</label>
+          </div>
+          <div class="presets" id="jpre"></div>
+        </div>
+      </div>
+      <aside>
+        <div class="card now" id="jNow" hidden></div>
+        <div class="card">
+          <h2 id="jTitle">Résultat simulé</h2>
+          <div>
+          <div class="big"><span class="h" id="jHa">–</span><span class="meta">hectares sous l'eau hors lit</span></div>
+          <div class="calw" id="jCalW" role="note" hidden></div>
+          <div class="rows">
+            <span id="jNgfL">Cote de l'eau à la station</span><span class="v" id="jNgf"></span>
+            <span class="ls lv">Par rapport aux crues de référence : <b id="jLv"></b></span>
+            <span>Bâtiments sous 0,5 m d'eau ou plus</span><span class="v" id="jB5"></span>
+            <span>dont résidentiels</span><span class="v" id="jBr"></span>
+            <span>Bâtiments atteints par l'eau</span><span class="v" id="jBt"></span>
+            <div class="cls">
+              <div><i style="background:var(--w1)"></i><b id="jC0">0</b><span>moins de 0,5 m</span></div>
+              <div><i style="background:var(--w2)"></i><b id="jC1">0</b><span>0,5 à 1 m</span></div>
+              <div><i style="background:var(--w3)"></i><b id="jC2">0</b><span>1 à 2 m</span></div>
+              <div><i style="background:var(--w4)"></i><b id="jC3">0</b><span>plus de 2 m</span></div>
+            </div>
+            <span>Établissements sensibles sous 0,5 m d'eau ou plus</span><span class="v" id="jE5"></span>
+            <span>Établissements sensibles atteints</span><span class="v" id="jEt"></span>
+            <span>Routes sous 30 cm d'eau ou plus</span><span class="v" id="jRd"></span>
+          </div>
+          </div>
+          <div class="lp" hidden>
+          <div class="rows">
+            <span class="sep">Zonage officiel du PPRi : crue de référence</span>
+            <span>Surface en zone d'aléa</span><span class="v" id="pHa"></span>
+            <span>Bâtiments en aléa moyen ou plus</span><span class="v" id="pB2"></span>
+            <span>dont résidentiels</span><span class="v" id="pBr"></span>
+            <span>Bâtiments touchés par une zone d'aléa</span><span class="v" id="pBt"></span>
+            <div class="cls">
+              <div><i style="background:var(--w1)"></i><b id="pC0">0</b><span>faible</span></div>
+              <div><i style="background:var(--w2)"></i><b id="pC1">0</b><span>moyen</span></div>
+              <div><i style="background:var(--w3)"></i><b id="pC2">0</b><span>fort</span></div>
+              <div><i style="background:var(--w4)"></i><b id="pC3">0</b><span>très fort</span></div>
+            </div>
+            <span id="pBxL">En zone d'expansion ou d'aléa non qualifié</span><span class="v" id="pBx"></span>
+            <span>Établissements sensibles en zone</span><span class="v" id="pEz"></span>
+            <span>à moins de 50 m d'une zone</span><span class="v" id="pEp"></span>
+            <span>Routes en zone d'aléa</span><span class="v" id="pRd"></span>
+            <span>dont aléa fort ou très fort</span><span class="v" id="pRf"></span>
+            <span class="sep">Communes concernées</span>
+            <span class="full" id="pCom"></span>
+            <span class="sep" id="pStS">Stations du secteur</span>
+            <div class="stlinks" id="pSt"></div>
+          </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Établissements sensibles</h2>
+          <div class="meta">Liste non exhaustive : ni ERP, ni campings, ni crèches. Toucher une ligne pour situer l'établissement ; coordonnées à vérifier avant un appel.</div>
+          <div class="enjlist" id="jElist"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<!-- Notice : tout ce qui explique (lecture, méthode, calage, barrages, sources), hors de l'écran principal. app.js y écrit les parties qui dépendent du relevé et du secteur affiché. -->
+<dialog class="notice" id="notice" aria-labelledby="noticeT">
+  <div class="nhead"><h2 id="noticeT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Notice</h2><button type="button" id="noticeX">Fermer</button></div>
+  <nav class="ntoc" aria-label="Sommaire de la notice"><a href="#n-carte">Lire la carte</a><a href="#n-donnees">Données</a><a href="#n-barrages">Barrages</a><a href="#n-inond">Inondations</a><a href="#n-limites">Méthode et limites</a><a href="#n-enj">Établissements sensibles</a><a href="#n-sources">Sources</a></nav>
+  <div class="nbody">
+    <section id="n-carte">
+      <h3>Lire la carte du département</h3>
+      <p>Les 27 stations hydrométriques des Côtes-d'Armor sur le relief réel, avec la densité de population et les grands barrages.</p>
+      <p><b>Colonne bleue</b> : hauteur d'eau mesurée à l'échelle de la station. <b>Anneaux</b> : hauteurs des trois plus hautes crues de référence de la station, basse (jaune), médiane (orange) et haute (rouge). <b>Anneau fin noir</b> : maximum prévu par Vigicrues, pour les stations de prévision qui en publient une. Ces repères sont historiques : ce ne sont pas des seuils de vigilance.</p>
+      <p><b>Fond violet</b> : densité de population par commune, en habitants par km² ; toucher une commune pour sa population. <b>Triangles</b> : barrages de 5 m de chute et plus (liste plus bas). <b>Étiquettes «&nbsp;PPRi …&nbsp;»</b> : secteurs des 11 PPR inondation ; en toucher une ouvre le secteur dans la section «&nbsp;Inondations&nbsp;». Les cases sous la carte masquent ces couches.</p>
+      <p><b>Curseur Temps</b> : les 48 h de mesures jusqu'au relevé, puis la prévision Vigicrues quand il y en a une. Au-delà du relevé, seules les stations de prévision avancent ; les autres restent estompées à leur dernière mesure. La vigilance affichée reste celle du relevé.</p>
+      <h4>Synthèse</h4>
+      <p><b>Vigilance Vigicrues</b> : niveau le plus élevé du bulletin officiel sur les tronçons du département, avec l'heure du bulletin. Seul Vigicrues fixe ce niveau : il ne se déduit pas des hauteurs affichées. <b>Stations au-dessus de leur premier repère</b> : le premier repère est la crue basse, ou la crue médiane quand la station n'a que deux crues de référence. <b>Plus proche de son premier repère</b> : la toucher sélectionne la station. <b>APIC et Vigicrues Flash</b> : communes concernées par un avertissement de pluies intenses (APIC, Météo-France) ou de crue soudaine (Vigicrues Flash).</p>
+      <h4>Liste et fiche des stations</h4>
+      <p>Les stations sont classées par écart à leur premier repère (hauteur moins repère), comme dans l'onglet Stations et le bulletin. Barre : hauteur jusqu'à la crue haute, avec un trait à chaque crue de référence. «&nbsp;P&nbsp;» : station de prévision Vigicrues ; «&nbsp;→&nbsp;» : maximum prévu. Une mesure de plus de 2 h n'est pas présentée comme actuelle.</p>
+      <p>Fiche : hauteur sur 48 h (mesures horaires Hub'Eau ; pointillés : prévision Vigicrues), puis la prévision Vigicrues avec sa fourchette (traits pointillés : crues de référence). Le SPC ne diffuse de prévision qu'en période de crue : «&nbsp;aucune publiée&nbsp;» est l'état habituel. La fiche Hydroportail donne le code de la station et son historique.</p>
+    </section>
+    <section id="n-donnees">
+      <h3>Données et mises à jour</h3>
+      <div id="nData"></div>
+      <p>Les mesures sont relues toutes les 5 minutes et appliquées sur place, sans bouger la vue ; l'heure de la prochaine relecture est affichée en haut de la page. Si les mesures en direct ne répondent pas, la page affiche un relevé de secours daté, sans vigilance ni alertes : il ne sert pas à juger de la situation en cours.</p>
+      <p>Repères de hauteur : les trois plus hautes crues de référence publiées par le SPC Vilaine et côtiers bretons (DREAL Bretagne) dans Hydroportail pour chaque station, lues chaque semaine dans le catalogue public du connecteur Crues 22. Quand seules deux crues sont publiées, il n'y a pas de crue basse : le premier repère est la crue médiane.</p>
+    </section>
+    <section id="n-barrages">
+      <h3 id="damTitle">Barrages</h3>
+      <p>Ouvrages existants avec au moins 5 m de chute (référentiel des obstacles à l'écoulement). Les stations situées à l'aval voient leur niveau influencé par leur gestion. Toucher un barrage pour le situer sur la carte.</p>
+      <div class="list" id="damList" role="list"></div>
+    </section>
+    <section id="n-inond">
+      <h3>Inondations : stations et PPRi</h3>
+      <p>Deux vues sur le relief. Pour une station, l'eau remplit le fond de vallée selon la hauteur lue à l'échelle : outil pédagogique, sans valeur réglementaire. Pour un PPRi, les zones d'aléa officielles de la crue de référence, qui font foi, avec les bâtiments, routes et établissements sensibles concernés.</p>
+      <p>Bâtiments : profondeur simulée dans la maille du centre du bâtiment, comptés dès 10 cm. Routes : linéaire estimé à partir du relief ; les fermetures de routes relèvent des gestionnaires. En zonage officiel, chaque bâtiment prend l'aléa le plus fort qu'il touche. Établissements sensibles : H santé, M médico-social, S social, E enseignement, I Seveso/IED ; en gris, position approximative.</p>
+      <h4 id="nSec">Secteur affiché</h4>
+      <p id="jCal"></p>
+      <p class="meta" id="jSourceAreas" hidden></p>
+      <div class="rows">
+        <span class="sep pp" id="jPn">Comparaison avec le PPRi</span>
+        <span class="pp">Enveloppe d'aléa couverte par la simulation</span><span class="v pp" id="jCov"></span>
+        <span class="pp">Part du débordement simulé dans l’enveloppe</span><span class="v pp" id="jPrecision"></span>
+        <span class="pp">Intersection / union (IoU)</span><span class="v pp" id="jIou"></span>
+        <span class="pp">Surfaces commune / manquée / hors enveloppe</span><span class="v pp" id="jAreas"></span>
+        <span class="note pp">Comparaison dans l’emprise de la grille, hors lit et mer, pour une profondeur simulée strictement positive au millimètre.</span>
+        <span class="pp">Bâtiments dans l'enveloppe d'aléa</span><span class="v pp" id="jBp"></span>
+      </div>
+      <p class="lp" id="pCal" hidden></p>
+      <h4>Marée (secteurs côtiers)</h4>
+      <p>À pleine mer ordinaire, la surface comptée sous l’eau comprend l’estran, les plages et les bassins portuaires, recouverts à chaque marée : ce sont les bâtiments et les routes atteints qui signalent un débordement. Quelques-uns, en bord de quai, peuvent l’être à tort : la carte ne connaît ni les quais ni les digues.</p>
+      <p>Marée astronomique d’<a href="https://api-maree.fr/" target="_blank" rel="noopener">api-maree.fr</a> (harmoniques Ifremer / PREVIMER recalées sur le réseau REFMAR du Shom, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>), hauteur au-dessus du zéro hydrographique convertie en m NGF avec la cote du zéro publiée par le Shom (Références Altimétriques Maritimes). Écart possible de ± 0,4 m avec l’annuaire du Shom ; surcote due au vent et à la pression non comprise.</p>
+    </section>
+    <section id="n-limites">
+      <h3>Méthode et limites</h3>
+      <h4>Simulation par station</h4>
+      <ul class="lim">
+        <li>L'eau monte depuis le lit du cours d'eau de la station, bras secondaires compris, sur le relief IGN à 10 m. Elle n'atteint que les terrains reliés au lit, et la montée est supposée identique sur tout le secteur.</li>
+        <li>Le profil du lit est relevé sur le RGE ALTI à 1 m. La cote du zéro de l'échelle vient de Hub'Eau.</li>
+        <li>Ni débit, ni vitesse, ni temps de propagation. Ponts, buses, digues et vannages ne sont pas modélisés. Les affluents et les plans d'eau ne montent pas.</li>
+        <li>Les bâtiments sont classés selon les hauteurs de la grille d'aléa des PPRi (arrêté du 5 juillet 2019). Au-delà de 0,5 m, l'eau est généralement considérée comme dangereuse pour une personne.</li>
+        <li>La profondeur est calculée au sol dans la maille du centre du bâtiment. Les seuils et planchers ne sont pas représentés. Un bâtiment compte comme atteint à partir de 10 cm, pour écarter le bruit du calcul.</li>
+        <li>La vitesse du courant n'est pas calculée, alors que la grille des PPRi la combine à la hauteur : là où l'eau court, le danger est sous-estimé.</li>
+        <li>Les points animés montrent le sens du courant, pas une vitesse calculée.</li>
+      </ul>
+      <h4>Secteurs PPRi</h4>
+      <ul class="lim">
+        <li>Simulation : l'eau monte d'une même hauteur au-dessus du lit des cours d'eau du PPRi, ou à un même niveau depuis la mer et l'estuaire, sur le relief IGN. Elle n'atteint que les terrains reliés à l'eau. Ni débit, ni vitesse, ni durée ; ponts, digues, vannages et vagues ne sont pas modélisés. Un résultat nul ne garantit pas l'absence d'inondation.</li>
+        <li>La valeur proposée «&nbsp;≈ PPRi&nbsp;» est celle qui reproduit le mieux l'enveloppe d'aléa du plan ; elle sert de repère, pas de prévision.</li>
+        <li>Zones d'aléa des PPRi approuvés des Côtes-d'Armor, téléchargées sur GéoBretagne. Elles décrivent la crue de référence du plan, en général la plus forte connue ou la centennale si elle est plus forte, et non la crue en cours.</li>
+        <li>L'aléa combine la hauteur d'eau et la vitesse du courant. Ses classes dépendent de la date et du règlement de chaque PPRi : le règlement et la carte de zonage font foi.</li>
+        <li>Un bâtiment (BD TOPO, annexes comprises) est compté dès que son emprise touche une zone ; il prend l'aléa le plus fort qu'il touche. Seuils et planchers sont inconnus.</li>
+        <li>Routes : voies de circulation hors chemins et sentiers, ponts compris. Établissements sensibles : position publiée dans une zone d'aléa ou à moins de 50 m.</li>
+        <li>Hors des PPRi, la case AZI montre l'Atlas des zones inondables ; petits cours d'eau, ruissellement et remontées de nappe n'y figurent pas toujours.</li>
+      </ul>
+    </section>
+    <section id="n-enj">
+      <h3>Établissements sensibles</h3>
+      <p id="jEm">Santé, médico-social et social avec hébergement, écoles, collèges, lycées, Seveso et IED. En vue simulée, profondeur maximale parmi les 9 mailles voisines. Exposition officielle indiquée séparément (PPRi, Atlas des zones inondables).</p>
+      <p>Sources : FINESS, Annuaire de l'éducation, Géorisques, via le MCP Crues 22 (relevé du 23/11/2026). Coordonnées : FINESS (DataSanté, mai 2026), Annuaire de l'éducation (Région Bretagne) et Géorisques, relevées le 27/11/2026 ; Géorisques ne publie pas de téléphone pour les installations classées. À vérifier avant un appel en situation de crise. ERP, campings, crèches et établissements des plans communaux de sauvegarde ne sont pas couverts. Le PPRi fait foi.</p>
+    </section>
+    <section id="n-sources">
+      <h3>Sources</h3>
+      <ul class="lim">
+        <li>Hauteurs : Hub'Eau temps réel, lues à l'ouverture de la page (48 dernières heures, tendance sur 3 h).</li>
+        <li>Vigilance, APIC et Vigicrues Flash : synthèse du connecteur MCP Crues 22 (bulletin Vigicrues officiel). Prévisions : Vigicrues. Le niveau de vigilance vient uniquement de Vigicrues ; il ne se déduit pas des hauteurs affichées ici.</li>
+        <li>Repères de hauteur : les trois plus hautes crues de référence publiées par le SPC Vilaine et côtiers bretons (DREAL Bretagne) dans Hydroportail pour chaque station (basse, médiane, haute), lues dans le catalogue public du MCP Crues 22 et mises à jour chaque semaine ; pas de crue basse quand seules deux crues sont publiées. Ce sont des repères historiques, pas des seuils de vigilance.</li>
+        <li>Relief : RGE ALTI de l'IGN sur une grille d'environ 1,7 km. Tronçons : rattachement officiel Vigicrues. Cours d'eau : BD Carthage du Sandre. Population : populations légales INSEE par commune. Barrages : référentiel des obstacles à l'écoulement (ROE).</li>
+        <li>Secteurs PPR : zones d'aléa des 11 PPR inondation des Côtes-d'Armor (9 PPRi sur GéoBretagne, 2 PPR submersion marine sur Géo-IDE, Perros-Guirec et Erquy–Pléneuf-Val-André ; Source : DDTM 22), RGE ALTI, BD TOPO et Admin Express de l'IGN.</li>
+        <li>Simulations par station : RGE ALTI, BD TOPO (bâti, hydrographie, routes), cote du zéro des échelles sur Hub'Eau, zonages d'aléa des PPRi et atlas des zones inondables téléchargés sur <a href="https://geobretagne.fr" target="_blank" rel="noopener">GéoBretagne</a>.</li>
+      </ul>
+    </section>
+  </div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+// Notice : fenêtre modale. Boutons [data-notice="id"] (section Inondations, horodatage) : ouvrir à la rubrique id ; data-notice="" (en-tête) : en haut, sommaire visible.
+// Indépendante d'app.js : la notice reste lisible même si la 3D ne se charge pas.
+(()=>{const d=document.getElementById('notice');if(!d)return;
+  const go=(id,smooth)=>{const t=id&&document.getElementById(id);if(t)t.scrollIntoView({block:'start',behavior:smooth?'smooth':'auto'});else d.scrollTop=0};
+  const open=id=>{if(!d.open){if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','')}requestAnimationFrame(()=>go(id,false))};
+  const close=()=>{if(typeof d.close==='function')d.close();else d.removeAttribute('open')};
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-notice]');if(b){e.preventDefault();open(b.dataset.notice)}});
+  document.getElementById('noticeX').addEventListener('click',close);
+  // Toucher le fond grisé ferme la notice (le contenu remplit la fenêtre : seul le fond a la fenêtre pour cible).
+  d.addEventListener('click',e=>{if(e.target===d)close()});
+  d.querySelectorAll('.ntoc a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(a.getAttribute('href').slice(1),!matchMedia('(prefers-reduced-motion: reduce)').matches)}));
+  window.openNotice=open;window.closeNotice=close})();
+</script>
+<script>
+// Relevé en direct (hauteurs, vigilance, APIC/Flash, prévisions) et relief, menés en parallèle :
+// app.js est chargé tout de suite et dessine le relief sans attendre les mesures. Le serveur
+// répond vite avec son dernier relevé, même ancien, et le recalcule en arrière-plan (Hub'Eau
+// met 5 à 30 s). Chaque relevé reçu est publié dans window.__REL et appliqué par app.js avec son
+// heure de mesure ; s'il a plus de 8 min, on relit hors cache CDN toutes les 5 s, 45 s au plus.
+(()=>{const REL=window.__REL={d:null,state:'attente',err:null,cb:null};
+  const OLD=8*60e3,LIMIT=45e3,t0=Date.now();
+  const age=d=>d&&d.t?Date.now()-Date.parse(d.t):Infinity;
+  const emit=st=>{REL.state=st;if(REL.cb)try{REL.cb()}catch(e){console.error(e)}};
+  const get=bust=>{const c=new AbortController(),to=setTimeout(()=>c.abort(),40000);
+    return fetch('/api/relief'+(bust?'?r='+Date.now():''),{signal:c.signal,cache:'no-store'})
+      .then(r=>r.ok?r.json():r.json().catch(()=>({})).then(e=>Promise.reject(new Error(e.error||'HTTP '+r.status))))
+      .then(d=>{if(!d||!d.h||!Object.keys(d.h).length)throw new Error('réponse vide');return d})
+      .finally(()=>clearTimeout(to))};
+  const wait=d=>{REL.d=d;
+    if(age(d)<=OLD)return emit('frais');
+    if(Date.now()-t0>LIMIT)return emit('ancien');
+    emit('maj');setTimeout(()=>get(true).then(wait,()=>wait(d)),5000)};
+  get(false).then(wait,e=>{REL.err=e.name==='AbortError'?'délai dépassé':String(e.message||e);emit('erreur')});
+  const s=document.createElement('script');s.src='/relief/app.js?v=5';document.body.appendChild(s)})();
+</script>
+
+</body>
+</html>

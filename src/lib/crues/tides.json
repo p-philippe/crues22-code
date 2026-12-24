@@ -1,0 +1,38 @@
+[
+  {
+    "id": "st-cast",
+    "name": "Saint-Cast-le-Guildo",
+    "lat": 48.645,
+    "lon": -2.26
+  },
+  {
+    "id": "erquy",
+    "name": "Erquy",
+    "lat": 48.645,
+    "lon": -2.475
+  },
+  {
+    "id": "legue",
+    "name": "Le Légué (Saint-Brieuc)",
+    "lat": 48.545,
+    "lon": -2.735
+  },
+  {
+    "id": "paimpol",
+    "name": "Paimpol",
+    "lat": 48.795,
+    "lon": -3.035
+  },
+  {
+    "id": "perros",
+    "name": "Perros-Guirec",
+    "lat": 48.825,
+    "lon": -3.44
+  },
+  {
+    "id": "locquemeau",
+    "name": "Locquémeau (Lannion)",
+    "lat": 48.735,
+    "lon": -3.575
+  }
+]

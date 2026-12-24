@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="8" fill="#17324d"/>
+  <text x="16" y="19.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">22</text>
+  <path d="M6 24.5c3.2-3.2 5.2.4 8 .4s4.8-3.6 8-.4c2 .8 3.2.8 4 .4" fill="none" stroke="#7fb0e8" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="6.2" cy="24.5" r="1.5" fill="#2b9348"/>
+</svg>

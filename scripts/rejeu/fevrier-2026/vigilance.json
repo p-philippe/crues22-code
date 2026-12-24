@@ -1,0 +1,21 @@
+{
+  "note": "Bulletins du SPC Vilaine-Côtiers Bretons de l'épisode, transcrits à la main depuis les PDF archivés par la commune de Combrit-Sainte-Marine (Vigicrues ne publie pas d'archive). Niveaux : 0 vert, 1 jaune, 2 orange, 3 rouge. « commentaire » = qualification de la situation du bulletin, à la place du champ comment de bulletin_local/8. « coefficients » = coefficients de marée cités par le SPC dans le bulletin, et eux seuls.",
+  "bulletins": [
+    {
+      "emis": "2026-02-11T04:56:00Z",
+      "prochain": "11.02.2026 à 10h00",
+      "source": "https://combrit-saintemarine.bzh/wp-content/uploads/2026/02/bul_spc8_22.pdf",
+      "commentaire": "Vigilance ORANGE sur le Blavet. Vigilance JAUNE sur les tronçons Trieux-Leff-Gouët, Aulne, Odet, Laïta, Oust, Meu, Vilaine médiane, Vilaine Aval.",
+      "troncons": { "BT13": 0, "BT14": 1, "BT15": 0, "BT2": 1, "BT5": 2, "BT7": 1 },
+      "coefficients": [{ "date": "2026-02-11", "coefs": [25] }]
+    },
+    {
+      "emis": "2026-02-18T08:56:00Z",
+      "prochain": "18.02.2026 à 16h00",
+      "source": "https://combrit-saintemarine.bzh/wp-content/uploads/2026/02/bul_spc8_25.pdf",
+      "commentaire": "Vigilance ORANGE sur la Seiche, Blavet, Laïta, Odet, Vilaine Amont, Vilaine Médiane. Vigilance JAUNE sur les tronçons Gouessant-Arguenon-Rance, Léguer-Guindy-Jaudy, Trieux-Leff-Gouët, Morlaix, Aulne, Oust, Meu, Ille-Illet, Vilaine aval.",
+      "troncons": { "BT13": 1, "BT14": 1, "BT15": 1, "BT2": 1, "BT5": 2, "BT7": 1 },
+      "coefficients": [{ "date": "2026-02-18", "coefs": [91, 94] }]
+    }
+  ]
+}

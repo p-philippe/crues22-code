@@ -1,0 +1,17 @@
+{
+  "name": "Crues 22 — rivières et vigilance des Côtes-d’Armor",
+  "short_name": "Crues 22",
+  "description": "Démonstrateur libre : hauteurs en direct, bulletin Vigicrues, pluie, sols et marées des Côtes-d’Armor.",
+  "lang": "fr",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f3f5f7",
+  "theme_color": "#17324d",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

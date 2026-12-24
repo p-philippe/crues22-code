@@ -1,0 +1,1875 @@
+{
+ "schema": "crues22-catalogue/1",
+ "genere_par": "crues22-mcp 1.16.0",
+ "releve_le": "2026-12-15",
+ "regle_seuils": "s1, s2, s3 = hauteurs des trois plus hautes crues de référence publiées par le SPC Vilaine et côtiers bretons (DREAL Bretagne) dans Hydroportail pour la station, s3 étant la plus haute ; ce sont celles que Vigicrues trace sur ses graphiques. Repères historiques, pas des seuils de vigilance : le niveau de vigilance ne vient que de Vigicrues.",
+ "sources": {
+  "crues_reference": "https://www.hydro.eaufrance.fr/stationhydro/<code>/seuils — seuils de nature « Valeur historique – pic d'un événement historique daté », saisis par le SPC Vilaine et côtiers bretons (DREAL Bretagne)",
+  "maximum_mesure": "https://www.hydro.eaufrance.fr/stationhydro/<code>/synthese — extrêmes connus, hauteur instantanée maximale",
+  "station": "https://www.vigicrues.gouv.fr/services/station.json/index.php?CdStationHydro=<code>",
+  "troncons": "https://www.vigicrues.gouv.fr/services/v1.1/TronEntVigiCru.json — rattachement officiel des stations aux tronçons du territoire 8",
+  "coordonnees": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/referentiel/stations — référentiel hydrométrique (Sandre)",
+  "commune": "https://geo.api.gouv.fr/departements/22/communes — communes en vigueur (code officiel géographique) ; une station dont le référentiel porte une commune fusionnée est rattachée à la commune en vigueur à ses coordonnées, l'ancien code restant dans commune_insee_referentiel"
+ },
+ "stations": [
+  {
+   "code": "J061161001",
+   "nom": "St-Jouan-de-l'Isle [Pont Rimbert]",
+   "cours_eau": "Rance",
+   "bassin": "Rance",
+   "principale": false,
+   "troncon": "BT15",
+   "troncon_libelle": "Gouessant - Arguenon - Rance",
+   "lat": 48.254106819,
+   "lon": -2.167617862,
+   "commune_insee": "22305",
+   "commune": "Saint-Jouan-de-l'Isle",
+   "seuils_m": {
+    "s1": 1.98,
+    "s2": 2.44,
+    "s3": 2.6
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 1.98,
+     "evenement": "Crue du 12/02/2026",
+     "indice_gravite": 35,
+     "mis_a_jour_le": "2026-04-28T12:36Z"
+    },
+    "s2": {
+     "hauteur_m": 2.44,
+     "evenement": "Crue du 16/01/2008",
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2020-10-21T14:20Z"
+    },
+    "s3": {
+     "hauteur_m": 2.6,
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "indice_gravite": 65,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "hauteur_m": 2.6,
+     "indice_gravite": 65,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    {
+     "evenement": "Crue du 16/01/2008",
+     "hauteur_m": 2.44,
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2020-10-21T14:20Z"
+    },
+    {
+     "evenement": "Crue du 12/02/2026",
+     "hauteur_m": 1.98,
+     "indice_gravite": 35,
+     "mis_a_jour_le": "2026-04-28T12:36Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+    "hauteur_m": 2.6,
+    "indice_gravite": 65,
+    "mis_a_jour_le": "2022-03-17T09:28Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 2.599,
+    "date": "2010-02-28T11:31Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J100452001",
+   "nom": "Pleslin-Trigavou [Vieux Moulin]",
+   "cours_eau": "Frémur [de Lancieux]",
+   "bassin": "Frémur · Arguenon · Rosette · Quiloury",
+   "principale": false,
+   "troncon": "BT15",
+   "troncon_libelle": "Gouessant - Arguenon - Rance",
+   "lat": 48.550659045,
+   "lon": -2.074754496,
+   "commune_insee": "22190",
+   "commune": "Pleslin-Trigavou",
+   "seuils_m": {
+    "s1": 1.22,
+    "s2": 1.49,
+    "s3": 1.92
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 1.22,
+     "evenement": "Crue du 12/02/2026",
+     "indice_gravite": 30,
+     "mis_a_jour_le": "2026-07-07T15:29Z"
+    },
+    "s2": {
+     "hauteur_m": 1.49,
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "indice_gravite": 48,
+     "mis_a_jour_le": "2022-07-13T08:04Z"
+    },
+    "s3": {
+     "hauteur_m": 1.92,
+     "evenement": "Crue du 25/05/2010",
+     "indice_gravite": 65,
+     "mis_a_jour_le": "2022-07-13T08:03Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 25/05/2010",
+     "hauteur_m": 1.92,
+     "indice_gravite": 65,
+     "mis_a_jour_le": "2022-07-13T08:03Z"
+    },
+    {
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "hauteur_m": 1.49,
+     "indice_gravite": 48,
+     "mis_a_jour_le": "2022-07-13T08:04Z"
+    },
+    {
+     "evenement": "Crue du 12/02/2026",
+     "hauteur_m": 1.22,
+     "indice_gravite": 30,
+     "mis_a_jour_le": "2026-07-07T15:29Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 25/05/2010",
+    "hauteur_m": 1.92,
+    "indice_gravite": 65,
+    "mis_a_jour_le": "2022-07-13T08:03Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 1.917,
+    "date": "2010-05-25T23:06Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J110301001",
+   "nom": "Jugon-les-Lacs [Bois Léard]",
+   "cours_eau": "Arguenon",
+   "bassin": "Frémur · Arguenon · Rosette · Quiloury",
+   "principale": true,
+   "troncon": "BT15",
+   "troncon_libelle": "Gouessant - Arguenon - Rance",
+   "lat": 48.402668614,
+   "lon": -2.333372418,
+   "commune_insee": "22084",
+   "commune": "Jugon-les-Lacs",
+   "seuils_m": {
+    "s1": null,
+    "s2": 2.12,
+    "s3": 2.17
+   },
+   "seuils": {
+    "s1": null,
+    "s2": {
+     "hauteur_m": 2.12,
+     "evenement": "Crue du 06/01/2001",
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    "s3": {
+     "hauteur_m": 2.17,
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "indice_gravite": 65,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "hauteur_m": 2.17,
+     "indice_gravite": 65,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    {
+     "evenement": "Crue du 06/01/2001",
+     "hauteur_m": 2.12,
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+    "hauteur_m": 2.17,
+    "indice_gravite": 65,
+    "mis_a_jour_le": "2022-03-17T09:28Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 2.174,
+    "date": "2010-02-28T13:21Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J110581001",
+   "nom": "Plénée-Jugon [La Salle ès Pies]",
+   "cours_eau": "Quiloury",
+   "bassin": "Frémur · Arguenon · Rosette · Quiloury",
+   "principale": false,
+   "troncon": "BT15",
+   "troncon_libelle": "Gouessant - Arguenon - Rance",
+   "lat": 48.371177709,
+   "lon": -2.383215744,
+   "commune_insee": "22185",
+   "commune": "Plénée-Jugon",
+   "seuils_m": {
+    "s1": 2.02,
+    "s2": 2.04,
+    "s3": 2.06
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 2.02,
+     "evenement": "Crue du 18/01/2024",
+     "indice_gravite": 57,
+     "mis_a_jour_le": "2025-04-07T12:37Z"
+    },
+    "s2": {
+     "hauteur_m": 2.04,
+     "evenement": "Crue du 05/01/2001",
+     "indice_gravite": 58,
+     "mis_a_jour_le": "2022-07-11T15:13Z"
+    },
+    "s3": {
+     "hauteur_m": 2.06,
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2022-07-11T15:12Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "hauteur_m": 2.06,
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2022-07-11T15:12Z"
+    },
+    {
+     "evenement": "Crue du 05/01/2001",
+     "hauteur_m": 2.04,
+     "indice_gravite": 58,
+     "mis_a_jour_le": "2022-07-11T15:13Z"
+    },
+    {
+     "evenement": "Crue du 18/01/2024",
+     "hauteur_m": 2.02,
+     "indice_gravite": 57,
+     "mis_a_jour_le": "2025-04-07T12:37Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+    "hauteur_m": 2.06,
+    "indice_gravite": 60,
+    "mis_a_jour_le": "2022-07-11T15:12Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 2.063,
+    "date": "2010-02-28T05:12Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J111401001",
+   "nom": "Mégrit [Pont D 19]",
+   "cours_eau": "Rosette",
+   "bassin": "Frémur · Arguenon · Rosette · Quiloury",
+   "principale": true,
+   "troncon": "BT15",
+   "troncon_libelle": "Gouessant - Arguenon - Rance",
+   "lat": 48.364962073,
+   "lon": -2.248394178,
+   "commune_insee": "22145",
+   "commune": "Mégrit",
+   "seuils_m": {
+    "s1": 1.46,
+    "s2": 1.6,
+    "s3": 1.72
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 1.46,
+     "evenement": "Crue du 12/02/2026",
+     "indice_gravite": 45,
+     "mis_a_jour_le": "2026-04-30T08:17Z"
+    },
+    "s2": {
+     "hauteur_m": 1.6,
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    "s3": {
+     "hauteur_m": 1.72,
+     "evenement": "Crue du 07/02/2014",
+     "indice_gravite": 65,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 07/02/2014",
+     "hauteur_m": 1.72,
+     "indice_gravite": 65,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    {
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "hauteur_m": 1.6,
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    {
+     "evenement": "Crue du 12/02/2026",
+     "hauteur_m": 1.46,
+     "indice_gravite": 45,
+     "mis_a_jour_le": "2026-04-30T08:17Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 07/02/2014",
+    "hauteur_m": 1.72,
+    "indice_gravite": 65,
+    "mis_a_jour_le": "2022-03-17T09:28Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 1.722,
+    "date": "2014-02-07T07:45Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J131301001",
+   "nom": "Andel [Le Quingueret]",
+   "cours_eau": "Gouessant",
+   "bassin": "Gouessant · Evron · Urne",
+   "principale": true,
+   "troncon": "BT15",
+   "troncon_libelle": "Gouessant - Arguenon - Rance",
+   "lat": 48.484562481,
+   "lon": -2.567963009,
+   "commune_insee": "22002",
+   "commune": "Andel",
+   "seuils_m": {
+    "s1": 2.591,
+    "s2": 2.94,
+    "s3": 3.43
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 2.591,
+     "evenement": "crue du 18/01/2024",
+     "indice_gravite": 40,
+     "mis_a_jour_le": "2024-02-08T10:08Z"
+    },
+    "s2": {
+     "hauteur_m": 2.94,
+     "evenement": "Crue du 28/12/1999 - tempête Martin",
+     "indice_gravite": 53,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    "s3": {
+     "hauteur_m": 3.43,
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "indice_gravite": 65,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "hauteur_m": 3.43,
+     "indice_gravite": 65,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    {
+     "evenement": "Crue du 28/12/1999 - tempête Martin",
+     "hauteur_m": 2.94,
+     "indice_gravite": 53,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    {
+     "evenement": "crue du 18/01/2024",
+     "hauteur_m": 2.591,
+     "indice_gravite": 40,
+     "mis_a_jour_le": "2024-02-08T10:08Z"
+    },
+    {
+     "evenement": "Crue du 12/02/2026",
+     "hauteur_m": 2.29,
+     "indice_gravite": 30,
+     "mis_a_jour_le": "2026-04-30T12:51Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+    "hauteur_m": 3.43,
+    "indice_gravite": 65,
+    "mis_a_jour_le": "2022-03-17T09:28Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 3.425,
+    "date": "2010-02-28T15:49Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J132401001",
+   "nom": "Coëtmieux [La Rue]",
+   "cours_eau": "Evron",
+   "bassin": "Gouessant · Evron · Urne",
+   "principale": false,
+   "troncon": "BT15",
+   "troncon_libelle": "Gouessant - Arguenon - Rance",
+   "lat": 48.490325047,
+   "lon": -2.606062841,
+   "commune_insee": "22044",
+   "commune": "Coëtmieux",
+   "seuils_m": {
+    "s1": 2.01,
+    "s2": 2.27,
+    "s3": 2.66
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 2.01,
+     "evenement": "crue du 18/01/2024",
+     "indice_gravite": 40,
+     "mis_a_jour_le": "2024-02-08T10:24Z"
+    },
+    "s2": {
+     "hauteur_m": 2.27,
+     "evenement": "Crue du 12/02/1988",
+     "indice_gravite": 54,
+     "mis_a_jour_le": "2022-07-11T15:10Z"
+    },
+    "s3": {
+     "hauteur_m": 2.66,
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "indice_gravite": 65,
+     "mis_a_jour_le": "2022-07-11T15:09Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "hauteur_m": 2.66,
+     "indice_gravite": 65,
+     "mis_a_jour_le": "2022-07-11T15:09Z"
+    },
+    {
+     "evenement": "Crue du 12/02/1988",
+     "hauteur_m": 2.27,
+     "indice_gravite": 54,
+     "mis_a_jour_le": "2022-07-11T15:10Z"
+    },
+    {
+     "evenement": "crue du 18/01/2024",
+     "hauteur_m": 2.01,
+     "indice_gravite": 40,
+     "mis_a_jour_le": "2024-02-08T10:24Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+    "hauteur_m": 2.66,
+    "indice_gravite": 65,
+    "mis_a_jour_le": "2022-07-11T15:09Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 2.662,
+    "date": "2010-02-28T11:00Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J140531001",
+   "nom": "Plédran [Magenta]",
+   "cours_eau": "Urne",
+   "bassin": "Gouessant · Evron · Urne",
+   "principale": false,
+   "troncon": "BT14",
+   "troncon_libelle": "Trieux - Leff - Gouët",
+   "lat": 48.4667859,
+   "lon": -2.751962352,
+   "commune_insee": "22176",
+   "commune": "Plédran",
+   "seuils_m": {
+    "s1": 1.46,
+    "s2": 1.57,
+    "s3": 1.66
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 1.46,
+     "evenement": "Crues des 21/01 et 14/02/2026",
+     "indice_gravite": 43,
+     "mis_a_jour_le": "2026-07-08T08:48Z"
+    },
+    "s2": {
+     "hauteur_m": 1.57,
+     "evenement": "Crue du 28/12/1999 - tempête Martin",
+     "indice_gravite": 52,
+     "mis_a_jour_le": "2022-07-13T09:56Z"
+    },
+    "s3": {
+     "hauteur_m": 1.66,
+     "evenement": "Crue du 03/10/2020",
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2022-07-13T08:19Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 03/10/2020",
+     "hauteur_m": 1.66,
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2022-07-13T08:19Z"
+    },
+    {
+     "evenement": "Crue du 28/12/1999 - tempête Martin",
+     "hauteur_m": 1.57,
+     "indice_gravite": 52,
+     "mis_a_jour_le": "2022-07-13T09:56Z"
+    },
+    {
+     "evenement": "Crues des 21/01 et 14/02/2026",
+     "hauteur_m": 1.46,
+     "indice_gravite": 43,
+     "mis_a_jour_le": "2026-07-08T08:48Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 03/10/2020",
+    "hauteur_m": 1.66,
+    "indice_gravite": 60,
+    "mis_a_jour_le": "2022-07-13T08:19Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 1.665,
+    "date": "2020-10-03T18:00Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J151301001",
+   "nom": "St-Julien [La Saudraie]",
+   "cours_eau": "Gouët",
+   "bassin": "Gouët · Ic",
+   "principale": true,
+   "troncon": "BT14",
+   "troncon_libelle": "Trieux - Leff - Gouët",
+   "lat": 48.446553314,
+   "lon": -2.833333757,
+   "commune_insee": "22307",
+   "commune": "Saint-Julien",
+   "seuils_m": {
+    "s1": 1.95,
+    "s2": 2.18,
+    "s3": 2.24
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 1.95,
+     "evenement": "Crue du 19/02/2026",
+     "indice_gravite": 42,
+     "mis_a_jour_le": "2026-04-30T13:08Z"
+    },
+    "s2": {
+     "hauteur_m": 2.18,
+     "evenement": "Crue du 01/05/2001",
+     "indice_gravite": 52,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    "s3": {
+     "hauteur_m": 2.24,
+     "evenement": "Crues du 06/02/2014 et du 28/02/2010 - tempête Xynthia",
+     "indice_gravite": 55,
+     "mis_a_jour_le": "2022-03-17T16:00Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crues du 06/02/2014 et du 28/02/2010 - tempête Xynthia",
+     "hauteur_m": 2.24,
+     "indice_gravite": 55,
+     "mis_a_jour_le": "2022-03-17T16:00Z"
+    },
+    {
+     "evenement": "Crue du 01/05/2001",
+     "hauteur_m": 2.18,
+     "indice_gravite": 52,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    {
+     "evenement": "Crue du 19/02/2026",
+     "hauteur_m": 1.95,
+     "indice_gravite": 42,
+     "mis_a_jour_le": "2026-04-30T13:08Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crues du 06/02/2014 et du 28/02/2010 - tempête Xynthia",
+    "hauteur_m": 2.24,
+    "indice_gravite": 55,
+    "mis_a_jour_le": "2022-03-17T16:00Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 2.68,
+    "date": "1974-02-11T13:35Z",
+    "comparable": false,
+    "note": "Mesuré avant la référence altimétrique en vigueur de l'échelle (depuis le 1978-12-01) : pas comparable aux hauteurs actuelles."
+   }
+  },
+  {
+   "code": "J161401002",
+   "nom": "Binic [Saint Gilles]",
+   "cours_eau": "Ic",
+   "bassin": "Gouët · Ic",
+   "principale": false,
+   "troncon": null,
+   "troncon_libelle": null,
+   "lat": 48.601096867,
+   "lon": -2.852454577,
+   "commune_insee": "22055",
+   "commune": "Binic-Étables-sur-Mer",
+   "seuils_m": {
+    "s1": 1.84,
+    "s2": 1.92,
+    "s3": 2.16
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 1.84,
+     "evenement": "Crue du 19/02/2026",
+     "indice_gravite": 46,
+     "mis_a_jour_le": "2026-07-08T09:11Z"
+    },
+    "s2": {
+     "hauteur_m": 1.92,
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "indice_gravite": 53,
+     "mis_a_jour_le": "2025-09-22T08:40Z"
+    },
+    "s3": {
+     "hauteur_m": 2.16,
+     "evenement": "Crue du 03/10/2020",
+     "indice_gravite": 65,
+     "mis_a_jour_le": "2025-09-22T08:40Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 03/10/2020",
+     "hauteur_m": 2.16,
+     "indice_gravite": 65,
+     "mis_a_jour_le": "2025-09-22T08:40Z"
+    },
+    {
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "hauteur_m": 1.92,
+     "indice_gravite": 53,
+     "mis_a_jour_le": "2025-09-22T08:40Z"
+    },
+    {
+     "evenement": "Crue du 19/02/2026",
+     "hauteur_m": 1.84,
+     "indice_gravite": 46,
+     "mis_a_jour_le": "2026-07-08T09:11Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 03/10/2020",
+    "hauteur_m": 2.16,
+    "indice_gravite": 65,
+    "mis_a_jour_le": "2025-09-22T08:40Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 2.164,
+    "date": "2020-10-03T19:36Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J171171001",
+   "nom": "St-Péver [Pont Locminé]",
+   "cours_eau": "Trieux",
+   "bassin": "Trieux · Leff",
+   "principale": true,
+   "troncon": "BT14",
+   "troncon_libelle": "Trieux - Leff - Gouët",
+   "lat": 48.48321838,
+   "lon": -3.11450308,
+   "commune_insee": "22322",
+   "commune": "Saint-Péver",
+   "seuils_m": {
+    "s1": 1.74,
+    "s2": 2.14,
+    "s3": 2.22
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 1.74,
+     "evenement": "Crue du 19/02/2026",
+     "indice_gravite": 30,
+     "mis_a_jour_le": "2026-04-30T14:26Z"
+    },
+    "s2": {
+     "hauteur_m": 2.14,
+     "evenement": "Crue du 26/01/1995",
+     "indice_gravite": 52,
+     "mis_a_jour_le": "2020-10-21T14:20Z"
+    },
+    "s3": {
+     "hauteur_m": 2.22,
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2022-03-17T16:00Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "hauteur_m": 2.22,
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2022-03-17T16:00Z"
+    },
+    {
+     "evenement": "Crue du 26/01/1995",
+     "hauteur_m": 2.14,
+     "indice_gravite": 52,
+     "mis_a_jour_le": "2020-10-21T14:20Z"
+    },
+    {
+     "evenement": "Crue du 19/02/2026",
+     "hauteur_m": 1.74,
+     "indice_gravite": 30,
+     "mis_a_jour_le": "2026-04-30T14:26Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+    "hauteur_m": 2.22,
+    "indice_gravite": 60,
+    "mis_a_jour_le": "2022-03-17T16:00Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 2.223,
+    "date": "2010-02-28T09:00Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J172172001",
+   "nom": "St-Clet [Chateaulin]",
+   "cours_eau": "Trieux",
+   "bassin": "Trieux · Leff",
+   "principale": false,
+   "troncon": "BT14",
+   "troncon_libelle": "Trieux - Leff - Gouët",
+   "lat": 48.690103398,
+   "lon": -3.167077104,
+   "commune_insee": "22283",
+   "commune": "Saint-Clet",
+   "seuils_m": {
+    "s1": 2.007,
+    "s2": 2.25,
+    "s3": 2.5
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 2.007,
+     "evenement": "Crue du 18/01/2024",
+     "indice_gravite": 35,
+     "mis_a_jour_le": "2025-04-07T13:48Z"
+    },
+    "s2": {
+     "hauteur_m": 2.25,
+     "evenement": "Crue du 13/12/2000",
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    "s3": {
+     "hauteur_m": 2.5,
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "indice_gravite": 73,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "hauteur_m": 2.5,
+     "indice_gravite": 73,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    {
+     "evenement": "Crue du 13/12/2000",
+     "hauteur_m": 2.25,
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    {
+     "evenement": "Crue du 18/01/2024",
+     "hauteur_m": 2.007,
+     "indice_gravite": 35,
+     "mis_a_jour_le": "2025-04-07T13:48Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+    "hauteur_m": 2.5,
+    "indice_gravite": 73,
+    "mis_a_jour_le": "2022-03-17T09:28Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 2.502,
+    "date": "2010-02-28T14:15Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J180301001",
+   "nom": "Boqueho [Moulin Neuf]",
+   "cours_eau": "Leff",
+   "bassin": "Trieux · Leff",
+   "principale": true,
+   "troncon": "BT14",
+   "troncon_libelle": "Trieux - Leff - Gouët",
+   "lat": 48.481872123,
+   "lon": -2.951261524,
+   "commune_insee": "22011",
+   "commune": "Boqueho",
+   "seuils_m": {
+    "s1": 1.75,
+    "s2": 1.86,
+    "s3": 1.88
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 1.75,
+     "evenement": "Crue du 19/02/2026",
+     "indice_gravite": 48,
+     "mis_a_jour_le": "2026-04-30T12:28Z"
+    },
+    "s2": {
+     "hauteur_m": 1.86,
+     "evenement": "Crue du 01/05/2001",
+     "indice_gravite": 63,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    "s3": {
+     "hauteur_m": 1.88,
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "indice_gravite": 65,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "hauteur_m": 1.88,
+     "indice_gravite": 65,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    {
+     "evenement": "Crue du 01/05/2001",
+     "hauteur_m": 1.86,
+     "indice_gravite": 63,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    {
+     "evenement": "Crue du 19/02/2026",
+     "hauteur_m": 1.75,
+     "indice_gravite": 48,
+     "mis_a_jour_le": "2026-04-30T12:28Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+    "hauteur_m": 1.88,
+    "indice_gravite": 65,
+    "mis_a_jour_le": "2022-03-17T09:28Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 1.876,
+    "date": "2010-02-28T05:00Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J181301001",
+   "nom": "Quemper-Guézennec [Rivoallan]",
+   "cours_eau": "Leff",
+   "bassin": "Trieux · Leff",
+   "principale": false,
+   "troncon": "BT14",
+   "troncon_libelle": "Trieux - Leff - Gouët",
+   "lat": 48.705902709,
+   "lon": -3.068188944,
+   "commune_insee": "22390",
+   "commune": "Yvias",
+   "seuils_m": {
+    "s1": 1.866,
+    "s2": 2.26,
+    "s3": 2.61
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 1.866,
+     "evenement": "crue du 18/01/2024",
+     "indice_gravite": 40,
+     "mis_a_jour_le": "2024-02-08T09:31Z"
+    },
+    "s2": {
+     "hauteur_m": 2.26,
+     "evenement": "Crue du 10/01/1982",
+     "indice_gravite": 62,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    "s3": {
+     "hauteur_m": 2.61,
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "indice_gravite": 70,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "hauteur_m": 2.61,
+     "indice_gravite": 70,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    {
+     "evenement": "Crue du 10/01/1982",
+     "hauteur_m": 2.26,
+     "indice_gravite": 62,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    {
+     "evenement": "crue du 18/01/2024",
+     "hauteur_m": 1.866,
+     "indice_gravite": 40,
+     "mis_a_jour_le": "2024-02-08T09:31Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+    "hauteur_m": 2.61,
+    "indice_gravite": 70,
+    "mis_a_jour_le": "2022-03-17T09:28Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 2.614,
+    "date": "2010-02-28T15:15Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J202301001",
+   "nom": "Mantallot [Kerbrido]",
+   "cours_eau": "Jaudy",
+   "bassin": "Jaudy · Guindy · Léguer",
+   "principale": true,
+   "troncon": "BT13",
+   "troncon_libelle": "Leguer - Guindy - Jaudy",
+   "lat": 48.713855131,
+   "lon": -3.27027241,
+   "commune_insee": "22141",
+   "commune": "Mantallot",
+   "seuils_m": {
+    "s1": 3.08,
+    "s2": 3.21,
+    "s3": 3.25
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 3.08,
+     "evenement": "Crue du 03/10/2020",
+     "indice_gravite": 61,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    "s2": {
+     "hauteur_m": 3.21,
+     "evenement": "Crue du 11/12/2017",
+     "indice_gravite": 65,
+     "mis_a_jour_le": "2020-10-21T14:20Z"
+    },
+    "s3": {
+     "hauteur_m": 3.25,
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "indice_gravite": 70,
+     "mis_a_jour_le": "2021-04-27T14:29Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "hauteur_m": 3.25,
+     "indice_gravite": 70,
+     "mis_a_jour_le": "2021-04-27T14:29Z"
+    },
+    {
+     "evenement": "Crue du 11/12/2017",
+     "hauteur_m": 3.21,
+     "indice_gravite": 65,
+     "mis_a_jour_le": "2020-10-21T14:20Z"
+    },
+    {
+     "evenement": "Crue du 03/10/2020",
+     "hauteur_m": 3.08,
+     "indice_gravite": 61,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+    "hauteur_m": 3.25,
+    "indice_gravite": 70,
+    "mis_a_jour_le": "2021-04-27T14:29Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 3.245,
+    "date": "2010-02-28T10:45Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J203401001",
+   "nom": "Plouguiel [Kerallio]",
+   "cours_eau": "Guindy",
+   "bassin": "Jaudy · Guindy · Léguer",
+   "principale": true,
+   "troncon": "BT13",
+   "troncon_libelle": "Leguer - Guindy - Jaudy",
+   "lat": 48.782555491,
+   "lon": -3.256646117,
+   "commune_insee": "22221",
+   "commune": "Plouguiel",
+   "seuils_m": {
+    "s1": 1.2,
+    "s2": 1.29,
+    "s3": 1.33
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 1.2,
+     "evenement": "Crue du 01/03/2010 - tempête Xynthia",
+     "indice_gravite": 55,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    "s2": {
+     "hauteur_m": 1.29,
+     "evenement": "Crues du 28/12/1999 et du 09/02/2001",
+     "indice_gravite": 65,
+     "mis_a_jour_le": "2020-10-21T14:20Z"
+    },
+    "s3": {
+     "hauteur_m": 1.33,
+     "evenement": "Crue du 26/01/1995",
+     "indice_gravite": 70,
+     "mis_a_jour_le": "2020-10-21T14:20Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 26/01/1995",
+     "hauteur_m": 1.33,
+     "indice_gravite": 70,
+     "mis_a_jour_le": "2020-10-21T14:20Z"
+    },
+    {
+     "evenement": "Crues du 28/12/1999 et du 09/02/2001",
+     "hauteur_m": 1.29,
+     "indice_gravite": 65,
+     "mis_a_jour_le": "2020-10-21T14:20Z"
+    },
+    {
+     "evenement": "Crue du 01/03/2010 - tempête Xynthia",
+     "hauteur_m": 1.2,
+     "indice_gravite": 55,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 26/01/1995",
+    "hauteur_m": 1.33,
+    "indice_gravite": 70,
+    "mis_a_jour_le": "2020-10-21T14:20Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 1.33,
+    "date": "1995-01-26T16:45Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J223301001",
+   "nom": "Belle-Isle-en-Terre [Terrain de football]",
+   "cours_eau": "Léguer",
+   "bassin": "Jaudy · Guindy · Léguer",
+   "principale": true,
+   "troncon": "BT13",
+   "troncon_libelle": "Leguer - Guindy - Jaudy",
+   "lat": 48.54709399,
+   "lon": -3.398423683,
+   "commune_insee": "22005",
+   "commune": "Belle-Isle-en-Terre",
+   "seuils_m": {
+    "s1": 2.18,
+    "s2": 2.45,
+    "s3": 2.95
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 2.18,
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "indice_gravite": 52,
+     "mis_a_jour_le": "2022-03-17T16:00Z"
+    },
+    "s2": {
+     "hauteur_m": 2.45,
+     "evenement": "Crue du 24/12/2013",
+     "indice_gravite": 55,
+     "mis_a_jour_le": "2020-10-21T14:20Z"
+    },
+    "s3": {
+     "hauteur_m": 2.95,
+     "evenement": "Crue du 12/12/2000",
+     "indice_gravite": 70,
+     "mis_a_jour_le": "2025-01-17T09:23Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 12/12/2000",
+     "hauteur_m": 2.95,
+     "indice_gravite": 70,
+     "mis_a_jour_le": "2025-01-17T09:23Z"
+    },
+    {
+     "evenement": "Crue du 24/12/2013",
+     "hauteur_m": 2.45,
+     "indice_gravite": 55,
+     "mis_a_jour_le": "2020-10-21T14:20Z"
+    },
+    {
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "hauteur_m": 2.18,
+     "indice_gravite": 52,
+     "mis_a_jour_le": "2022-03-17T16:00Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 12/12/2000",
+    "hauteur_m": 2.95,
+    "indice_gravite": 70,
+    "mis_a_jour_le": "2025-01-17T09:23Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 2.949,
+    "date": "2000-12-12T19:44Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J223302001",
+   "nom": "Pluzunet [Pont Coat Dunois]",
+   "cours_eau": "Léguer",
+   "bassin": "Jaudy · Guindy · Léguer",
+   "principale": true,
+   "troncon": "BT13",
+   "troncon_libelle": "Leguer - Guindy - Jaudy",
+   "lat": 48.635780147,
+   "lon": -3.414354967,
+   "commune_insee": "22245",
+   "commune": "Pluzunet",
+   "seuils_m": {
+    "s1": 2.57,
+    "s2": 2.71,
+    "s3": 2.89
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 2.57,
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "indice_gravite": 52,
+     "mis_a_jour_le": "2022-03-17T16:00Z"
+    },
+    "s2": {
+     "hauteur_m": 2.71,
+     "evenement": "Crue du 24/12/2013",
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2020-10-21T14:20Z"
+    },
+    "s3": {
+     "hauteur_m": 2.89,
+     "evenement": "Crue du 13/12/2000",
+     "indice_gravite": 73,
+     "mis_a_jour_le": "2020-10-21T14:20Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 13/12/2000",
+     "hauteur_m": 2.89,
+     "indice_gravite": 73,
+     "mis_a_jour_le": "2020-10-21T14:20Z"
+    },
+    {
+     "evenement": "Crue du 24/12/2013",
+     "hauteur_m": 2.71,
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2020-10-21T14:20Z"
+    },
+    {
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "hauteur_m": 2.57,
+     "indice_gravite": 52,
+     "mis_a_jour_le": "2022-03-17T16:00Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 13/12/2000",
+    "hauteur_m": 2.89,
+    "indice_gravite": 73,
+    "mis_a_jour_le": "2020-10-21T14:20Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 2.886,
+    "date": "2000-12-12T23:01Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J371301001",
+   "nom": "Trébrivan [Le Nezert]",
+   "cours_eau": "Hyère",
+   "bassin": "Blavet · Hyère · Sulon",
+   "principale": false,
+   "troncon": "BT2",
+   "troncon_libelle": "Aulne",
+   "lat": 48.3210051,
+   "lon": -3.510223765,
+   "commune_insee": "22344",
+   "commune": "Trébrivan",
+   "seuils_m": {
+    "s1": 2.56,
+    "s2": 2.61,
+    "s3": 2.87
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 2.56,
+     "evenement": "Crue du 02/01/2024",
+     "indice_gravite": 45,
+     "mis_a_jour_le": "2024-01-17T09:35Z"
+    },
+    "s2": {
+     "hauteur_m": 2.61,
+     "evenement": "Crues du 26/01/1995 et du 28/12/1999 - tempête Martin",
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2022-03-17T16:00Z"
+    },
+    "s3": {
+     "hauteur_m": 2.87,
+     "evenement": "Crue du 13/12/2000",
+     "indice_gravite": 70,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 13/12/2000",
+     "hauteur_m": 2.87,
+     "indice_gravite": 70,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    {
+     "evenement": "Crues du 26/01/1995 et du 28/12/1999 - tempête Martin",
+     "hauteur_m": 2.61,
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2022-03-17T16:00Z"
+    },
+    {
+     "evenement": "Crue du 02/01/2024",
+     "hauteur_m": 2.56,
+     "indice_gravite": 45,
+     "mis_a_jour_le": "2024-01-17T09:35Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 13/12/2000",
+    "hauteur_m": 2.87,
+    "indice_gravite": 70,
+    "mis_a_jour_le": "2022-03-17T09:28Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 2.886,
+    "date": "2000-12-12T18:03Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J520211001",
+   "nom": "Kerien [Kerlouët]",
+   "cours_eau": "Blavet",
+   "bassin": "Blavet · Hyère · Sulon",
+   "principale": false,
+   "troncon": "BT5",
+   "troncon_libelle": "Blavet",
+   "lat": 48.391518893,
+   "lon": -3.25083446,
+   "commune_insee": "22088",
+   "commune": "Kerien",
+   "seuils_m": {
+    "s1": 0.72,
+    "s2": 0.78,
+    "s3": 0.82
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 0.72,
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "indice_gravite": 52,
+     "mis_a_jour_le": "2022-07-11T15:00Z"
+    },
+    "s2": {
+     "hauteur_m": 0.78,
+     "evenement": "Crue du 12/12/2000",
+     "indice_gravite": 56,
+     "mis_a_jour_le": "2022-07-11T14:59Z"
+    },
+    "s3": {
+     "hauteur_m": 0.82,
+     "evenement": "Crue du 26/01/1995",
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2022-07-11T14:58Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 26/01/1995",
+     "hauteur_m": 0.82,
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2022-07-11T14:58Z"
+    },
+    {
+     "evenement": "Crue du 12/12/2000",
+     "hauteur_m": 0.78,
+     "indice_gravite": 56,
+     "mis_a_jour_le": "2022-07-11T14:59Z"
+    },
+    {
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "hauteur_m": 0.72,
+     "indice_gravite": 52,
+     "mis_a_jour_le": "2022-07-11T15:00Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 26/01/1995",
+    "hauteur_m": 0.82,
+    "indice_gravite": 60,
+    "mis_a_jour_le": "2022-07-11T14:58Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 0.818,
+    "date": "1995-01-26T12:00Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J520521001",
+   "nom": "Kerien [Moulin de Camel]",
+   "cours_eau": "Moulin de l'Estolet",
+   "bassin": "Blavet · Hyère · Sulon",
+   "principale": false,
+   "troncon": "BT5",
+   "troncon_libelle": "Blavet",
+   "lat": 48.387442163,
+   "lon": -3.244292233,
+   "commune_insee": "22088",
+   "commune": "Kerien",
+   "seuils_m": {
+    "s1": 1.117,
+    "s2": 1.19,
+    "s3": 1.22
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 1.117,
+     "evenement": "Crue du 02/01/2024",
+     "indice_gravite": 47,
+     "mis_a_jour_le": "2024-02-02T14:08Z"
+    },
+    "s2": {
+     "hauteur_m": 1.19,
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "indice_gravite": 55,
+     "mis_a_jour_le": "2022-07-11T15:03Z"
+    },
+    "s3": {
+     "hauteur_m": 1.22,
+     "evenement": "Crue du 19/07/2007",
+     "indice_gravite": 66,
+     "mis_a_jour_le": "2022-07-11T15:02Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 19/07/2007",
+     "hauteur_m": 1.22,
+     "indice_gravite": 66,
+     "mis_a_jour_le": "2022-07-11T15:02Z"
+    },
+    {
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "hauteur_m": 1.19,
+     "indice_gravite": 55,
+     "mis_a_jour_le": "2022-07-11T15:03Z"
+    },
+    {
+     "evenement": "Crue du 02/01/2024",
+     "hauteur_m": 1.117,
+     "indice_gravite": 47,
+     "mis_a_jour_le": "2024-02-02T14:08Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 19/07/2007",
+    "hauteur_m": 1.22,
+    "indice_gravite": 66,
+    "mis_a_jour_le": "2022-07-11T15:02Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 1.222,
+    "date": "2007-07-19T23:04Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J521212001",
+   "nom": "Lanrivain [Pont D 87 [aval retenue Kerné-Uhel]]",
+   "cours_eau": "Blavet",
+   "bassin": "Blavet · Hyère · Sulon",
+   "principale": false,
+   "troncon": "BT5",
+   "troncon_libelle": "Blavet",
+   "lat": 48.342317323,
+   "lon": -3.248553746,
+   "commune_insee": "22115",
+   "commune": "Lanrivain",
+   "seuils_m": {
+    "s1": 1.48,
+    "s2": 1.76,
+    "s3": 1.8
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 1.48,
+     "evenement": "Crue du 02/01/2024",
+     "indice_gravite": 45,
+     "mis_a_jour_le": "2026-06-25T07:20Z"
+    },
+    "s2": {
+     "hauteur_m": 1.76,
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "indice_gravite": 62,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    "s3": {
+     "hauteur_m": 1.8,
+     "evenement": "Crue du 13/12/2000",
+     "indice_gravite": 65,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 13/12/2000",
+     "hauteur_m": 1.8,
+     "indice_gravite": 65,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    {
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "hauteur_m": 1.76,
+     "indice_gravite": 62,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    {
+     "evenement": "Crue du 02/01/2024",
+     "hauteur_m": 1.48,
+     "indice_gravite": 45,
+     "mis_a_jour_le": "2026-06-25T07:20Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 13/12/2000",
+    "hauteur_m": 1.8,
+    "indice_gravite": 65,
+    "mis_a_jour_le": "2022-03-17T09:28Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 1.798,
+    "date": "2000-12-13T01:00Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J522401002",
+   "nom": "Ste-Tréphine [Trozulon]",
+   "cours_eau": "Sulon",
+   "bassin": "Blavet · Hyère · Sulon",
+   "principale": false,
+   "troncon": "BT5",
+   "troncon_libelle": "Blavet",
+   "lat": 48.255920749,
+   "lon": -3.152621605,
+   "commune_insee": "22331",
+   "commune": "Sainte-Tréphine",
+   "seuils_m": {
+    "s1": 1.53,
+    "s2": 1.53,
+    "s3": 1.67
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 1.53,
+     "evenement": "Crue du 31/12/2022",
+     "indice_gravite": 52,
+     "mis_a_jour_le": "2023-01-05T14:36Z"
+    },
+    "s2": {
+     "hauteur_m": 1.53,
+     "evenement": "Crue du 29/12/2020",
+     "indice_gravite": 52,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    "s3": {
+     "hauteur_m": 1.67,
+     "evenement": "Crue du 19/02/2026",
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2026-06-25T07:31Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 19/02/2026",
+     "hauteur_m": 1.67,
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2026-06-25T07:31Z"
+    },
+    {
+     "evenement": "Crue du 29/12/2020",
+     "hauteur_m": 1.53,
+     "indice_gravite": 52,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    {
+     "evenement": "Crue du 31/12/2022",
+     "hauteur_m": 1.53,
+     "indice_gravite": 52,
+     "mis_a_jour_le": "2023-01-05T14:36Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 19/02/2026",
+    "hauteur_m": 1.67,
+    "indice_gravite": 60,
+    "mis_a_jour_le": "2026-06-25T07:31Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 1.669,
+    "date": "2026-02-18T23:35Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J540212001",
+   "nom": "Plélauff [Bon-Repos]",
+   "cours_eau": "Blavet",
+   "bassin": "Blavet · Hyère · Sulon",
+   "principale": true,
+   "troncon": "BT5",
+   "troncon_libelle": "Blavet",
+   "lat": 48.212659818,
+   "lon": -3.130688767,
+   "commune_insee": "22181",
+   "commune": "Plélauff",
+   "seuils_m": {
+    "s1": 2.13,
+    "s2": 2.23,
+    "s3": 2.33
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 2.13,
+     "evenement": "Crue du 19/02/2026",
+     "indice_gravite": 45,
+     "mis_a_jour_le": "2026-06-25T07:47Z"
+    },
+    "s2": {
+     "hauteur_m": 2.23,
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "indice_gravite": 45,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    "s3": {
+     "hauteur_m": 2.33,
+     "evenement": "Crue du 07/02/2014",
+     "indice_gravite": 48,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 07/02/2014",
+     "hauteur_m": 2.33,
+     "indice_gravite": 48,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    {
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "hauteur_m": 2.23,
+     "indice_gravite": 45,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    {
+     "evenement": "Crue du 19/02/2026",
+     "hauteur_m": 2.13,
+     "indice_gravite": 45,
+     "mis_a_jour_le": "2026-06-25T07:47Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 07/02/2014",
+    "hauteur_m": 2.33,
+    "indice_gravite": 48,
+    "mis_a_jour_le": "2022-03-17T09:28Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 2.323,
+    "date": "2014-02-07T03:18Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J800231002",
+   "nom": "St-Martin-des-Prés [La Ville Rouault]",
+   "cours_eau": "Oust",
+   "bassin": "Oust · Lié",
+   "principale": false,
+   "troncon": "BT7",
+   "troncon_libelle": "Oust",
+   "lat": 48.321916566,
+   "lon": -2.965180762,
+   "commune_insee": "22313",
+   "commune": "Saint-Martin-des-Prés",
+   "seuils_m": {
+    "s1": 1.27,
+    "s2": 1.6,
+    "s3": 1.61
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 1.27,
+     "evenement": "Crue du 27/01/2025",
+     "indice_gravite": 34,
+     "mis_a_jour_le": "2025-04-08T15:08Z"
+    },
+    "s2": {
+     "hauteur_m": 1.6,
+     "evenement": "Crue du 11/02/1988",
+     "indice_gravite": 58,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    "s3": {
+     "hauteur_m": 1.61,
+     "evenement": "Crue du 01/05/2001",
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 01/05/2001",
+     "hauteur_m": 1.61,
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    {
+     "evenement": "Crue du 11/02/1988",
+     "hauteur_m": 1.6,
+     "indice_gravite": 58,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    {
+     "evenement": "Crue du 27/01/2025",
+     "hauteur_m": 1.27,
+     "indice_gravite": 34,
+     "mis_a_jour_le": "2025-04-08T15:08Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 01/05/2001",
+    "hauteur_m": 1.61,
+    "indice_gravite": 60,
+    "mis_a_jour_le": "2022-03-17T09:28Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 1.28,
+    "date": "2008-01-15T17:50Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J802231003",
+   "nom": "Hémonstoir [Pont D 69]",
+   "cours_eau": "Oust",
+   "bassin": "Oust · Lié",
+   "principale": false,
+   "troncon": "BT7",
+   "troncon_libelle": "Oust",
+   "lat": 48.158519151,
+   "lon": -2.816775778,
+   "commune_insee": "22075",
+   "commune": "Hémonstoir",
+   "seuils_m": {
+    "s1": 2.52,
+    "s2": 2.54,
+    "s3": 2.54
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 2.52,
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    "s2": {
+     "hauteur_m": 2.54,
+     "evenement": "Crue du 27/01/2026",
+     "indice_gravite": 62,
+     "mis_a_jour_le": "2026-06-25T12:51Z"
+    },
+    "s3": {
+     "hauteur_m": 2.54,
+     "evenement": "Crue du 02/01/2014",
+     "indice_gravite": 62,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crue du 02/01/2014",
+     "hauteur_m": 2.54,
+     "indice_gravite": 62,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    {
+     "evenement": "Crue du 27/01/2026",
+     "hauteur_m": 2.54,
+     "indice_gravite": 62,
+     "mis_a_jour_le": "2026-06-25T12:51Z"
+    },
+    {
+     "evenement": "Crue du 28/02/2010 - tempête Xynthia",
+     "hauteur_m": 2.52,
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crue du 02/01/2014",
+    "hauteur_m": 2.54,
+    "indice_gravite": 62,
+    "mis_a_jour_le": "2022-03-17T09:28Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 2.54,
+    "date": "2014-01-01T23:36Z",
+    "comparable": true
+   }
+  },
+  {
+   "code": "J813301001",
+   "nom": "Plémet [St-Sauveur-le-Haut]",
+   "cours_eau": "Lié",
+   "bassin": "Oust · Lié",
+   "principale": false,
+   "troncon": "BT7",
+   "troncon_libelle": "Oust",
+   "lat": 48.201986257,
+   "lon": -2.622114917,
+   "commune_insee": "22183",
+   "commune": "Plémet",
+   "seuils_m": {
+    "s1": 2.34,
+    "s2": 2.42,
+    "s3": 2.43
+   },
+   "seuils": {
+    "s1": {
+     "hauteur_m": 2.34,
+     "evenement": "Crue du 05/01/2001",
+     "indice_gravite": 54,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    },
+    "s2": {
+     "hauteur_m": 2.42,
+     "evenement": "Crue du 08/02/2026",
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2026-06-25T13:55Z"
+    },
+    "s3": {
+     "hauteur_m": 2.43,
+     "evenement": "Crues du 12/02/1988 et du 04/10/2020",
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2022-03-17T16:00Z"
+    }
+   },
+   "crues_reference": [
+    {
+     "evenement": "Crues du 12/02/1988 et du 04/10/2020",
+     "hauteur_m": 2.43,
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2022-03-17T16:00Z"
+    },
+    {
+     "evenement": "Crue du 08/02/2026",
+     "hauteur_m": 2.42,
+     "indice_gravite": 60,
+     "mis_a_jour_le": "2026-06-25T13:55Z"
+    },
+    {
+     "evenement": "Crue du 05/01/2001",
+     "hauteur_m": 2.34,
+     "indice_gravite": 54,
+     "mis_a_jour_le": "2022-03-17T09:28Z"
+    }
+   ],
+   "crue_record": {
+    "evenement": "Crues du 12/02/1988 et du 04/10/2020",
+    "hauteur_m": 2.43,
+    "indice_gravite": 60,
+    "mis_a_jour_le": "2022-03-17T16:00Z"
+   },
+   "maximum_mesure": {
+    "hauteur_m": 2.43,
+    "date": "1988-02-12T04:32Z",
+    "comparable": true
+   }
+  }
+ ]
+}

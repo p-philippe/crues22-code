@@ -1,0 +1,630 @@
+import { useEffect, useRef, useState } from "react";
+import { METEO_ZONES, STATIONS, MAP_CENTER, MAP_ZOOM } from "@/lib/crues/catalog";
+import {
+  dailyRain,
+  depression,
+  formatAge,
+  harborMeteo,
+  isFresh,
+  isShown,
+  obsAgeMs,
+  rainDays,
+  stationLevel,
+} from "@/lib/crues/client";
+import {
+  RAIN_STOPS,
+  SOIL_STOPS,
+  rainHex,
+  rampCss,
+  readableOn,
+  soilHex,
+  soilLabel,
+  surgeHex,
+  vigiHex,
+  type ColorStop,
+} from "@/lib/crues/colors";
+import { fmtM, fr } from "@/lib/crues/format";
+import { useApp } from "@/lib/crues/store";
+import { clockParis, parisHourIso, whenParis } from "@/lib/crues/time";
+import type { MapOverlay } from "@/lib/crues/types";
+import { activateOnKeys } from "@/lib/crues/keyboard";
+
+/**
+ * Fond de carte : Plan IGN v2 de la Géoplateforme (IGN), licence ouverte, sans
+ * clé. Couleurs atténuées en CSS (`.basemap`) pour laisser ressortir tronçons
+ * et stations.
+ */
+export const BASEMAP = {
+  url:
+    "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0" +
+    "&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM" +
+    "&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}",
+  options: {
+    attribution: '&copy; <a href="https://www.ign.fr/">IGN</a> – Géoplateforme',
+    maxZoom: 18,
+    className: "basemap",
+  },
+} as const;
+
+function esc(s: string) {
+  return s.replace(
+    /[&<>"]/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!,
+  );
+}
+
+/** Étiquette compacte d'une couche : point coloré + valeur. */
+/** Pastille entièrement colorée selon la valeur, texte blanc ou encre selon le fond (≥ 4,5:1). */
+function tagHtml(color: string, text: string) {
+  const { bg, fg } = readableOn(color);
+  return `<div class="map-tag" style="background:${bg};color:${fg}">${esc(text)}</div>`;
+}
+
+type Legend = {
+  title: string;
+  body: string;
+  /** Échelle continue : dégradé, bornes régulièrement espacées dessous. */
+  scale: ColorStop[] | null;
+};
+
+function overlayLegend(
+  overlay: MapOverlay,
+  t: {
+    rainDate: string | undefined;
+    depression: ReturnType<typeof depression>;
+    published: number | null;
+    /** Stations prévues lues / interrogées. */
+    lues: number | null;
+    attendues: number | null;
+    /** false : service des simulations non lu. */
+    lu: boolean;
+    solsReady: boolean;
+    rainReady: boolean;
+    solsNull: boolean;
+    meteoNull: boolean;
+  },
+): Legend | null {
+  if (overlay === "sols") {
+    return {
+      title: "Saturation des sols",
+      body: t.solsReady
+        ? "Indice pondéré des 5 tranches (0–81 cm), par zone. Détail : onglet Sols."
+        : t.solsNull
+          ? "Chargement…"
+          : "Données sols indisponibles pour le moment.",
+      scale: SOIL_STOPS,
+    };
+  }
+  if (overlay === "pluie") {
+    const label = t.rainDate
+      ? new Date(`${t.rainDate}T12:00:00`).toLocaleDateString("fr-FR", {
+          weekday: "long",
+          day: "numeric",
+          month: "short",
+        })
+      : "";
+    return {
+      title: label ? `Pluie · ${label}` : "Pluie à 5 jours",
+      body: t.rainReady
+        ? "Cumul du jour prévu par Open-Meteo, par zone."
+        : t.meteoNull
+          ? "Chargement…"
+          : "Prévisions de pluie indisponibles pour le moment.",
+      scale: RAIN_STOPS,
+    };
+  }
+  if (overlay === "surcote") {
+    const d = t.depression;
+    return {
+      title: d?.isLow ? `Dépression ${d.hpa.toFixed(0)} hPa` : "Surcote barométrique",
+      body: d
+        ? "Effet de la pression seule (baromètre inverse), par port. Ce n’est pas la surcote totale : vent et houle non comptés."
+        : "Pression non chargée — réessayer plus tard.",
+      scale: null,
+    };
+  }
+  if (overlay === "previsions") {
+    return {
+      title: "Prévisions Vigicrues",
+      body:
+        t.published == null
+          ? "Interrogation du SCHAPI…"
+          : !t.lu
+            ? "Simulations Vigicrues non lues (service muet) : on ne peut pas dire si des prévisions sont publiées. Anneau violet : stations habituellement prévues."
+            : t.published > 0
+            ? `${t.published} station${t.published > 1 ? "s" : ""} du 22 avec simulation publiée (anneau orange). Clic pour la courbe.`
+            : `Aucune simulation publiée sur le 22${
+                t.attendues ? ` (${t.lues ?? 0} des ${t.attendues} stations habituellement prévues lues)` : ""
+              }. Anneau violet : stations habituellement prévues.`,
+      scale: null,
+    };
+  }
+  return null;
+}
+
+/** Aléa des PPR : du plus faible au plus fort, puis zone d'expansion des crues. */
+const PPR_COLORS: Record<number, string> = {
+  1: "#b9d6f2",
+  2: "#6fa8dc",
+  3: "#2f6fb3",
+  4: "#183f73",
+  5: "#9fd0c2",
+};
+const PPR_LEVELS: Record<number, string> = {
+  1: "aléa faible",
+  2: "aléa moyen",
+  3: "aléa fort",
+  4: "aléa très fort",
+  5: "zone d’expansion",
+};
+let pprZones: Promise<GeoJSON.FeatureCollection> | null = null;
+/** Étiquette courte : « PPRi-sm d’Erquy et Pléneuf-Val-André » → « PPR Erquy », « PPRL-i de la baie de Saint-Brieuc » → « PPR baie de St-Brieuc ». */
+const shortPpr = (name: string) =>
+  `PPR ${name
+    .replace(/^PPR\S*\s+(?:de la |du |de |d’|d')?/i, "")
+    .split(/ et | à |–|-en-Terre/)[0]!
+    .replace("Saint-", "St-")}`;
+
+export function MapView() {
+  const host = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<import("leaflet").Map | null>(null);
+  const stationsLayer = useRef<import("leaflet").LayerGroup | null>(null);
+  const tronconLayer = useRef<import("leaflet").LayerGroup | null>(null);
+  const radarLayer = useRef<import("leaflet").LayerGroup | null>(null);
+  const overlayLayer = useRef<import("leaflet").LayerGroup | null>(null);
+  const pprLayer = useRef<import("leaflet").LayerGroup | null>(null);
+  const [ready, setReady] = useState(false);
+  const [radarTime, setRadarTime] = useState<number | null>(null);
+
+  const snapshot = useApp((s) => s.snapshot);
+  const vigilance = useApp((s) => s.vigilance);
+  const selected = useApp((s) => s.selected);
+  const setSelected = useApp((s) => s.setSelected);
+  const radar = useApp((s) => s.radar);
+  const showPpr = useApp((s) => s.showPpr);
+  const [pprState, setPprState] = useState<"idle" | "loading" | "ok" | "error">("idle");
+  const mapOverlay = useApp((s) => s.mapOverlay);
+  const meteo = useApp((s) => s.meteo);
+  const sols = useApp((s) => s.sols);
+  const forecasts = useApp((s) => s.forecasts);
+  const rainDay = useApp((s) => s.rainDay);
+  const nowIso = parisHourIso();
+  const days = rainDays(meteo);
+  const activeRain = rainDay && days.some((d) => d.date === rainDay) ? rainDay : days[0]?.date;
+  const dep = depression(meteo, nowIso);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const L = (await import("leaflet")).default;
+      if (cancelled || !host.current || mapRef.current) return;
+      const map = L.map(host.current, { zoomControl: false, attributionControl: true }).setView(
+        MAP_CENTER,
+        MAP_ZOOM,
+      );
+      L.control
+        .zoom({ position: "bottomright", zoomInTitle: "Zoomer", zoomOutTitle: "Dézoomer" })
+        .addTo(map);
+      L.tileLayer(BASEMAP.url, BASEMAP.options).addTo(map);
+      // Cadrage sur les 27 stations, sous les boutons de couches.
+      map.fitBounds(L.latLngBounds(STATIONS.map((s) => [s.lat, s.lon] as [number, number])), {
+        paddingTopLeft: [16, 96],
+        paddingBottomRight: [16, 24],
+        maxZoom: 10,
+      });
+      // Étiquettes des couches sous les stations : elles ne masquent jamais une pastille.
+      map.createPane("zones").style.zIndex = "450";
+      map.createPane("troncons").style.zIndex = "410";
+      map.createPane("ppr").style.zIndex = "405";
+      tronconLayer.current = L.layerGroup().addTo(map);
+      pprLayer.current = L.layerGroup().addTo(map);
+      radarLayer.current = L.layerGroup().addTo(map);
+      overlayLayer.current = L.layerGroup().addTo(map);
+      stationsLayer.current = L.layerGroup().addTo(map);
+      mapRef.current = map;
+      setReady(true);
+    })();
+    return () => {
+      cancelled = true;
+      mapRef.current?.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const layer = stationsLayer.current;
+    if (!ready || !layer) return;
+    void import("leaflet").then((mod) => {
+      const L = mod.default;
+      layer.clearLayers();
+      const now = Date.now();
+      for (const st of STATIONS) {
+        const level = stationLevel(st, snapshot, vigilance);
+        const o = snapshot?.observations[st.code];
+        const fresh = isFresh(o, now);
+        const shown = isShown(o, now);
+        const age = obsAgeMs(o?.date, now);
+        const isSel = selected === st.code;
+        const hasFc = !!forecasts?.stations[st.code];
+        const predRing = mapOverlay === "previsions" && (st.predicted || hasFc);
+        const dot = isSel ? 22 : hasFc || predRing ? 18 : 16;
+        const ring = hasFc
+          ? "box-shadow:0 0 0 3px #ee7d1f"
+          : predRing
+            ? "box-shadow:0 0 0 3px #7c3aed"
+            : isSel
+              ? "box-shadow:0 0 0 4px rgb(23 50 77 / 0.35)"
+              : "";
+        // Couleur = niveau du tronçon ; hors tronçon (Binic) : gris cerclé de bleu
+        // marine, la mesure reste affichée. Mesure de 2 à 24 h : couleur gardée,
+        // contour en tirets (ancienne, datée). Absente ou de plus de 24 h : anneau gris.
+        const cls = [
+          "station-pin",
+          snapshot && !shown ? "is-stale" : "",
+          snapshot && shown && !fresh ? "is-old" : "",
+          st.troncon ? "" : "is-off",
+        ]
+          .filter(Boolean)
+          .join(" ");
+        const fill = st.troncon ? vigiHex(level) : "#8a97a3";
+        const icon = L.divIcon({
+          className: "station-marker",
+          iconSize: [30, 30],
+          iconAnchor: [15, 15],
+          html: `<div class="${cls}" style="width:${dot}px;height:${dot}px;background:${fill};${ring}"></div>`,
+        });
+        const h = o?.heightM;
+        const vmax = forecasts?.stations[st.code]?.points.reduce(
+          (m, p) => Math.max(m, p.max),
+          -Infinity,
+        );
+        const stateLine = !snapshot
+          ? ""
+          : fresh
+            ? ` · <strong>${fmtM(h)}</strong>${o?.trendLabel ? ` · ${o.trendLabel}` : ""}`
+            : shown && age != null
+              ? ` · <strong>${fmtM(h)}</strong>${o?.trendLabel ? ` · ${o.trendLabel}` : ""}<br/>Mesure de ${whenParis(new Date(o!.date!))}, il y a ${formatAge(age)}`
+              : age != null
+              ? `<br/>Pas de mesure depuis ${formatAge(age)}${h == null ? "" : ` (dernière : ${fmtM(h)})`}`
+              : "<br/>Aucune mesure lue";
+        const marker = L.marker([st.lat, st.lon], {
+          icon,
+          title: st.name,
+          alt: st.name,
+          keyboard: true,
+          riseOnHover: true,
+          zIndexOffset: isSel ? 1000 : hasFc ? 800 : 0,
+        });
+        marker.bindTooltip(
+          `<strong>${esc(st.name)}</strong><br/>${esc(st.river)}${stateLine}${
+            st.troncon ? "" : "<br/>Hors tronçon Vigicrues"
+          }${
+            hasFc && vmax != null && Number.isFinite(vmax)
+              ? `<br/>Prévision max ${fmtM(vmax)}`
+              : st.predicted && mapOverlay === "previsions"
+                ? "<br/>Station à prévision Vigicrues"
+                : ""
+          }`,
+          { direction: "top", offset: [0, -10], opacity: 1 },
+        );
+        marker.on("click", () => setSelected(st.code));
+        marker.addTo(layer);
+        activateOnKeys(marker.getElement(), `Fiche de la station ${st.name}`, () =>
+          setSelected(st.code),
+        );
+      }
+    });
+  }, [snapshot, vigilance, selected, setSelected, ready, mapOverlay, forecasts]);
+
+  useEffect(() => {
+    const layer = tronconLayer.current;
+    if (!ready || !layer) return;
+    void import("leaflet").then((mod) => {
+      const L = mod.default;
+      layer.clearLayers();
+      for (const tr of snapshot?.troncons ?? []) {
+        if (!tr.geometry) continue;
+        // Niveau du bulletin officiel s'il est lu, sinon celui du flux des tracés.
+        const official = vigilance?.troncons.find((v) => v.code === tr.code)?.level;
+        const lvl = official != null && official >= 0 ? official : tr.level;
+        // Liseré blanc sous le trait : le tronçon reste lisible sur le fond de carte.
+        L.geoJSON(tr.geometry as never, {
+          pane: "troncons",
+          interactive: false,
+          style: { color: "#ffffff", weight: lvl > 0 ? 9 : 7, opacity: 0.9 },
+        }).addTo(layer);
+        L.geoJSON(tr.geometry as never, {
+          pane: "troncons",
+          style: { color: vigiHex(lvl), weight: lvl > 0 ? 5 : 3.5, opacity: 0.95 },
+        })
+          .bindTooltip(`Tronçon ${esc(tr.code)} · ${esc(tr.name)}`, { sticky: true })
+          .addTo(layer);
+      }
+    });
+  }, [snapshot, vigilance, ready]);
+
+  useEffect(() => {
+    const layer = radarLayer.current;
+    if (!ready || !layer) return;
+    layer.clearLayers();
+    setRadarTime(null);
+    if (!radar) return;
+    let stop = false;
+    let timer: number | undefined;
+    void (async () => {
+      const L = (await import("leaflet")).default;
+      try {
+        const json = await fetch("https://api.rainviewer.com/public/weather-maps.json").then((r) =>
+          r.json(),
+        );
+        if (stop) return;
+        const frames = [...(json.radar?.past ?? []), ...(json.radar?.nowcast ?? [])];
+        if (!frames.length) return;
+        const host = String(json.host || "https://tilecache.rainviewer.com").replace(/\/$/, "");
+        const url = (f: { path: string }) => `${host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`;
+        const tile = L.tileLayer(url(frames[0]), {
+          opacity: 0.6,
+          zIndex: 400,
+          maxNativeZoom: 7,
+          maxZoom: 19,
+        });
+        tile.addTo(layer);
+        let i = 0;
+        const tick = () => {
+          const f = frames[i];
+          tile.setUrl(url(f));
+          setRadarTime(f.time);
+          i = (i + 1) % frames.length;
+        };
+        tick();
+        timer = window.setInterval(tick, 600);
+      } catch {
+        /* radar optionnel */
+      }
+    })();
+    return () => {
+      stop = true;
+      if (timer != null) window.clearInterval(timer);
+      layer.clearLayers();
+    };
+  }, [radar, ready]);
+
+  // Zones d'aléa des 11 PPR : fichier statique (scripts/ppr-zones.py), lu à la première activation.
+  useEffect(() => {
+    const layer = pprLayer.current;
+    if (!ready || !layer) return;
+    layer.clearLayers();
+    if (!showPpr) return;
+    let stop = false;
+    setPprState("loading");
+    void (async () => {
+      const L = (await import("leaflet")).default;
+      try {
+        pprZones ??= fetch("/ppr/zones.json").then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.json();
+        });
+        const geo = await pprZones;
+        if (stop) return;
+        const groups: Record<string, { name: string; bounds: import("leaflet").LatLngBounds }> = {};
+        L.geoJSON(geo, {
+          pane: "ppr",
+          style: (f) => ({
+            pane: "ppr",
+            // Contour fin : les petites zones restent visibles sur le fond de carte clair.
+            color: "#183f73",
+            weight: 0.8,
+            opacity: 0.7,
+            fillColor: PPR_COLORS[(f?.properties?.n as number) ?? 1] ?? PPR_COLORS[1],
+            fillOpacity: 0.65,
+          }),
+          onEachFeature: (f, l) => {
+            const p = f.properties as { ppr: string; gaspar: string; n: number; phen: string };
+            l.bindTooltip(
+              `<strong>${esc(p.ppr)}</strong><br/>${PPR_LEVELS[p.n] ?? "aléa"} · ${p.phen === "submersion" ? "submersion marine" : "débordement de cours d’eau"}`,
+              { sticky: true },
+            );
+            const g = (groups[p.gaspar] ??= { name: p.ppr, bounds: L.latLngBounds([]) });
+            g.bounds.extend((l as import("leaflet").Polygon).getBounds());
+          },
+        }).addTo(layer);
+        // À l'échelle du département les zones sont minuscules : une étiquette par PPR,
+        // qui cadre la carte sur ses zones.
+        for (const g of Object.values(groups)) {
+          if (!g.bounds.isValid()) continue;
+          L.marker(g.bounds.getCenter(), {
+            pane: "zones",
+            icon: L.divIcon({ className: "", iconSize: [0, 0], html: tagHtml(PPR_COLORS[3]!, shortPpr(g.name)) }),
+            title: `${g.name} : voir les zones`,
+          })
+            .on("click", () => mapRef.current?.fitBounds(g.bounds, { padding: [40, 40], maxZoom: 15 }))
+            .addTo(layer);
+        }
+        setPprState("ok");
+      } catch {
+        pprZones = null;
+        if (!stop) setPprState("error");
+      }
+    })();
+    return () => {
+      stop = true;
+      layer.clearLayers();
+    };
+  }, [showPpr, ready]);
+
+  useEffect(() => {
+    const layer = overlayLayer.current;
+    if (!ready || !layer) return;
+    let stop = false;
+    void import("leaflet").then((mod) => {
+      if (stop) return;
+      const L = mod.default;
+      layer.clearLayers();
+      const tag = (lat: number, lon: number, html: string, tip: string) =>
+        L.marker([lat, lon], {
+          pane: "zones",
+          icon: L.divIcon({ className: "", iconSize: [0, 0], html }),
+          keyboard: false,
+        })
+          .bindTooltip(tip, { direction: "top", offset: [0, -12] })
+          .addTo(layer);
+      if (mapOverlay === "sols") {
+        for (const s of sols ?? []) {
+          const z = METEO_ZONES.find((m) => m.id === s.id);
+          if (!z) continue;
+          tag(
+            z.lat,
+            z.lon,
+            tagHtml(
+              s.composite == null ? "#c9d2da" : soilHex(s.composite),
+              s.composite == null ? "n.d." : `${Math.round(s.composite)} %`,
+            ),
+            `<strong>${esc(s.name)}</strong> · ${
+              s.composite == null
+                ? "indice non disponible"
+                : `${Math.round(s.composite)} % · ${soilLabel(s.composite)}`
+            }<br/>${s.layers.map((l) => `${l.label} : ${l.index == null ? "n.d." : `${Math.round(l.index)} %`}`).join("<br/>")}`,
+          );
+        }
+      }
+      if (mapOverlay === "pluie" && activeRain) {
+        for (const m of meteo ?? []) {
+          const z = METEO_ZONES.find((x) => x.id === m.id);
+          if (!z) continue;
+          const mm = dailyRain(m, activeRain);
+          tag(
+            z.lat,
+            z.lon,
+            tagHtml(rainHex(mm), `${fr(mm, mm < 10 ? 1 : 0)} mm`),
+            `<strong>${esc(m.name)}</strong> · ${fr(mm, 1)} mm`,
+          );
+        }
+      }
+      if (mapOverlay === "surcote") {
+        for (const h of harborMeteo(meteo, nowIso)) {
+          const txt =
+            h.surgeCm == null
+              ? "n.d."
+              : `${h.surgeCm > 0 ? "+" : h.surgeCm < 0 ? "−" : ""}${Math.abs(h.surgeCm)} cm`;
+          tag(
+            h.lat,
+            h.lon,
+            tagHtml(surgeHex(h.surgeCm ?? 0), txt),
+            `<strong>${esc(h.name)}</strong><br/>${h.surgeCm == null ? "n.d." : `Surcote baro. ${txt}`}${
+              h.pressure == null ? "" : ` · ${h.pressure.toFixed(0)} hPa`
+            }${h.onshore && (h.gust ?? 0) >= 45 ? "<br/>Vent de mer — surcote réelle possiblement plus forte" : ""}`,
+          );
+        }
+      }
+    });
+    return () => {
+      stop = true;
+      layer.clearLayers();
+    };
+  }, [ready, mapOverlay, sols, meteo, activeRain, nowIso]);
+
+  // Station choisie : amenée dans la partie de carte que la fiche ne couvre pas
+  // (au-dessus du panneau du bas sur mobile, à gauche du panneau sur grand écran).
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !selected || !map) return;
+    const st = STATIONS.find((s) => s.code === selected);
+    if (!st) return;
+    const size = map.getSize();
+    const wide = size.x >= 768;
+    const zoom = map.getZoom();
+    const pt = map.project([st.lat, st.lon], zoom);
+    const shifted = pt.add([wide ? 210 : 0, wide ? 0 : size.y * 0.3]);
+    map.panTo(map.unproject(shifted, zoom), { animate: true });
+  }, [selected, ready]);
+
+  const legend = overlayLegend(mapOverlay, {
+    rainDate: activeRain,
+    depression: dep,
+    published: forecasts?.published ?? null,
+    lues: forecasts?.lues ?? null,
+    attendues: forecasts?.attendues ?? null,
+    lu: forecasts?.lu !== false,
+    solsReady: !!sols?.length,
+    rainReady: !!meteo?.length,
+    solsNull: sols == null,
+    meteoNull: meteo == null,
+  });
+
+  return (
+    <div className="relative isolate z-0 h-full w-full">
+      <div ref={host} className="h-full w-full" aria-label="Carte des stations et des tronçons" />
+      {!ready && (
+        <div className="absolute inset-0 grid place-items-center text-sm text-muted">
+          Chargement de la carte…
+        </div>
+      )}
+      {(legend || (radar && radarTime != null) || showPpr) && (
+        <div className="pointer-events-none absolute bottom-6 left-3 z-20 flex max-w-[260px] flex-col gap-2">
+          {showPpr && (
+            <div className="rounded-[10px] border border-border bg-surface/95 px-3 py-2 text-xs text-muted shadow-sm">
+              <div className="font-semibold text-fg">Zones d’aléa des PPR</div>
+              <p className="mt-0.5 leading-snug">
+                {pprState === "loading"
+                  ? "Chargement des 11 PPR…"
+                  : pprState === "error"
+                    ? "Zones non chargées."
+                    : "11 PPR inondation des Côtes-d’Armor, dont 2 de submersion marine : crue de référence, pas la situation du jour. Le PPR fait foi."}
+              </p>
+              <div className="mt-2 flex items-start gap-0.5">
+                {[1, 2, 3, 4].map((n) => (
+                  <div key={n} className="flex flex-1 flex-col items-center gap-0.5">
+                    <div
+                      className="h-2 w-full rounded-sm"
+                      style={{ background: PPR_COLORS[n], opacity: 0.8 }}
+                    />
+                    <span className="text-xs">{PPR_LEVELS[n]!.replace("aléa ", "")}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {radar && radarTime != null && (
+            <div className="rounded-[10px] border border-border bg-surface/95 px-3 py-1.5 text-xs text-fg shadow-sm">
+              Radar RainViewer · {clockParis(new Date(radarTime * 1000))}
+            </div>
+          )}
+          {legend && (
+            <div className="rounded-[10px] border border-border bg-surface/95 px-3 py-2 text-xs text-muted shadow-sm">
+              <div className="font-semibold text-fg">{legend.title}</div>
+              <p className="mt-0.5 leading-snug">{legend.body}</p>
+              {legend.scale && (
+                <div className="mt-2">
+                  <div
+                    className="h-2 w-full rounded-sm"
+                    style={{ background: rampCss(legend.scale) }}
+                  />
+                  <div className="relative mt-0.5 h-4">
+                    {legend.scale.map((s, i, all) => {
+                      const at = (i / (all.length - 1)) * 100;
+                      return (
+                        <span
+                          key={s.label}
+                          className="absolute top-0 text-xs whitespace-nowrap tabular-nums"
+                          style={
+                            i === 0
+                              ? { left: 0 }
+                              : i === all.length - 1
+                                ? { right: 0 }
+                                : { left: `${at}%`, transform: "translateX(-50%)" }
+                          }
+                        >
+                          {s.label}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

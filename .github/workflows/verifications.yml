@@ -1,0 +1,35 @@
+name: Vérifications
+# À chaque proposition de modification (pull request) et à chaque publication
+# sur main : types, lint, tests (dont le rejeu de la crue de février 2026,
+# comparé heure par heure au bulletin de référence) et construction du site.
+# Un échec bloque la fusion tant qu'il n'est pas corrigé ; si le changement du
+# bulletin est voulu, `npm run rejeu:reference` réécrit la référence.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verifications-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Types
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Tests et rejeu de février 2026
+        run: npm test
+      - name: Construction
+        run: npm run build

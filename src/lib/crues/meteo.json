@@ -1,0 +1,60 @@
+[
+  {
+    "id": "st-brieuc",
+    "name": "Saint-Brieuc",
+    "zone": "Baie de Saint-Brieuc",
+    "lat": 48.51,
+    "lon": -2.77,
+    "rivers": [
+      "Gouessant",
+      "Gouët",
+      "Ic"
+    ]
+  },
+  {
+    "id": "lannion",
+    "name": "Lannion",
+    "zone": "Trégor",
+    "lat": 48.73,
+    "lon": -3.46,
+    "rivers": [
+      "Jaudy",
+      "Léguer",
+      "Guindy"
+    ]
+  },
+  {
+    "id": "guingamp",
+    "name": "Guingamp",
+    "zone": "Argoat",
+    "lat": 48.56,
+    "lon": -3.15,
+    "rivers": [
+      "Trieux",
+      "Leff"
+    ]
+  },
+  {
+    "id": "loudeac",
+    "name": "Loudéac",
+    "zone": "Centre / Blavet",
+    "lat": 48.18,
+    "lon": -2.75,
+    "rivers": [
+      "Blavet",
+      "Oust",
+      "Lié"
+    ]
+  },
+  {
+    "id": "dinan",
+    "name": "Dinan",
+    "zone": "Rance / est",
+    "lat": 48.45,
+    "lon": -2.04,
+    "rivers": [
+      "Rance",
+      "Arguenon"
+    ]
+  }
+]
