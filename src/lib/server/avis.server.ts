@@ -141,6 +141,8 @@ export function lireEnvoi(corps: unknown, now = new Date()): Avis | null {
 /* ---------- limite de débit ---------- */
 
 const compteurs = new Map<string, { n: number; jusqua: number }>();
+/** Sans aucun secret (poste de développement) : sel tiré au démarrage. */
+const SEL_LOCAL = randomBytes(16).toString("hex");
 
 function cache() {
   try {
@@ -155,7 +157,8 @@ function cache() {
  * seule une empreinte salée par jour sert de clé, et elle expire en une heure.
  */
 export async function limiteDebit(adresse: string, now = Date.now()) {
-  const sel = process.env.AVIS_SEL ?? "crues22";
+  // Le code est public : le sel par défaut vient d'un secret du serveur, pas d'un mot connu.
+  const sel = process.env.AVIS_SEL || process.env.BLOB_READ_WRITE_TOKEN || SEL_LOCAL;
   const cle = createHash("sha256")
     .update(`${sel}|${jourParis(new Date(now))}|${adresse}`)
     .digest("hex")

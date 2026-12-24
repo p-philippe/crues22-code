@@ -12,6 +12,16 @@ function secretValide(request: Request) {
   return !!secret && request.headers.get("authorization") === `Bearer ${secret}`;
 }
 
+/** Requête signée par la clé de lecture des avis, ou clé AVIS_CLE_LECTURE. */
+function lectureAutorisee(request: Request) {
+  return (
+    signatureValide(
+      request.headers.get("x-avis-horodatage"),
+      request.headers.get("x-avis-signature"),
+    ) || cleValide(request.headers.get("x-avis-cle"))
+  );
+}
+
 export const Route = createFileRoute("/api/archive")({
   server: {
     handlers: {
@@ -45,7 +55,8 @@ export const Route = createFileRoute("/api/archive")({
       /**
        * - sans paramètre : état de l'archivage (dernier passage, dernière
        *   écriture), lu par la sonde du site ;
-       * - `?essai=1` : ce que ferait un passage, sans rien écrire ;
+       * - `?essai=1` : ce que ferait un passage, sans rien écrire
+       *   (même autorisation que la relecture, ou CRON_SECRET) ;
        * - `?depuis=AAAA-MM-JJ&jusqua=AAAA-MM-JJ[&apres=chemin]` : relecture
        *   de l'archive (31 jours au plus), sur requête signée par la clé de
        *   lecture des avis (`node scripts/lire-archives.mjs`), ou avec la clé
@@ -54,6 +65,10 @@ export const Route = createFileRoute("/api/archive")({
       GET: async ({ request }) => {
         const q = new URL(request.url).searchParams;
         if (q.get("essai")) {
+          // Un essai relit toutes les sources (jusqu'à 40 s) : réservé, comme la relecture.
+          if (!secretValide(request) && !lectureAutorisee(request)) {
+            return Response.json({ error: "non autorisé" }, { status: 401, headers: NO_STORE });
+          }
           try {
             return Response.json(await archiver({ essai: true }), { headers: NO_STORE });
           } catch (err) {
@@ -74,11 +89,7 @@ export const Route = createFileRoute("/api/archive")({
             { headers: NO_STORE },
           );
         }
-        const signee = signatureValide(
-          request.headers.get("x-avis-horodatage"),
-          request.headers.get("x-avis-signature"),
-        );
-        if (!signee && !cleValide(request.headers.get("x-avis-cle"))) {
+        if (!lectureAutorisee(request)) {
           return Response.json({ error: "non autorisé" }, { status: 401, headers: NO_STORE });
         }
         const jusqua = q.get("jusqua") ?? new Date().toISOString().slice(0, 10);

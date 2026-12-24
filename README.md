@@ -125,7 +125,7 @@ prochain épisode et noter la prévision expérimentale après coup.
   calme, environ 3 écritures par jour (bulletins de 10 h et 16 h, prévision) ;
   au pire, une par heure (moins de 800 par mois).
 - Seul le déploiement de production écrit ; un aperçu dit ce qu’il écrirait.
-  `GET /api/archive?essai=1` : même chose, sans rien écrire.
+  `GET /api/archive?essai=1` : même chose, sans rien écrire (avec `CRON_SECRET` ou la clé de lecture).
   `GET /api/archive` : état (dernier passage, dernière écriture), vérifié par la
   sonde (erreur si aucun passage depuis 3 h).
 - Sécurité : avec la variable d’environnement `CRON_SECRET` (16 caractères au
