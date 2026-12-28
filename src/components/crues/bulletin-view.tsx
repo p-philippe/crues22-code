@@ -9,11 +9,15 @@ import { twMerge } from "tailwind-merge";
 import { Button } from "@/components/ui/button";
 import { RELECTURE_MS } from "@/lib/crues/horaires";
 import { clockParis } from "@/lib/crues/time";
+import { calculsSecours } from "@/lib/crues/meteo-commune";
+import type { SecoursMeteo } from "@/lib/crues/types";
 import { useRelecture } from "./use-relecture";
 
 type Item = { id: string; niveau: "fort" | "moyen"; texte: string; source: string };
 type Bulletin = {
   at: string;
+  /** Fin de la fenêtre de 72 h, en clair (« jeudi 31 décembre à 9 h 53 »). */
+  jusqua?: string;
   etat: "calme" | "attention" | "vigilance";
   titre: string;
   points: Item[];
@@ -21,7 +25,13 @@ type Bulletin = {
   calme: string | null;
   angles: string;
   text: string;
-  sources?: { hauteurs: string | null; vigilance: string | null; bulletin: string | null; meteo?: string | null };
+  sources?: {
+    hauteurs: string | null;
+    vigilance: string | null;
+    bulletin: string | null;
+    meteo?: string | null;
+    meteo_secours?: SecoursMeteo | null;
+  };
 };
 
 const ETAT: Record<Bulletin["etat"], { label: string; bar: string; chip: string }> = {
@@ -102,8 +112,12 @@ export function BulletinView() {
             {data
               ? `Lu à ${clockParis(new Date(data.at))}${
                   nextAt ? `, prochaine relecture à ${clockParis(new Date(nextAt))}` : ""
-                } · points sensibles et évolutions à 72 h${
-                  data.sources?.meteo ? ` · pluie Open-Meteo lue à ${clockParis(new Date(data.sources.meteo))}` : ""
+                } · points sensibles et évolutions jusqu’au ${data.jusqua ?? "72 h plus tard"}${
+                  data.sources?.meteo_secours
+                    ? ` · pluie de Météo-France en direct, secours d’Open-Meteo (${calculsSecours(data.sources.meteo_secours)}, heure de Paris)`
+                    : data.sources?.meteo
+                      ? ` · pluie Open-Meteo lue à ${clockParis(new Date(data.sources.meteo))}`
+                      : ""
                 }`
               : "Lecture des sources…"}
           </p>
@@ -138,7 +152,10 @@ export function BulletinView() {
           </div>
 
           <Items title="Points sensibles" items={data.points} />
-          <Items title="À surveiller d’ici 72 h" items={data.surveiller} />
+          <Items
+            title={data.jusqua ? `À surveiller d’ici ${data.jusqua}` : "À surveiller d’ici 72 h"}
+            items={data.surveiller}
+          />
 
           <p className="mt-4 text-sm leading-relaxed text-muted">
             <span className="font-semibold text-fg">Non vu : </span>

@@ -68,7 +68,8 @@ export function LineChart({
   format,
   label,
 }: {
-  data: Array<{ t: string; y: number; hi?: number }>;
+  /** hi seul : aire sous le haut de la fourchette ; hi et lo : bande entre les deux. */
+  data: Array<{ t: string; y: number; hi?: number; lo?: number }>;
   refs?: ChartRef[];
   yMax: number;
   color?: string;
@@ -92,6 +93,13 @@ export function LineChart({
   const area = (get: (d: (typeof data)[number]) => number) =>
     `${path(get)}L${x(n - 1).toFixed(1)},${y(0)}L${x(0).toFixed(1)},${y(0)}Z`;
   const hasBand = data.some((d) => d.hi != null);
+  const hasLo = data.some((d) => d.lo != null);
+  const band = () =>
+    `${path((d) => d.hi ?? d.y)}${data
+      .map((d, i) => [i, d.lo ?? d.y] as const)
+      .reverse()
+      .map(([i, v]) => `L${x(i).toFixed(1)},${y(v).toFixed(1)}`)
+      .join("")}Z`;
   const h = hover != null ? data[hover] : null;
 
   return (
@@ -134,7 +142,7 @@ export function LineChart({
               </text>
             ) : null;
           })}
-          {hasBand && <path d={area((d) => d.hi ?? d.y)} fill={bandFill} />}
+          {hasBand && <path d={hasLo ? band() : area((d) => d.hi ?? d.y)} fill={bandFill} />}
           <path d={area((d) => d.y)} fill={hasBand ? "none" : fill} />
           <path d={path((d) => d.y)} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" />
           {refs.map((r) => (
@@ -160,7 +168,11 @@ export function LineChart({
       {h && (
         <Readout>
           {h.t} · {format(h.y)}
-          {h.hi != null ? ` (max ${format(h.hi)})` : ""}
+          {h.hi != null && h.lo != null
+            ? ` (fourchette ${format(h.lo)} – ${format(h.hi)})`
+            : h.hi != null
+              ? ` (max ${format(h.hi)})`
+              : ""}
         </Readout>
       )}
     </div>

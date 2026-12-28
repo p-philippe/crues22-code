@@ -1,4 +1,5 @@
 {
+  "ignoreCommand": "case \"$VERCEL_ENV:$VERCEL_GIT_COMMIT_MESSAGE\" in *\"[apercu]\"*) exit 1;; preview:*) exit 0;; *) exit 1;; esac",
   "buildCommand": "npm run build",
   "framework": null,
   "regions": ["cdg1"]

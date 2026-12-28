@@ -182,12 +182,26 @@ export type SoilPackItem = {
   at: string | null;
 };
 
-export type MeteoPack = {
+/** Pluie prévue prise chez Météo-France en direct parce qu'Open-Meteo ne répond pas. */
+export type SecoursMeteo = {
   source: string;
-  /** Heure de lecture d'Open-Meteo (ISO) : la même lecture sert la carte, l'onglet Météo et le bulletin. */
+  /** Départ des calculs AROME et ARPEGE (ISO UTC). */
+  calcul_arome: string;
+  calcul_arpege: string;
+  /** Dernière heure prise d'AROME ; ARPEGE au-delà. */
+  arome_jusqu_a: string;
+  /** Pourquoi Open-Meteo n'est pas pris. */
+  pourquoi: string;
+};
+
+export type MeteoPack = {
+  /** "open-meteo", ou "meteo-france-secours" (pluie seule, voir `secours`). */
+  source: string;
+  /** Heure de lecture de la prévision (ISO) : la même lecture sert la carte, l'onglet Météo et le bulletin. */
   fetchedAt?: string;
   meteo: MeteoPackItem[];
   sols: SoilPackItem[];
+  secours?: SecoursMeteo;
 };
 
 export type ForecastPoint = { t: string; moy: number; min: number; max: number };
@@ -211,6 +225,31 @@ export type PrevisionsPack = {
   attendues?: number;
   lues?: number;
   stations: Record<string, StationForecast>;
+};
+
+/**
+ * Prévision EXPÉRIMENTALE heure par heure du site Crues 22 (connecteur,
+ * get_prevision_horaire) pour les stations où Vigicrues ne publie aucune
+ * prévision. Jamais présentée comme une prévision Vigicrues.
+ */
+export type ModelStation = {
+  nom: string;
+  /** prevision | indisponible | sans_hauteur | hauteur_ancienne | sans_pluie_mesuree | sans_pluie_prevue */
+  etat: string;
+  motif?: string;
+  /** Heure de la dernière hauteur mesurée, point de départ de la courbe. */
+  emission?: string;
+  depart?: number;
+  points: ForecastPoint[];
+  plusHaute?: { centrale: { date: string; m: number }; haute: { date: string; m: number } };
+};
+
+export type ModelPack = {
+  lu: boolean;
+  error?: string;
+  calculeLe?: string;
+  lecture?: string;
+  stations: Record<string, ModelStation>;
 };
 
 export type CoeffDay = {
@@ -260,4 +299,57 @@ export type JournalEvent = {
   title: string;
   detail: string;
   level: VigiLevel;
+};
+
+/** Pleine mer à venir d'un port, avec le modèle du Shom (référence) et la surcote barométrique (contrôle). */
+export type SurcotePleineMer = {
+  /** Heure de la pleine mer astronomique (UTC). */
+  t: string;
+  /** Surcote du modèle du Shom (cm), pression et vent compris ; null si non lue. */
+  shomCm: number | null;
+  /** Niveau d'eau total du Shom au pic (m au-dessus du niveau moyen) ; null si non lu. */
+  totalM: number | null;
+  /** Heure du pic du niveau total du Shom. */
+  picT: string | null;
+  /** Surcote barométrique (cm) à la même heure : contrôle, jamais ajoutée au niveau du Shom. */
+  baroCm: number | null;
+  hpa: number | null;
+};
+
+export type SurcotePort = {
+  /** Identifiant du connecteur (paimpol, perros, locquemeau, legue, erquy, saint-cast, lezardrieux). */
+  id: string;
+  name: string;
+  /** Où le modèle est lu (point en mer au plus près du port). */
+  lieu: string | null;
+  pms: SurcotePleineMer[];
+};
+
+export type SurcotePack = {
+  /** true si le Shom a été lu pour au moins une pleine mer. */
+  lu: boolean;
+  luLe: string | null;
+  error?: string;
+  avertissement?: string;
+  ports: SurcotePort[];
+};
+
+/** Cumul de pluie mesurée ; `minimum` : des heures manquent, il a pu tomber davantage. */
+export type PluieCumul = { mm: number; minimum: boolean };
+
+/** Pluviomètre de Météo-France : cumuls jusqu'à sa dernière mesure. */
+export type PluiePoste = {
+  nom: string;
+  /** Heure de la dernière mesure (UTC) ; null si le poste n'a rien transmis. */
+  at: string | null;
+  h1: number | null;
+  h6: PluieCumul | null;
+  h24: PluieCumul | null;
+};
+
+export type PluieMesureePack = {
+  lu: boolean;
+  luLe: string | null;
+  /** Pluviomètres par zone météo (identifiants de METEO_ZONES), du plus arrosé sur 24 h au moins arrosé. */
+  secteurs: Record<string, PluiePoste[]>;
 };

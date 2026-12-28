@@ -2,601 +2,706 @@
 
 Site : **<https://crues22.vercel.app>**
 
-Cette notice explique à quoi sert le site, comment s’en servir, d’où viennent
-ses informations, ce qu’elles valent et avec quels autres outils il travaille.
-On l’ouvre depuis le bouton **Notice** du bandeau du site, ou à l’adresse <https://crues22.vercel.app/notice>. Le code est
-publié sur GitHub : voir « Contacts et licence », à la fin.
+Cette notice dit à quoi sert le site, comment le lire et ce que valent ses
+informations. Les parties marquées « En savoir plus » se déplient pour ceux
+qui veulent le détail.
 
-Pour une première découverte, une **visite guidée en 3D**, commentée à voix
-haute, présente en huit étapes, sur le relief réel des Côtes-d’Armor, à quoi
-sert le site et comment il fonctionne : <https://crues22.vercel.app/explication/>. Elle s’appuie sur les
-données du 19 décembre 2026 ; ce n’est pas un écran de suivi en direct.
+Pour découvrir le site en quelques minutes, une **visite guidée en 3D**,
+commentée à voix haute, le présente sur le relief des Côtes-d’Armor :
+<https://crues22.vercel.app/explication/>. Elle utilise les données du
+19 décembre 2026 : ce n’est pas un suivi en direct.
 
 ---
 
 ## 1. En bref
 
-Crues 22 est un **démonstrateur**, développé sous **licence libre** (EUPL-1.2)
-avec des **données libres d’accès**, pour favoriser le développement de projets
-et de services innovants. Il montre ce que l’on peut construire en réunissant
-sur un seul écran des informations publiques dispersées sur les crues des
-Côtes-d’Armor :
+Crues 22 réunit sur un seul écran les informations publiques sur les crues
+des Côtes-d’Armor :
 
-- les hauteurs d’eau et les débits des **27 stations hydrométriques** du
-  département, mesurés en temps réel ;
-- la **vigilance crues officielle** (Vigicrues) et ses prévisions ;
-- les avertissements **APIC** (pluies intenses, Météo-France) et
-  **Vigicrues Flash** (crues soudaines) ;
-- la **météo** prévue, l’**humidité des sols**, les **marées** et la
-  **surcote** ;
-- les **zones inondables réglementaires** (PPR) ;
-- des **webcams** du littoral et des rivières ;
-- une **prévision expérimentale** du risque de crue pour demain et
-  après-demain ;
-- une **carte 3D** du relief, avec des simulations d’inondation.
+- la hauteur des rivières aux **27 stations de mesure** du département ;
+- la **vigilance crues officielle** (Vigicrues) ;
+- les alertes de **pluies intenses** et de **crues soudaines** de Météo-France
+  et Vigicrues ;
+- la **météo**, la **pluie tombée**, l’**humidité des sols**, les **marées** ;
+- les **zones inondables officielles** ;
+- des **webcams** ;
+- une **prévision expérimentale** pour demain et après-demain ;
+- une **simulation des inondations** en 3D.
+
+C’est un **démonstrateur** gratuit, sans compte, en logiciel libre. Il marche
+sur ordinateur, tablette et téléphone, sans rien installer.
 
 > **À retenir.** Crues 22 aide à lire la situation, il ne décide pas.
-> La **vigilance officielle reste celle de Vigicrues**. Le site ne la calcule
-> pas, il la recopie. Les zonages réglementaires (PPRi) font foi pour
-> l’urbanisme. En cas de danger, suivez les consignes des autorités (préfecture,
-> mairie) et appelez le **112**.
+> La **vigilance officielle est celle de Vigicrues** : le site la recopie, il
+> ne la calcule pas. En cas de danger, suivez les consignes de la préfecture
+> et de la mairie, et appelez le **112**.
 
 ---
 
-## 2. Accéder au site
+## 2. L’écran principal
 
-- Il fonctionne dans un navigateur récent, sur ordinateur, tablette et
-  téléphone. Rien à installer.
-- Il n’y a ni compte ni mot de passe. Le site est public et gratuit.
-- La carte 3D demande WebGL. Sans WebGL, elle affiche un message et un lien
-  vers la carte 2D. La synthèse, la liste des stations et le curseur de temps
-  restent disponibles.
-- Le site se lit au clavier : touche Tab, Entrée ou Espace sur une station,
-  Échap pour fermer une fiche ou un panneau.
+**En haut**, le bandeau donne :
 
----
+- la **pastille de vigilance** : la couleur la plus haute du département
+  (vert, jaune, orange, rouge) ;
+- le **bulletin Vigicrues** : son heure et son texte, à déplier d’un appui,
+  et l’heure du prochain ;
+- les boutons **Notice**, **↻** (tout relire tout de suite, rarement utile :
+  la page se relit seule) et **Votre avis**.
 
-## 3. L’écran principal
+**Des bandeaux de couleur** peuvent s’afficher sous les onglets :
 
-### 3.1 Le bandeau du haut
+- **orange** : alerte de pluies intenses ou de crue soudaine en cours, avec
+  les communes concernées ;
+- **bleu** : les données affichées ne sont pas toutes fraîches ;
+- **rouge** : une source n’a pas répondu, les données sont incomplètes.
 
-| Élément | Rôle |
-| --- | --- |
-| **Pastille de vigilance** | Niveau le plus élevé des tronçons Vigicrues du département : vert, jaune, orange ou rouge. « Non lue » si le bulletin n’a pas pu être lu. |
-| **Ligne du bulletin** | Heure et texte du bulletin Vigicrues du SPC Vilaine et côtiers bretons. Un appui la déplie et donne un lien vers le bulletin complet. Dessous, l’heure limite du **prochain bulletin**, telle que Vigicrues l’annonce. |
-| **Notice** | Ouvre cette notice. |
-| **Heure** | Heure de Paris (sur grand écran). |
-| **Bouton ↻** | Relit toutes les données tout de suite, puis dit l’heure du relevé et celle de la prochaine relecture automatique. Il n’est pas nécessaire : la page se relit toute seule. |
-| **Votre avis** | Envoyer un avis ou signaler une crue observée (voir § 6). |
+**En bas**, une barre compte les stations à jour et par couleur de vigilance,
+et dit quand la page a lu les données et quand elle les relira. « n.d. » veut
+dire « non disponible », jamais zéro.
 
-Des **bandeaux** peuvent apparaître sous les onglets :
-
-- **orange**, avec la liste des communes concernées, quand un APIC ou un
-  Vigicrues Flash est en cours ;
-- **bleu**, quand les données affichées datent de plus de quelques minutes
-  (« hauteurs Hub’Eau lues à … ») ou quand Hub’Eau ne répond pas ;
-- **rouge**, « Données incomplètes », quand une source a échoué. L’heure des
-  dernières hauteurs lues est alors indiquée.
-
-### 3.2 La barre du bas
-
-C’est un décompte qui sert aussi de légende :
-
-- nombre de **stations à jour**, c’est-à-dire avec une mesure de moins de 2 h ;
-- heure de la **dernière lecture** et de la **prochaine relecture
-  automatique** (« Lu à 14:02, relecture à 14:07 ») ;
-- nombre de stations par **couleur de vigilance** (jaune, orange et rouge ne
-  s’affichent que s’il y en a) ;
-- stations **hors tronçon** (Binic : mesurée, mais sans niveau de vigilance) ;
-- **mesures de plus de 2 h** (contour en tirets) et stations **sans mesure**
-  depuis plus de 24 h (anneau gris) ;
-- nombre de communes en **APIC** et en **Flash**. « n.d. » veut dire que le
-  nombre n’a pas pu être lu, pas qu’il vaut zéro.
-
-### 3.3 Les onglets
+**Les onglets** :
 
 | Onglet | Pour quoi faire |
 | --- | --- |
-| **Carte** | Voir les stations et les couches (radar, marées, PPR, sols, pluie, surcote, prévisions) |
-| **Stations** | Classer les 27 stations, de la plus proche de sa crue de référence à la plus éloignée |
-| **Bulletin** | Lire une synthèse courte : points sensibles maintenant, évolutions à surveiller d’ici 72 h |
-| **Prévision 48 h** | Voir le risque de crue demain et après-demain (expérimental) |
-| **Météo** | Lire la pluie, la température et les rafales dans 5 zones du département |
-| **Sols** | Voir l’humidité des sols par profondeur |
+| **Carte** | Voir les stations, la pluie, les marées, les zones inondables… |
+| **Stations** | Voir quelles rivières sont les plus proches d’une crue passée |
+| **Bulletin** | Lire en quelques lignes ce qui mérite l’attention |
+| **Prévision 48 h** | Voir le risque de rivière très haute demain et après-demain (expérimental) |
+| **Météo** | Lire la pluie prévue et la pluie tombée dans 5 zones |
+| **Sols** | Voir si les sols sont secs ou gorgés d’eau |
 | **Webcams** | Voir le littoral et les rivières en images |
-| **Carte 3D ↗** | Ouvrir le relief, les simulations d’inondation et les PPRi (page séparée) |
+| **Simulation ↗** | Simuler une inondation en 3D (page à part) |
+
+Au clavier : Tab pour avancer, Entrée pour ouvrir, Échap pour fermer.
 
 ---
 
-## 4. Onglet par onglet
+## 3. Onglet par onglet
 
-### 4.1 Carte
+### 3.1 Carte
 
 Chaque **point** est une station. Sa **couleur** est le niveau de vigilance
-du tronçon Vigicrues de la station : vert, jaune, orange ou rouge. Le gris
-cerclé de bleu marine signale une station hors tronçon.
+Vigicrues de son secteur. Un point gris n’a pas de niveau de vigilance
+(Binic).
 
-| Aspect du point | Signification |
+| Le point est… | Cela veut dire |
 | --- | --- |
-| Plein | Mesure de moins de 2 h |
-| Contour en tirets | Dernière mesure de 2 à 24 h : valeur affichée, mais datée |
-| Anneau gris | Pas de mesure depuis plus de 24 h |
-| Anneau orange | Vigicrues a publié une prévision pour cette station |
-| Anneau violet (couche Prévisions) | Station que Vigicrues prévoit habituellement |
+| plein | mesure de moins de 2 h |
+| entouré de tirets | mesure de 2 à 24 h, affichée avec son heure |
+| cerclé de gris | aucune mesure depuis plus de 24 h |
+| cerclé d’orange | Vigicrues a publié une prévision pour cette station |
+| cerclé de bleu en pointillés (bouton **Prévisions**) | prévision **expérimentale** du site Crues 22, là où Vigicrues ne prévoit pas : ce n’est pas une prévision Vigicrues (§ 3.7) |
 
-En survolant un point, on voit le nom, la rivière, la hauteur et la tendance.
-Un clic ouvre la **fiche station** (§ 4.3).
+Survoler un point donne la hauteur et la tendance ; un clic ouvre la fiche de
+la station.
 
-**Boutons de couches**, en haut de la carte :
+Les **boutons en haut de la carte** ajoutent des couches :
 
-- **Radar** : animation de la pluie récente et immédiate (RainViewer).
-- **Marées** : pleines et basses mers à Perros-Guirec, cotes approchées,
-  coefficients par pleine mer. Un coefficient de 95 ou plus est une grande
-  marée (en rouge). De 70 à 94, ce sont des vives-eaux (en orange).
-- **Zones PPR** : zones d’aléa des 11 PPR inondation des Côtes-d’Armor (9 PPRi et
-  2 PPR submersion marine), de faible à très fort. Elles décrivent la **crue de
-  référence du plan**, pas la situation du jour.
-- **Sols** : indice de saturation des sols par zone, de « sec » à « saturé »
-  (40 / 60 / 75 / 90 %).
-- **Pluie** : cumul prévu pour le jour choisi (boutons par jour), par zone.
-- **Surcote** : effet de la pression seule sur le niveau de la mer, par port
-  (« baromètre inverse »). Le vent et la houle ne sont pas comptés. Par vent
-  de mer fort, la surcote réelle peut être plus forte.
-- **Prévisions** : stations où Vigicrues publie une simulation.
-
-### 4.2 Stations
-
-C’est un tableau des 27 stations, **classées par écart à leur premier repère
-de crue**. La station la plus proche de sa crue de référence est en tête. Les
-stations sans mesure récente sont à la fin.
-
-| Colonne | Contenu |
-| --- | --- |
-| Hauteur | Dernière hauteur à l’échelle, en mètres. L’heure s’affiche en orange si la mesure a plus de 2 h. |
-| Tendance | Variation sur 3 h, en cm/h, avec une flèche |
-| Écart repère | Hauteur moins premier repère. **Rouge** : repère atteint ou dépassé. **Orange** : moins de 20 cm en dessous. |
-| Relevé | Âge de la mesure |
-| Vigilance | Couleur du tronçon, ou « hors tronçon » |
-
-Un clic sur une ligne ouvre la fiche station.
-
-### 4.3 Fiche station
-
-Elle s’ouvre depuis la carte ou le tableau. On y trouve :
-
-- le niveau de vigilance et le **tronçon** Vigicrues ;
-- la **hauteur** en grand, la **tendance sur 3 h**, le **débit** et l’heure du
-  relevé ;
-- une **réglette** graduée par les crues de référence, avec l’écart à la plus
-  basse ;
-- la **courbe des 12 dernières heures** avec les crues de référence. Pour
-  chacune, on voit le pourcentage atteint et un **délai estimé au rythme des
-  3 dernières heures**. Ce délai est une extrapolation, pas une prévision ;
-- la **prévision Vigicrues**, quand elle existe : tendance centrale, maximum
-  et heure de production ;
-- des liens vers la page de la station sur **Vigicrues** et sur
-  **Hydroportail**, et le bouton « Voir sur la carte ».
-
-> **Les repères de crue ne sont pas des seuils de vigilance.** Les repères s1,
-> s2 et s3 sont les hauteurs atteintes lors des trois plus hautes crues de
-> référence publiées par le SPC pour la station (Hydroportail). Ce sont des
-> repères historiques. Quand le SPC ne publie que deux crues (Jugon-les-Lacs),
-> il n’y a pas de s1 : le premier repère est alors la crue médiane.
-
-### 4.4 Bulletin
-
-Le site rédige un bulletin court à partir des sources lues. Il ne répète pas
-la carte : il ne retient que ce qui mérite l’attention.
-
-- **État général** : *Calme*, *Attention* ou *À suivre de près*, avec une
-  phrase-titre.
-- **Points sensibles** (maintenant) :
-  - vigilance au-dessus du vert ;
-  - APIC ou Flash en cours ;
-  - station au-dessus de son premier repère, ou à moins de 30 cm ;
-  - premier repère atteint sous 12 h au rythme actuel ;
-  - montée de 5 cm/h ou plus ;
-  - prévision Vigicrues publiée ;
-  - établissements sensibles en zone inondable sur le secteur concerné.
-- **À surveiller d’ici 72 h** :
-  - pluie de 15 mm ou plus en un jour sur un sol très humide (75 % ou plus) ;
-  - pluie de 25 mm ou plus en un jour ;
-  - 40 mm ou plus en 3 jours ;
-  - grande marée (coefficient de 95 ou plus), ou vives-eaux avec surcote ;
-  - dépression, vent de mer fort à pleine mer, creusement sous 995 hPa.
-- **Non vu** : ce que le bulletin ne sait pas regarder.
-
-Chaque point cite sa source. Le bouton **Copier** met le texte dans le
-presse-papiers, pour le coller dans un message ou un courriel. Le bulletin est
-relu toutes les 5 minutes.
-
-### 4.5 Prévision 48 h (expérimentale)
-
-Cet onglet donne, pour chaque station, le **risque de rivière très haute
-demain et après-demain** et la **hauteur d’eau attendue**.
-
-- **Rivière très haute** veut dire ici un débit que la rivière n’atteint en
-  moyenne qu’un jour sur cent, soit 3 à 4 jours par an. C’est un repère pour
-  comparer les rivières entre elles, pas une crue historique : la hauteur reste
-  en général bien sous s1. Un risque « Élevé » avec une hauteur sous s1 n’est
-  donc pas une contradiction. Ce n’est ni un seuil de débordement ni un niveau
-  de vigilance.
-- **Classes de risque**, en violet (le violet n’est pas une couleur de
-  vigilance) :
-
-  | Classe | Probabilité |
-  | --- | --- |
-  | Faible | moins d’1 chance sur 10 |
-  | Possible | 1 à 3 chances sur 10 |
-  | Élevé | 3 à 5 chances sur 10 |
-  | Très élevé | plus d’1 chance sur 2 |
-
-- **Hauteur attendue** : le débit prévu est traduit en hauteur à l’échelle,
-  puis comparé aux repères s1, s2 et s3. Le tableau met en avant le haut de la
-  fourchette et sa part de s1, la plus basse des trois plus fortes crues
-  connues : « 40 % de s1 » veut dire que l’eau monterait jusqu’à 40 % de la
-  hauteur atteinte lors de cette crue. Une station sans s1 est comparée à s2. Au-delà de la plus forte crue mesurée, il affiche seulement
-  « plus de … m ».
-- Le tableau donne aussi, par station, la pluie prévue aujourd’hui, demain et
-  après-demain. Un clic ouvre le détail : débit attendu, facteurs qui pèsent,
+- **Radar** : la pluie des dernières minutes.
+- **Marées** : pleines et basses mers à Perros-Guirec, avec le coefficient. Coefficient de 95 ou
+  plus : grande marée (rouge) ; de 70 à 94 : vives-eaux (orange).
+- **Zones PPR** : les zones inondables des plans de prévention officiels.
+  Elles montrent la grande crue prise pour référence par le plan, pas la
   situation du jour.
-- **Embouchures** : un indicateur à part signale la rencontre d’une rivière
-  haute, d’une grande marée et d’une mer surélevée. Un facteur donne « à
-  suivre », deux « à surveiller », trois « risque marqué ». Il n’est pas
-  évalué.
-- La case **« Voir avec un épisode fictif »** montre l’affichage en période de
-  crue, avec des données inventées et clairement signalées.
-- Le bouton **Notice** de l’onglet explique la méthode et donne les résultats
-  du test sur les crues passées.
+- **Sols** : de « sec » à « saturé ».
+- **Pluie** : la pluie prévue pour le jour choisi.
+- **Surcote** : de combien la mer montera au-dessus de la marée normale à
+  cause du vent et de la basse pression, d’après le Shom (le service
+  hydrographique de la Marine). La houle n’est pas comptée.
+- **Prévisions** : les stations où Vigicrues publie une prévision (anneau
+  orange, ou violet si elle prévoit habituellement la station). Pour les
+  16 autres, une prévision **expérimentale** du site Crues 22, anneau bleu en
+  pointillés : ce n’est **pas une prévision Vigicrues** (§ 3.7).
 
-**Comment elle est faite.** Un modèle d’apprentissage automatique, réappris
-chaque matin, part de la situation du jour : débits, pluie, sols, pluie prévue
-par Météo-France, pression, vent, marée. Il a appris sur l’historique des 27
-stations ce qui a suivi des situations semblables.
+<details>
+<summary>En savoir plus sur la surcote</summary>
 
-> **Ordre de lecture pour demain et après-demain.** Lisez d’abord la
-> **prévision officielle Vigicrues**, quand la station en a une : elle prime.
-> Elle apparaît dans la colonne « Vigicrues » du tableau. Lisez ensuite la
-> prévision expérimentale. **Un risque faible n’est pas une absence de
-> risque** : lors du test, environ la moitié des débuts d’épisode n’ont pas
-> été annoncés.
+Un clic sur un port donne aussi le niveau total de la mer prévu par le Shom,
+au-dessus du niveau moyen, et, pour contrôle, l’effet de la seule pression
+(environ 1 cm par hPa sous 1013). Les deux ne s’additionnent pas : la surcote
+du Shom comprend déjà la pression. Si le Shom ne répond pas, seul l’effet de
+la pression est montré, et c’est écrit. Les zones PPR viennent de 11 plans :
+9 pour les rivières, 2 pour la mer.
 
-### 4.6 Météo
+</details>
 
-Prévisions Open-Meteo pour 5 zones :
+### 3.2 Stations
 
-| Zone | Ville |
-| --- | --- |
-| Baie de Saint-Brieuc | Saint-Brieuc |
-| Trégor | Lannion |
-| Argoat | Guingamp |
-| Centre / Blavet | Loudéac |
-| Rance / est | Dinan |
+Le tableau range les 27 stations de la **plus proche de sa crue de
+référence** à la plus éloignée. Pour chacune : hauteur, tendance sur 3 h,
+écart à la crue de référence (**rouge** si elle est atteinte, **orange** à
+moins de 20 cm), âge de la mesure et vigilance. Un clic ouvre la fiche.
 
-Pour chaque zone : pluie actuelle (mm/h), cumul des 12 dernières heures,
-pluie prévue sur 24 h (graphique heure par heure), cumuls des jours suivants,
-température et rafales. Les cumuls sont comptés par jour calendaire, à l’heure
-de Paris.
+### 3.3 Fiche station
 
-### 4.7 Sols
+Elle donne la hauteur et le débit, la tendance, une **courbe des
+12 dernières heures** et une réglette graduée par les crues passées. Si
+Vigicrues a publié une prévision, elle y figure. Pour une station que
+Vigicrues ne prévoit pas, la fiche montre à la place la prévision
+expérimentale du site (§ 3.7), dans un cadre bleu en pointillés qui dit
+« Ce n’est pas une prévision Vigicrues ». Des liens mènent aux pages
+de la station sur Vigicrues et Hydroportail.
 
-Eau contenue dans le sol par tranche de profondeur (0–1, 1–3, 3–9, 9–27 et
-27–81 cm), d’après le modèle Open-Meteo. Un indice global est calculé par
-zone. Un sol déjà gorgé d’eau ruisselle davantage : la même pluie y fait
-monter les rivières plus vite.
+Le « délai » affiché avant chaque crue passée suppose que la rivière monte
+au même rythme que ces 3 dernières heures : c’est un calcul simple, pas une
+prévision.
 
-Ce n’est **pas la nappe profonde**. L’indice repose sur des seuils de sol
-argilo-limoneux par défaut. Une valeur de plus de 3 h n’est jamais présentée
-comme actuelle.
+> **Les repères s1, s2, s3 ne sont pas des seuils de vigilance.** Ce sont les
+> hauteurs des trois plus fortes crues connues de la station, publiées par le
+> service de prévision des crues. Seul Vigicrues fixe la vigilance. Quand
+> seules deux crues sont publiées (Jugon-les-Lacs), il n’y a pas de s1.
 
-### 4.8 Webcams
+### 3.4 Bulletin
 
-C’est une carte d’une vingtaine de webcams publiques, de Trégastel à
-Lancieux : plages, ports, embouchures (Le Légué, Lannion sur le Léguer),
-et Dinan sur la Rance. Un clic donne le lien vers la page où l’exploitant
-(commune, office de tourisme, Vision Environnement…) montre l’image en direct.
-Le site n’affiche pas les images et ne garantit pas qu’elles fonctionnent.
+Le site écrit un bulletin court à partir de toutes ses sources. Il ne garde
+que ce qui mérite l’attention :
 
-### 4.9 Carte 3D (`/relief/`)
+- un **état général** : *Calme*, *Attention* ou *À suivre de près* ;
+- les **points sensibles maintenant** : vigilance au-dessus du vert, alerte
+  en cours, rivière proche d’une crue passée ou qui monte vite, prévision
+  Vigicrues publiée, établissements sensibles concernés ;
+- **à surveiller d’ici 3 jours** : forte pluie, surtout sur sol gorgé d’eau,
+  grande marée, mer poussée par le vent et la basse pression, tempête ;
+- **non vu** : ce que le bulletin ne sait pas regarder.
 
-C’est une page à part, ouverte par l’onglet « Carte 3D ↗ ». Le lien
-« ← Crues 22 » ramène au site.
+Chaque point cite sa source. Le bouton **Copier** permet de le coller dans
+un message.
 
-**En haut, une synthèse** : vigilance Vigicrues, stations au-dessus de leur
-premier repère, station la plus proche du sien, APIC et Flash.
+<details>
+<summary>En savoir plus : les seuils du bulletin</summary>
 
-**La carte du département en relief.**
+Points sensibles : station au-dessus de son premier repère ou à moins de
+30 cm, repère atteint sous 12 h au rythme actuel, montée de 5 cm/h ou plus.
 
-- La **colonne bleue** est la hauteur mesurée. Les **anneaux** jaune, orange
-  et rouge sont les trois crues de référence. L’**anneau fin noir** est le
-  maximum prévu par Vigicrues.
-- Couches qu’on peut masquer : densité de population (fond violet), barrages
-  de 5 m de chute et plus (triangles), étiquettes des secteurs PPRi.
-- **Curseur Temps** : il parcourt les 48 h de mesures, puis la prévision
-  Vigicrues quand il y en a une. Le bouton « Rejouer les 48 h » anime ce
-  parcours.
-- Liste et fiche des stations, classées par écart au premier repère, avec la
-  courbe sur 48 h.
+À surveiller d’ici 72 h : 15 mm ou plus en un jour sur un sol très humide
+(75 % ou plus) ; 25 mm ou plus en un jour ; 40 mm ou plus en 3 jours ;
+coefficient de 95 ou plus, ou vives-eaux avec surcote ; surcote du Shom au
+plus près du port (à défaut, prévision du Shom à Saint-Quay-Portrieux, puis
+effet de la pression seule) ; vent de mer fort à pleine mer ; pression sous
+995 hPa.
 
-**La section « Inondations : stations et PPRi »** offre deux vues.
+</details>
 
-- **Simulation par station** : on choisit une hauteur à l’échelle, et l’eau
-  remplit le fond de vallée. Le site affiche les bâtiments atteints, en
-  distinguant ceux **sous 0,5 m d’eau ou plus** (au-delà, l’eau est
-  généralement dangereuse pour une personne), ainsi que les routes et les
-  établissements sensibles touchés (santé, médico-social, social,
-  enseignement, Seveso/IED).
-- **Secteur PPRi** : le zonage officiel de la crue de référence, avec les
-  bâtiments par classe d’aléa. Hors des PPRi, l’**Atlas des zones
-  inondables** (AZI). Sur les secteurs côtiers, on règle le niveau de la mer
-  en m NGF. Une **comparaison simulation / PPRi** indique le calage.
+### 3.5 Prévision 48 h (expérimentale)
 
-Toutes les explications sont dans la fenêtre **Notice** de la page : lecture
-de la carte, fraîcheur des données, barrages, méthode, limites et sources.
+Pour chaque station, l’onglet donne le **risque que la rivière soit très
+haute** demain et après-demain, et la **hauteur d’eau attendue**.
 
-La page relit les mesures toutes les 5 minutes et les applique sur place, sans
-bouger la vue. L’heure de la prochaine relecture est affichée en haut de la
-page. Si les mesures en direct ne répondent pas, elle affiche un
-**relevé de secours daté**, sans vigilance ni alertes, signalé par un bandeau.
-Ce relevé ne sert pas à juger de la situation en cours.
+- **Rivière très haute** : un débit que la rivière n’atteint qu’environ
+  3 à 4 jours par an. C’est souvent bien en dessous d’une crue qui déborde.
+  Ce n’est pas un niveau de vigilance.
+- **Le risque**, en violet (ce n’est pas une couleur de vigilance) :
+
+  | Risque | Chance |
+  | --- | --- |
+  | Faible | moins d’1 sur 10 |
+  | Possible | 1 à 3 sur 10 |
+  | Élevé | 3 à 5 sur 10 |
+  | Très élevé | plus d’1 sur 2 |
+
+- **La hauteur attendue** est comparée à la plus basse des trois plus fortes
+  crues connues (s1) : « 40 % de s1 » veut dire que l’eau monterait aux
+  4 dixièmes de la hauteur de cette crue. Au-delà de la plus forte crue
+  mesurée, l’onglet écrit seulement « plus de … m ». Une station sans s1 est
+  comparée à s2.
+- Un clic sur une station ouvre le détail. La case **« Voir avec un épisode
+  fictif »** montre l’écran en période de crue, avec des données inventées.
+- Les **embouchures** ont un indicateur à part : rivière haute, grande marée
+  et mer surélevée. Il n’a pas été évalué.
+
+**Comment elle est faite.** Chaque matin, un programme d’apprentissage
+automatique regarde la situation du jour (débits, pluie tombée et prévue,
+sols, mer) et cherche ce qui a suivi des situations semblables dans le passé
+des 27 stations. Le bouton **Notice** de l’onglet l’explique en détail.
+
+> **Lisez d’abord Vigicrues.** Quand une station a une prévision officielle,
+> elle prime : elle figure dans la colonne « Vigicrues » du tableau.
+> **Un risque faible n’est pas une absence de risque** : lors du test, plus
+> de 4 débuts de crue sur 10 n’avaient pas été annoncés la veille.
+
+### 3.6 Précision de la prévision 48 h : l’étude
+
+Avant sa mise en service, la prévision a été mise à l’épreuve sur les crues
+passées, comme si elle avait été faite chaque matin sans connaître la suite.
+
+**Comment.** Le test couvre deux hivers, du 1er septembre 2024 au
+20 décembre 2026, aux 27 stations. Le programme n’avait jamais vu les jours
+sur lesquels il était jugé. Il utilisait la pluie que Météo-France prévoyait
+vraiment ces jours-là, erreurs comprises. On a compté les **débuts de crue** :
+118 au total, quand une rivière devient très haute après au moins trois jours
+plus bas.
+
+**Résultat.** Une crue compte comme « annoncée » si le risque donné était
+« Élevé » ou plus.
+
+| | Annoncé la veille | Annoncé deux jours avant |
+| --- | --- | --- |
+| Débuts de crue annoncés | **57 %** | **62 %** |
+| Fausses alertes, en jours par station et par an | 3,4 | 3,2 |
+
+**Ce qu’il faut en retenir.**
+
+- Plus de **4 débuts de crue sur 10** n’ont pas été annoncés la veille.
+- La **pluie prévue** compte le plus. Quand la météo se trompe, la
+  prévision se trompe aussi.
+- Un risque « Très élevé » n’est **pas une certitude** : annoncé à plus de
+  9 chances sur 10, il s’est produit 85 fois sur 100.
+- La hauteur attendue est juste à quelques centimètres près en temps normal,
+  mais souvent **trop basse quand l’eau monte vite** : ce n’est pas un
+  maximum.
+- Deux hivers, c’est court : ces chiffres seront revus chaque année.
+
+<details>
+<summary>En savoir plus : les chiffres détaillés de l’étude</summary>
+
+Chiffres de la version en service, arrêtés au 20 décembre 2026. Le code de
+l’étude est publié avec le connecteur (dossier `ml`, voir § 8).
+
+**Méthode.** Le programme est réappris chaque 1er septembre avec le seul
+passé. La pression et le vent viennent des prévisions du centre européen
+(ECMWF). Un début de crue est le premier jour où la rivière dépasse son
+repère « rivière très haute » après au moins trois jours en dessous ; juger
+aussi les jours où la rivière est déjà haute gonflerait les résultats. Les
+118 débuts de crue tombent sur 27 jours seulement : 17 stations le
+8 janvier 2025, 16 le 21 janvier 2026.
+
+**Débuts de crue annoncés, selon la pluie prévue.**
+
+| | La veille | Deux jours avant |
+| --- | --- | --- |
+| Avec la pluie réellement prévue (ce que fait le site) | 57 % | 62 % |
+| Si la pluie avait été parfaitement prévue | 64 % | 73 % |
+| Sans aucune pluie prévue | 29 % | 20 % |
+
+Les deux dernières lignes sont calculées avant le dernier réglage des
+chances ; avant ce réglage, la première ligne donnait 53 % et 57 %. Les
+erreurs de la prévision de pluie coûtent donc 11 points la veille et
+16 points deux jours avant. Que deux jours avant fasse un peu mieux que la
+veille tient à quelques crues sur 118.
+
+**Les chances annoncées se sont-elles réalisées ?** Pour « demain », tous les
+jours du test :
+
+| Chance annoncée | Jours | Rivière très haute |
+| --- | --- | --- |
+| moins de 2 sur 100 (« Faible ») | 19 199 | 0,1 % |
+| 2 à 10 sur 100 (« Faible ») | 304 | 16 % |
+| 1 à 3 sur 10 (« Possible ») | 186 | 26 % |
+| 3 à 5 sur 10 (« Élevé ») | 108 | 39 % |
+| 5 à 7 sur 10 (« Très élevé ») | 114 | 52 % |
+| 7 à 9 sur 10 (« Très élevé ») | 168 | 75 % |
+| plus de 9 sur 10 (« Très élevé ») | 248 | 85 % |
+
+Au milieu de l’échelle, la chance annoncée est juste. En bas, elle
+sous-estime le risque : annoncé entre 2 et 10 chances sur 100, il s’est
+produit environ une fois sur six (une fois sur neuf pour après-demain). En
+haut, elle le surestime un peu.
+
+**La hauteur attendue.** Écart moyen avec la hauteur mesurée :
+
+| | Demain | Après-demain |
+| --- | --- | --- |
+| Tous les jours | 3 cm | 4 cm |
+| Jours annoncés à risque | 15 cm | 17 cm |
+| Jours où l’eau est montée d’au moins 25 cm | 24 cm (trop basse de 17 cm en moyenne) | 26 cm (trop basse de 20 cm) |
+| Jours où une montée d’au moins 25 cm était prévue | 19 cm (trop haute de 5 cm) | 24 cm (trop haute de 6 cm) |
+
+Les jours annoncés à risque, la hauteur mesurée est restée sous le haut de la
+fourchette 9 fois sur 10 : c’est pour cela que le tableau le met en avant. Les
+montées que la météo n’a pas vu venir tirent la hauteur prévue vers le bas :
+le haut de la fourchette en montrait 4 sur 5 la veille, 3 sur 4 deux jours
+avant. Pour comparaison, reprendre la hauteur d’hier donne un
+écart moyen de 6 cm tous jours confondus, et de 49 cm les jours de montée.
+
+**Ce que chaque donnée apporte.** Score des débuts de crue avec la pluie
+réellement prévue : 1 serait parfait, 0 ne ferait pas mieux que la seule
+saison (score de Brier rapporté à la saison, avant réglage).
+
+| Données utilisées | Demain | Après-demain |
+| --- | --- | --- |
+| Débits et pluie seulement (point de départ) | 0,55 | 0,48 |
+| + humidité des sols | 0,55 | 0,46 |
+| + marée | 0,55 | 0,48 |
+| + mer surélevée par la tempête (pression, vent de mer) | 0,57 | 0,48 |
+| + sols, marée et mer surélevée | 0,56 | 0,48 |
+| + tout, et leurs combinaisons (**version en service**) | 0,55 | 0,48 |
+| Pour comparaison : sans aucune pluie prévue | 0,15 | 0,07 |
+
+- Les débits et la pluie portent l’essentiel. Les autres données font varier
+  le score de 3 centièmes au plus : sur deux hivers, c’est trop peu pour
+  départager les versions. Aucune donnée n’a été retirée.
+- Sols gorgés d’eau : de 2001 à 2026, avec plus de 35 mm de pluie, une crue a
+  commencé le lendemain dans 45 % des cas sur sols gorgés, contre 2 % sur sols
+  secs. Mais la pluie des semaines passées et le débit d’hier le disent déjà :
+  la mesure des sols n’ajoute presque rien.
+- Mer surélevée : petit gain ; une pression basse signale aussi les tempêtes
+  qui apportent la pluie.
+- Marée : aucun effet mesurable, car toutes les stations sont en amont de la
+  marée. La rencontre d’une rivière haute et d’une grande marée se joue dans
+  les estuaires : c’est l’objet de l’indicateur des embouchures, non évalué.
+
+**Essais écartés**, car moins bons les jours de crue :
+
+- la moyenne de six modèles météo au lieu de Météo-France seul : elle lisse
+  les fortes pluies (4,9 mm de trop peu au-delà de 15 mm, contre 3,9) ;
+- apprendre aussi sur les débits que Hub’Eau classe « douteux » : 33 % de
+  fausses alertes au lieu de 27 %, pour 80 % de jours de crue annoncés au lieu
+  de 79 %.
+
+**Réglages.** Les chances brutes sont légèrement corrigées d’après les années
+2001-2020, jamais d’après la période de test. Le haut de la fourchette du
+débit est relevé d’une marge apprise sur les vraies prévisions : 9 débits
+mesurés sur 10 restent dessous.
+
+**Limites.** Deux hivers et une quinzaine de tempêtes seulement. « Demain »
+va de minuit à minuit en temps universel (de 1 h à 1 h à Paris l’hiver). Dans
+le test, le débit d’hier est le débit vérifié ; chaque matin, c’est souvent
+encore une estimation. Depuis le 12 décembre 2026, chaque prévision du matin
+est gardée puis comparée aux mesures ; aucune montée de crue n’a encore eu
+lieu depuis : trop tôt pour conclure.
+
+</details>
+
+### 3.7 Prévision heure par heure des stations sans Vigicrues (expérimentale)
+
+Vigicrues publie une prévision heure par heure pour 11 des 27 stations. Pour
+les **16 autres**, le site calcule la sienne, de la même forme : une courbe
+de hauteur sur 48 h et une fourchette. Elle s’affiche avec le bouton
+**Prévisions** de la carte (anneau bleu en pointillés) et dans la fiche de la
+station.
+
+> **Ce n’est pas une prévision Vigicrues.** C’est un essai du site Crues 22,
+> sans valeur officielle. Quand Vigicrues prévoit une station, seule sa
+> prévision est montrée.
+
+**Comment elle est faite.** Un programme d’apprentissage automatique a appris,
+sur les crues des 27 stations depuis 2005, comment la hauteur réagit à la
+pluie. Toutes les 15 minutes, il repart de la dernière hauteur mesurée, de la
+pluie tombée sur le bassin (pluviomètres de Météo-France) et de la pluie
+prévue heure par heure (Météo-France), et trace la suite. Sans hauteur
+récente (plus de 6 h) ou sans pluie lue, il ne prévoit rien et le dit.
+
+**La fourchette** devrait contenir la hauteur 8 fois sur 10 en temps
+ordinaire. Quand l’eau monte vite, elle sort bien plus souvent de la
+fourchette, presque toujours **par le haut** : le haut de la fourchette
+n’est pas un maximum.
+
+<details>
+<summary>En savoir plus : la précision mesurée</summary>
+
+Le programme a appris sur 2005 à août 2023, puis a été jugé sur les jours
+qu’il n’avait jamais vus, aux 27 stations, avec la pluie que Météo-France
+prévoyait réellement ces jours-là (archive disponible du 17 mars 2024 au
+19 décembre 2026). Écart moyen entre la hauteur centrale prévue et la
+hauteur mesurée, quand l’eau est montée d’au moins 25 cm, comparé à l’écart
+si l’on supposait que rien ne bouge :
+
+| Échéance | 6 h | 12 h | 24 h | 48 h |
+| --- | --- | --- | --- | --- |
+| Écart de la prévision | 23 cm | 25 cm | 24 cm | 27 cm |
+| Écart si rien ne bouge | 38 cm | 43 cm | 47 cm | 48 cm |
+| Hauteur dans la fourchette | 5 fois sur 10 | 6 sur 10 | 6 sur 10 | 6 sur 10 |
+| Tous les jours : hauteur dans la fourchette | 8 sur 10 | 8 sur 10 | 8 sur 10 | 8 sur 10 |
+
+Quand la rivière a dépassé la plus basse de ses trois crues de référence
+(70 heures sur la période), l’écart est de 9 cm à 24 h, contre 16 cm si rien
+ne bouge.
+
+Ce que ces chiffres veulent dire :
+
+- la prévision divise à peu près par deux l’écart d’une simple
+  « hauteur qui ne bouge pas » ;
+- les erreurs de la pluie prévue coûtent jusqu’à 7 cm, surtout à 48 h
+  (avec la pluie finalement tombée, l’écart serait de 20 à 24 cm) ;
+- les montées comptées ici sont choisies après coup : elles comprennent
+  celles que la pluie prévue n’annonçait pas ; la hauteur est alors trop
+  basse ;
+- rejouée avec la pluie prévue par le centre européen ECMWF (trois hivers),
+  l’écart est un peu plus grand (29 cm à 24 h), toujours bien moindre que si
+  rien ne bouge (48 cm) ;
+- la fourchette a été élargie d’après ces vraies prévisions de pluie ;
+  réglée sur la période d’avant septembre 2025 et vérifiée sur la suite, elle
+  contient toujours la hauteur 8 fois sur 10.
+
+Essayés et non retenus, faute de gain mesurable : l’humidité des sols, la
+hauteur de la station en amont, les pluviomètres des départements voisins.
+Les détails sont publiés avec le connecteur (dossier `ml`, § 8).
+
+</details>
+
+### 3.8 Météo
+
+Le département est découpé en 5 zones : baie de Saint-Brieuc, Trégor
+(Lannion), Argoat (Guingamp), centre (Loudéac), Rance (Dinan). Pour chacune :
+la pluie prévue heure par heure et pour les jours suivants, la température et
+les rafales (Open-Meteo, des estimations).
+
+**Secours** : si Open-Meteo ne répond pas (ou que sa dernière lecture a plus
+de 3 h), la pluie prévue de l’onglet Météo, de la carte et du bulletin est lue
+directement chez Météo-France (modèles AROME puis ARPEGE, ceux qu’Open-Meteo
+reprend). Un encadré le dit, avec l’heure des calculs ; ce secours ne donne
+que la pluie, sans température ni vent.
+
+En bas, **« Pluie réellement tombée »** donne ce qu’ont mesuré les
+14 pluviomètres de Météo-France, en 1 h, 6 h et 24 h. Une nouvelle mesure
+arrive chaque heure.
+
+- **« au moins »** : des heures manquent, il a pu tomber davantage ;
+- **« aucune mesure reçue »** ne veut pas dire qu’il n’a pas plu ;
+- sous un orage, il a pu pleuvoir bien plus entre deux pluviomètres.
+
+### 3.9 Sols
+
+L’onglet dit si les sols sont secs ou gorgés d’eau, zone par zone et par
+profondeur, jusqu’à 81 cm. Un sol gorgé d’eau ne boit plus la pluie : les
+rivières montent plus vite. Ce sont des estimations d’un modèle (Open-Meteo),
+pas des mesures, et ce n’est pas la nappe profonde.
+
+### 3.10 Webcams
+
+Une carte d’une vingtaine de webcams publiques, de Trégastel à Lancieux. Un
+clic mène à la page de celui qui la diffuse. Le site ne garantit pas qu’elles
+marchent.
+
+### 3.11 Simulation (`/relief/`)
+
+Une page à part, en 3D, ouverte par l’onglet « Simulation ↗ ». Le menu
+**Secteur** choisit une station ou une zone de plan de prévention.
+
+- **Par station** : on choisit une hauteur d’eau et l’eau remplit la vallée.
+  La page compte les bâtiments touchés, surtout ceux **sous 50 cm d’eau ou
+  plus** (dangereux pour une personne), les routes et les établissements
+  sensibles (hôpitaux, maisons de retraite, écoles…).
+- **Plan de prévention** : les zones inondables officielles, avec les
+  bâtiments concernés. Ailleurs, l’atlas des zones inondables.
+
+C’est un **ordre de grandeur** : ni le courant, ni les ponts, ni les digues
+ne sont calculés. Le plan de prévention fait foi. Le bouton **Notice** de la
+page explique la méthode et ses limites. La page a besoin de la 3D (WebGL) ;
+sans elle, un lien ramène à la carte.
 
 ---
 
-## 5. Horaires de mise à jour
+## 4. Fraîcheur des informations
 
-Toutes les heures sont celles de Paris. Une information passe par trois
-étapes, chacune avec son propre rythme :
+**Inutile de recharger la page** : elle relit les données toute seule,
+toutes les 5 minutes, et affiche l’heure de la prochaine lecture. Une
+hauteur mesurée apparaît en 10 minutes au plus.
 
-1. la **source** la publie : Vigicrues, Hub’Eau, Météo-France… ;
-2. le **serveur** du site la relit ;
-3. la **page** ouverte dans le navigateur la relit à son tour.
-
-### 5.1 Ce que fait la page ouverte
-
-Il n’est pas utile de recharger la page : elle se relit toute seule, et chaque
-écran affiche l’heure de la prochaine relecture.
-
-| Écran | Relecture |
+| Information | Mise à jour |
 | --- | --- |
-| Carte, Stations, Météo, Sols, marées, vigilance | **Toutes les 5 min**, tant que l’onglet du navigateur est visible. Au retour sur l’onglet, relecture immédiate si la dernière a plus de 5 min. |
-| Bulletin | Toutes les 5 min |
-| Prévision 48 h | Toutes les 30 min ; toutes les 5 min le matin, tant que celle du jour n’est pas arrivée |
-| Carte 3D | Toutes les 5 min, appliquées sur place |
+| Hauteurs des rivières | au rythme de chaque station |
+| Bulletin Vigicrues | au moins vers 10 h et 16 h, plus souvent en crue |
+| Prévisions Vigicrues par station | seulement en période de crue |
+| Pluie tombée | chaque heure |
+| Météo et sols | plusieurs fois par jour |
+| Prévision 48 h | une fois par jour, vers 8 h 15 (9 h 15 l’été) ; avant, c’est celle de la veille, et c’est écrit |
+| Prévision heure par heure des stations sans Vigicrues (expérimentale) | toutes les 15 min, depuis la dernière hauteur mesurée |
+| Repères de crue s1, s2, s3 | chaque lundi |
 
-Le bouton **↻** du bandeau relit tout sur-le-champ. Si la lecture reçue est
-ancienne, la page relit d’elle-même 20 s plus tard, jusqu’à 3 fois. Si rien
-n’a pu être lu, elle réessaie toutes les 30 s, jusqu’à 5 fois.
+**Des règles toujours les mêmes :**
 
-### 5.2 Ce que fait le serveur du site
-
-Le serveur garde chaque lecture un court moment, pour répondre vite à tous
-les visiteurs. Ce délai s’ajoute au rythme de la source.
-
-| Donnée | Relue par le serveur au plus tous les… |
-| --- | --- |
-| Hauteurs et débits (Hub’Eau) | 1 min 30 environ |
-| Vigilance, APIC, Vigicrues Flash | 3 min (texte du bulletin du SPC : 10 min) |
-| Bulletin Crues 22 | 2 min |
-| Météo, humidité des sols | 2 min, puis jusqu’à 5 min de cache |
-| Prévisions Vigicrues par station (couche Prévisions de la carte) | 5 à 10 min |
-| Prévision 48 h | 30 min ; 3 min le matin tant que celle du jour n’est pas arrivée, ou si la prévision Vigicrues d’une station n’a pas été lue |
-| Marées et coefficients | 1 h |
-| Carte 3D (relevé) | 2 min |
-| Établissements sensibles en zone inondable | 24 h |
-
-En pratique, une hauteur publiée par Hub’Eau apparaît sur une page ouverte
-**en 10 minutes au plus** en temps normal. Il en va de même pour la
-vigilance Vigicrues.
-
-### 5.3 Rythme des sources
-
-| Source | Quand elle se met à jour |
-| --- | --- |
-| **Bulletin de vigilance Vigicrues** | Au moins deux fois par jour, **vers 10 h et 16 h**, et plus souvent en cas de crue. L’heure limite du prochain est affichée dans le bandeau. |
-| **Prévisions Vigicrues par station** | Seulement en période de crue, au rythme du SPC. Hors crue, « aucune publiée » est l’état normal. |
-| **APIC et Vigicrues Flash** | En continu, au fil des épisodes de pluie |
-| **Hauteurs et débits (Hub’Eau)** | Au rythme de transmission de chaque station. Hub’Eau publie parfois avec retard : la barre du bas indique alors l’heure de sa dernière mesure. |
-| **Débits validés** | Le lendemain ou plus tard : le débit du jour reste provisoire |
-| **Météo et sols (Open-Meteo)** | Plusieurs fois par jour, selon les modèles |
-| **Prévision 48 h** (connecteur Crues 22) | **Une fois par jour, le matin, vers 8 h 15** (une heure plus tard en heure d’été). Avant ce calcul, l’onglet montre celle de la veille, avec l’avertissement « Prévision émise le … ». L’onglet affiche l’heure de la prochaine. |
-| **Repères de crue s1, s2, s3 et tronçons** | **Chaque lundi** : relevé par le connecteur vers 5 h, recopié sur le site vers 8 h (une heure plus tard en heure d’été) |
-| **Zones PPR, simulations, établissements sensibles** | Fichiers mis à jour à la main, datés dans la notice de la carte 3D (relevés de novembre 2026) |
-| **Webcams** | Au rythme de chaque exploitant |
-
-### 5.4 Règles d’affichage
-
-Elles sont toujours les mêmes :
-
-- Une **mesure de plus de 2 h** n’est jamais présentée comme actuelle. Elle
-  reste affichée, avec son heure.
-- **Plus de 24 h** sans mesure donne « n.d. » (non disponible), avec la
-  dernière valeur datée.
-- Quand une source ne répond pas, le site sert sa **dernière lecture
-  valide**, datée, et le dit dans un bandeau. Il réessaie de lui-même.
-- À la réouverture, le navigateur affiche les **dernières valeurs connues**,
-  datées, pendant la nouvelle lecture.
+- une mesure de plus de 2 h n’est jamais présentée comme actuelle : elle
+  reste affichée avec son heure ;
+- au-delà de 24 h sans mesure, la station affiche « n.d. » ;
+- si une source ne répond pas, le site montre sa dernière lecture, datée, et
+  le dit dans un bandeau.
 
 > **« n.d. », zéro ou liste vide ne veulent pas dire « pas de risque ».** Ils
 > veulent dire que l’information n’a pas été lue ou n’est pas publiée.
 > Vérifiez sur Vigicrues.
 
----
+<details>
+<summary>En savoir plus : le détail des relectures</summary>
 
-## 6. Donner son avis, signaler une crue
+Toutes les heures sont celles de Paris. Une information passe par trois
+étapes : la source la publie, le serveur du site la relit, puis la page
+ouverte la relit à son tour.
 
-Le bouton **Votre avis** est présent sur tous les onglets et sur la carte 3D.
-On peut y :
+**La page ouverte** relit la carte, les stations, la météo, les sols, les
+marées, la vigilance et le bulletin toutes les 5 min, tant que l’onglet du
+navigateur est visible (et tout de suite au retour sur l’onglet si la
+dernière lecture a plus de 5 min). La prévision 48 h est relue toutes les
+30 min, toutes les 5 min le matin tant que celle du jour n’est pas arrivée.
+La page Simulation relit ses mesures toutes les 5 min. Si la lecture reçue
+est ancienne, la page relit 20 s plus tard, jusqu’à 3 fois ; si rien n’a pu
+être lu, toutes les 30 s, jusqu’à 5 fois.
 
-- dire si l’onglet a été **utile** (oui ou non) ;
-- laisser un **commentaire** facultatif : ce qui manque, ce qui est peu
-  clair, une erreur ;
-- signaler une **crue constatée sur le terrain** : station la plus proche ou
-  commune, et date.
+**Le serveur** garde chaque lecture un court moment pour répondre vite à tous
+les visiteurs :
 
-L’avis est **anonyme** : pas de compte, pas d’adresse IP ni de navigateur
-enregistrés. Les adresses de courriel et les numéros de téléphone tapés dans
-le commentaire sont masqués. Aucun courriel n’est envoyé. Les avis sont
-rangés dans un stockage privé et lus chaque semaine par le responsable du
-site.
-
-> Ce bouton **n’est pas un moyen d’alerte**. Une situation de danger se
-> signale au **112** (ou au 18, ou au 17), pas sur ce site.
-
----
-
-## 7. Limites d’usage
-
-**Ce que le site n’est pas.**
-
-- Ce n’est **pas un service officiel** de l’État ni du réseau Vigicrues. C’est
-  un démonstrateur indépendant, qui reprend des données publiques.
-- Il **ne fixe aucun niveau de vigilance**. Le niveau affiché est celui du
-  bulletin Vigicrues, et il ne se déduit pas des hauteurs.
-- Il **ne remplace pas** les consignes de la préfecture, des communes ni des
-  plans communaux de sauvegarde.
-- Les **simulations** de la carte 3D et la **prévision 48 h** sont des ordres
-  de grandeur. Elles n’ont **aucune valeur réglementaire** et ne sont pas des
-  prévisions officielles. Le **PPRi fait foi**.
-
-**Limites des données.**
-
-- Hub’Eau publie parfois avec retard, ou laisse une station muette. Une
-  station en panne reste en panne sur le site.
-- Les débits du jour sont provisoires.
-- Les **marées** sont recalées sur l’annuaire du SHOM : ± 10 min sur l’heure,
-  ± 0,25 m sur la cote. Les coefficients viennent d’api-maree.fr. S’il manque,
-  le site affiche « non disponible » et ne fait aucun calcul de remplacement.
-- La **surcote** affichée vient de la pression seule. Le vent et la houle
-  peuvent l’augmenter.
-- L’**humidité des sols** vient d’un modèle, pas d’une mesure.
-
-**Limites des simulations (carte 3D).**
-
-- Elles ne calculent ni débit, ni vitesse du courant, ni temps de
-  propagation. Ponts, buses, digues et vannages ne sont pas modélisés. Là où
-  l’eau court vite, le danger est **sous-estimé**.
-- La profondeur est calculée au sol, au centre du bâtiment. Seuils et
-  planchers sont inconnus.
-- Les coordonnées des établissements sensibles sont **à vérifier avant un
-  appel en situation de crise**. Les ERP, campings, crèches et établissements
-  des plans communaux de sauvegarde ne sont pas couverts.
-- Un résultat nul ne garantit pas l’absence d’inondation. Petits cours d’eau,
-  ruissellement et remontées de nappe ne figurent pas toujours dans l’AZI.
-
-**Limites de la prévision 48 h.**
-
-- Elle est expérimentale. Lors du test, environ la moitié des débuts
-  d’épisode n’ont pas été annoncés.
-- La hauteur attendue n’a pas été testée sur les crues passées.
-- L’indicateur des embouchures n’est pas évalué.
-
-**Disponibilité.** Le site est fourni sans garantie de service. Il dépend de
-sources extérieures qui peuvent être indisponibles, souvent pendant les
-épisodes où on en a le plus besoin. Gardez toujours un accès direct à
-[vigicrues.gouv.fr](https://www.vigicrues.gouv.fr).
-
----
-
-## 8. Liens avec d’autres outils
-
-### 8.1 Sources lues par le site
-
-| Outil ou service | Ce que le site en tire |
+| Donnée | Relue par le serveur au plus tous les… |
 | --- | --- |
-| [Vigicrues](https://www.vigicrues.gouv.fr) (SCHAPI, SPC Vilaine et côtiers bretons) | Vigilance par tronçon, [bulletin local](https://www.vigicrues.gouv.fr/bulletin_local/8), prévisions par station, Vigicrues Flash |
-| [Hub’Eau](https://hubeau.eaufrance.fr) — hydrométrie temps réel | Hauteurs et débits des 27 stations |
-| [Hydroportail](https://hydro.eaufrance.fr) | Crues de référence (s1, s2, s3), fiche et historique de chaque station |
-| Météo-France | APIC (pluies intenses) ; pluie prévue utilisée par la prévision 48 h |
-| [Open-Meteo](https://open-meteo.com) | Météo, humidité des sols, pression, niveau marin modélisé |
+| Hauteurs et débits (Hub’Eau) | 1 min 30 environ |
+| Vigilance, alertes pluie et crue soudaine | 3 min (texte du bulletin : 10 min) |
+| Bulletin Crues 22 | 2 min |
+| Pluie prévue, météo, humidité des sols | 1 heure, un peu après l’heure ronde (lecture partagée avec le connecteur Crues 22 et Ruissellement 22) |
+| Pluie mesurée (Météo-France) | 5 min |
+| Prévisions Vigicrues par station | 5 à 10 min |
+| Prévision heure par heure des stations sans Vigicrues | 15 min (pluie prévue relue chaque heure) |
+| Prévision 48 h | 30 min ; 3 min le matin tant que celle du jour n’est pas arrivée, ou si la prévision Vigicrues d’une station n’a pas été lue |
+| Marées et coefficients | 1 h |
+| Simulation (relevé) | 2 min |
+| Établissements sensibles en zone inondable | 24 h |
+
+**Les sources** : Hub’Eau publie parfois avec retard (la barre du bas donne
+alors l’heure de sa dernière mesure) ; les débits ne sont vérifiés que le
+lendemain ou plus tard ; la mesure de pluie de 14 h arrive avant 15 h ; les
+repères de crue sont relevés le lundi vers 5 h et recopiés sur le site vers
+8 h (une heure plus tard l’été) ; les zones inondables, les simulations et les
+établissements sensibles sont mis à jour à la main (relevés de novembre 2026).
+
+</details>
+
+---
+
+## 5. Donner son avis, signaler une crue
+
+Le bouton **Votre avis**, présent partout, permet de dire si l’onglet a été
+utile, de laisser un commentaire ou de **signaler une crue vue sur le
+terrain** (lieu et date).
+
+L’avis est **anonyme** : ni compte, ni adresse IP. Les courriels et numéros
+de téléphone tapés sont masqués. Les avis sont lus chaque semaine.
+
+> Ce bouton **n’est pas un moyen d’alerte**. En cas de danger, appelez le
+> **112** (ou le 18, ou le 17).
+
+---
+
+## 6. Limites d’usage
+
+- Ce n’est **pas un service officiel**. C’est un démonstrateur indépendant
+  qui reprend des données publiques.
+- Il **ne fixe aucune vigilance** : il affiche celle de Vigicrues.
+- Il **ne remplace pas** les consignes de la préfecture et des mairies.
+- La **prévision 48 h**, la **prévision heure par heure des stations sans
+  Vigicrues** et les **simulations** sont des ordres de grandeur,
+  sans valeur officielle. Le **plan de prévention des inondations fait foi**.
+- Les sources tombent parfois en panne, souvent pendant les crues. **Gardez
+  toujours un accès direct à [vigicrues.gouv.fr](https://www.vigicrues.gouv.fr).**
+- Le site est fourni sans garantie de service.
+
+<details>
+<summary>En savoir plus : les limites des données</summary>
+
+- Une station en panne reste en panne sur le site ; les débits du jour sont
+  provisoires.
+- **Marées** : recalées sur l’annuaire du Shom, à ± 10 min et ± 0,25 m près.
+  Les coefficients viennent d’api-maree.fr ; s’ils manquent, le site écrit
+  « non disponible » et ne calcule rien à la place.
+- **Surcote** : modèle du Shom (un calcul par jour, environ 4 jours d’avance),
+  lu en mer au plus près de chaque port ; à défaut, prévision du Shom à
+  Saint-Quay-Portrieux, puis effet de la pression seule. Le niveau total du
+  Shom est donné au-dessus du niveau moyen : ne pas le comparer directement à
+  la hauteur de l’annuaire des marées ni à une altitude. Houle et vagues ne
+  sont pas comptées.
+- **Sols** : un modèle, pas une mesure.
+- **Simulations** : ni débit, ni vitesse du courant, ni temps de propagation ;
+  ponts, buses, digues et vannages ne sont pas modélisés. Là où l’eau court
+  vite, le danger est sous-estimé. La profondeur est calculée au sol, au
+  centre du bâtiment ; seuils et planchers sont inconnus. Les coordonnées des
+  établissements sensibles sont à vérifier avant un appel en situation de
+  crise ; les établissements recevant du public, campings, crèches et
+  établissements des plans communaux de sauvegarde ne sont pas couverts. Un résultat nul ne garantit pas l’absence d’inondation :
+  petits cours d’eau, ruissellement et remontées de nappe ne figurent pas
+  toujours dans l’atlas.
+- **Prévision 48 h** : voir l’étude au § 3.6. L’indicateur des embouchures
+  n’est pas évalué.
+- **Prévision heure par heure des stations sans Vigicrues** : voir § 3.7.
+  Elle dépend de la pluie prévue : une pluie mal prévue fausse la courbe.
+
+</details>
+
+---
+
+## 7. Questions fréquentes
+
+**La station est verte mais la rivière déborde chez moi.**
+Le vert vaut pour un long tronçon de rivière, pas pour chaque rue. Les petits
+ruisseaux, le ruissellement et la nappe ne sont pas suivis. Fiez-vous au
+terrain et aux consignes locales, et signalez-le par « Votre avis ».
+
+**Une station affiche « n.d. » ou un cercle gris.**
+Elle n’a rien envoyé depuis plus de 24 h (panne). Ce n’est pas un signe de
+calme.
+
+**La rivière dépasse s1, et pourtant la vigilance reste verte.**
+s1 est une crue passée, pas un seuil de vigilance. Seul Vigicrues fixe la
+vigilance, avec ses propres critères.
+
+**La prévision 48 h dit « Faible » : suis-je tranquille ?**
+Non. Un risque faible n’est pas une absence de risque. Regardez d’abord
+Vigicrues, puis la pluie prévue et l’état des sols.
+
+**Binic n’a pas de couleur.**
+Cette station ne dépend d’aucun secteur de vigilance Vigicrues. Ses mesures
+sont affichées sans couleur.
+
+**J’appuie sur ↻ et rien ne change.**
+La source n’a rien publié de nouveau. Le site affiche quand la suite est
+attendue (barre du bas, bandeau, onglet Prévision 48 h). Chaque station
+envoie ses mesures à son rythme : on ne peut pas annoncer la prochaine.
+
+**Le site est lent à s’ouvrir.**
+La source des hauteurs met parfois 10 à 30 s à répondre. En attendant, le
+site montre sa dernière lecture, datée.
+
+---
+
+## 8. Sources et outils liés
+
+| Source | Ce que le site en tire |
+| --- | --- |
+| [Vigicrues](https://www.vigicrues.gouv.fr) (SCHAPI, SPC Vilaine et côtiers bretons) | Vigilance, [bulletin local](https://www.vigicrues.gouv.fr/bulletin_local/8), prévisions par station, Vigicrues Flash (crues soudaines) |
+| [Hub’Eau](https://hubeau.eaufrance.fr) | Hauteurs et débits des 27 stations |
+| [Hydroportail](https://hydro.eaufrance.fr) | Crues de référence (s1, s2, s3) et fiche de chaque station ; historique des hauteurs depuis 2005, pour apprendre la prévision heure par heure |
+| Météo-France | APIC (pluies intenses) ; pluie mesurée par les pluviomètres (Licence Ouverte 2.0), par le connecteur Crues 22 ; pluie prévue utilisée par la prévision 48 h et la prévision heure par heure, et en secours d’Open-Meteo (« Données PNT ») ; historique horaire des pluviomètres (data.gouv.fr) |
+| [Open-Meteo](https://open-meteo.com) | Météo, humidité des sols, pression, niveau de la mer modélisé |
 | [api-maree.fr](https://api-maree.fr) | Coefficients de marée |
+| [Shom](https://www.data.gouv.fr/datasets/modele-hydrodynamique-2d-de-niveaux-deau-et-surcotes) — modèle de niveaux d’eau et surcotes (Licence Ouverte 2.0), par le connecteur Crues 22 | Surcote et niveau de la mer à chaque pleine mer ; à défaut, surcote prévue à Saint-Quay-Portrieux |
 | [RainViewer](https://www.rainviewer.com) | Radar de pluie |
 | IGN (Géoplateforme) | Fond de carte Plan IGN, relief RGE ALTI, BD TOPO, Admin Express |
-| [GéoBretagne](https://geobretagne.fr) et Géo-IDE | Zones d’aléa des PPRi et des PPR submersion marine (Source : DDTM 22), Atlas des zones inondables |
+| [GéoBretagne](https://geobretagne.fr) et Géo-IDE | Zones inondables des plans de prévention (Source : DDTM 22), Atlas des zones inondables |
 | Sandre, INSEE, OFB | Cours d’eau, populations, barrages (référentiel des obstacles à l’écoulement) |
 | FINESS, Annuaire de l’éducation, Géorisques | Établissements sensibles |
 | Exploitants des webcams | Images en direct, par un lien vers leur page |
 
-### 8.2 Le connecteur Crues 22 (MCP)
+**Le connecteur Crues 22.** Une partie des données passe par le connecteur
+Crues 22 (`crues22-mcp-git.vercel.app`), un projet à part qui lit et met en
+forme les sources officielles : vigilance et alertes, établissements
+sensibles, prévision 48 h, prévision heure par heure des stations sans
+Vigicrues et prévisions Vigicrues, surcote du Shom, pluie
+mesurée, repères de crue (recopiés chaque lundi).
 
-Une partie des données passe par le **connecteur Crues 22**
-(`crues22-mcp-git.vercel.app`). C’est un projet distinct qui lit et met en
-forme les sources officielles. Il fournit au site :
-
-- la synthèse de vigilance, d’APIC et de Flash ;
-- les établissements sensibles en zone inondable ;
-- la prévision 48 h expérimentale et les prévisions Vigicrues par station ;
-- le catalogue des stations : repères de crue et tronçons, recopiés chaque
-  lundi par une tâche GitHub.
-
-Le même connecteur peut être branché à un assistant conversationnel qui
-accepte les connecteurs MCP, par exemple **Vibe**, de Mistral. On l’y ajoute
-comme connecteur personnalisé, avec l’adresse
-`https://crues22-mcp-git.vercel.app/mcp`. On peut alors poser des questions en
-langage courant (« la Rance monte-t-elle ? »,
-« quels établissements seraient touchés à Guingamp ? »). On obtient les mêmes
-données que sur le site, avec les mêmes règles de prudence : la vigilance vient
-de Vigicrues seule, une donnée manquante ne veut pas dire absence de risque, et
-le PPRi fait foi.
-
-### 8.3 Sortir du site
-
-- Depuis une fiche station, on ouvre la page **Vigicrues** ou **Hydroportail**
-  de la station.
-- La ligne du bulletin mène au **bulletin Vigicrues complet**.
-- Le bouton **Copier** de l’onglet Bulletin donne un texte prêt à coller dans
-  un courriel ou une messagerie.
-- Une webcam mène à la page de son exploitant.
+Ce connecteur peut aussi être ajouté à un assistant conversationnel qui
+accepte les connecteurs MCP (par exemple **Vibe**, de Mistral), à l’adresse
+`https://crues22-mcp-git.vercel.app/mcp`. On peut alors poser des questions
+en langage courant (« la Rance monte-t-elle ? »), avec les mêmes données et
+les mêmes règles de prudence que sur le site.
 
 ---
 
-## 9. Questions fréquentes
-
-**La station est verte mais la rivière déborde chez moi.**
-Le vert est le niveau du tronçon Vigicrues, pas l’état de chaque rue. Les
-petits cours d’eau, le ruissellement et les remontées de nappe ne sont pas
-suivis par les stations. Fiez-vous au terrain et aux consignes locales, et
-signalez-le par « Votre avis » (crue constatée).
-
-**Une station affiche « n.d. » ou un anneau gris.**
-Hub’Eau n’a rien publié depuis plus de 24 h : panne de la station ou de la
-transmission. Ce n’est pas une indication de calme.
-
-**Pourquoi la hauteur dépasse-t-elle le « premier repère » sans vigilance
-jaune ?**
-Les repères sont des crues historiques, pas des seuils de vigilance. Seul
-Vigicrues fixe la vigilance, à partir de ses propres critères et prévisions.
-
-**La prévision 48 h annonce « Faible » : suis-je tranquille ?**
-Non. Un risque faible n’est pas une absence de risque. Consultez d’abord
-Vigicrues, puis la météo et l’état des sols.
-
-**Binic n’a pas de couleur.**
-La station n’est rattachée à aucun tronçon Vigicrues. Ses mesures sont
-affichées, sans niveau de vigilance.
-
-**J’appuie sur ↻ et rien ne change.**
-La source n’a rien publié de nouveau. Le site affiche quand la suite est
-attendue : prochaine relecture dans la barre du bas, prochain bulletin
-Vigicrues dans le bandeau, prochaine prévision dans l’onglet « Prévision
-48 h ». Les stations transmettent leurs mesures chacune à leur rythme, sans
-heure fixe : leur prochaine mesure ne peut pas être annoncée.
-
-**Le site est lent à la première ouverture.**
-Hub’Eau peut mettre 10 à 30 s à répondre. Le site montre entre-temps sa
-dernière lecture, datée.
-
----
-
-## 10. Contacts et licence
+## 9. Contacts et licence
 
 - **Remarques et erreurs** : bouton « Votre avis » du site.
-- **Lire la licence** : texte complet, en français, sur
+- **Licence** : texte complet, en français, sur
   <https://crues22.vercel.app/licence/>.
 - **Code** : EUPL-1.2. **Données** : licence de leur producteur (Licence
   Ouverte Etalab 2.0 pour la plupart, CC BY 4.0 pour Open-Meteo). Le détail
   est dans le fichier `NOTICE.md` du code.
 - **Récupérer le code** : le [site](https://github.com/p-philippe/crues22-code) et le
   [connecteur](https://github.com/p-philippe/crues22-mcp-code), sur GitHub.
-- **Réutilisation** : le code peut être repris, modifié et redistribué selon
-  les termes de l’EUPL-1.2, pour bâtir d’autres projets ou services ; chaque
-  jeu de données garde la licence de son producteur.
+  Il peut être repris, modifié et redistribué selon l’EUPL-1.2 ; chaque jeu
+  de données garde la licence de son producteur.
+
+### Mentions légales
+
+Ce site est édité à titre non professionnel par un particulier, qui a choisi de
+rester anonyme comme la loi le permet.
+
+Hébergeur : Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723,
+États-Unis.
+
+Pour toute remarque : bouton « Votre avis ».

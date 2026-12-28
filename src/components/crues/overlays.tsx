@@ -2,7 +2,8 @@ import { CloudRain, Droplets, Gauge, Layers, Radar, Waves, Wind } from "lucide-r
 import type { ReactNode } from "react";
 import { twMerge } from "tailwind-merge";
 import { Button } from "@/components/ui/button";
-import { dailyRain, harborMeteo, rainDays } from "@/lib/crues/client";
+import { HARBORS } from "@/lib/crues/catalog";
+import { dailyRain, harborMeteo, nextShom, rainDays } from "@/lib/crues/client";
 import { rainHex, readableOn } from "@/lib/crues/colors";
 import { fr } from "@/lib/crues/format";
 import { coeffNear } from "@/lib/crues/tide-coeff";
@@ -207,15 +208,23 @@ export function MapOverlays() {
   const forecasts = useApp((s) => s.forecasts);
   const tides = useApp((s) => s.tides);
   const showTides = useApp((s) => s.showTides);
+  const surcote = useApp((s) => s.surcote);
   const days = rainDays(meteo);
   const active = rainDay && days.some((d) => d.date === rainDay) ? rainDay : days[0]?.date;
   // Maximum des zones (la plus humide), seulement sur les zones complètes.
   const sats = (sols ?? []).map((s) => s.composite).filter((n): n is number => n != null);
   const sat = sats.length ? Math.round(Math.max(...sats)) : null;
   const rain = active && meteo?.length ? Math.max(...meteo.map((m) => dailyRain(m, active))) : null;
-  const surges = harborMeteo(meteo, parisHourIso())
-    .map((h) => h.surgeCm)
-    .filter((n): n is number => n != null);
+  // Surcote du Shom à la prochaine pleine mer quand elle est lue, sinon pression seule.
+  const utcNow = new Date().toISOString();
+  const shomSurges = surcote?.lu
+    ? HARBORS.map((h) => nextShom(surcote, h.id, utcNow)?.shomCm).filter((n): n is number => n != null)
+    : [];
+  const surges = shomSurges.length
+    ? shomSurges
+    : harborMeteo(meteo, parisHourIso())
+        .map((h) => h.surgeCm)
+        .filter((n): n is number => n != null);
   const surgeLabel = (() => {
     if (!surges.length) return null;
     const fmt = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}`;
@@ -228,7 +237,7 @@ export function MapOverlays() {
   const labelFor = (id: MapOverlay, fallback: string) => {
     if (id === "sols" && sat != null) return `Sols · ${sat} %`;
     if (id === "pluie" && rain != null) return `Pluie · ${Math.round(rain)} mm`;
-    if (id === "surcote" && surgeLabel) return `Surcote · ${surgeLabel}`;
+    if (id === "surcote" && surgeLabel) return `Surcote${shomSurges.length ? " Shom" : ""} · ${surgeLabel}`;
     if (id === "previsions" && forecasts?.lu === false) return "Prévisions · non lues";
     if (id === "previsions" && pub != null) return pub > 0 ? `Prévisions · ${pub}` : "Prévisions";
     return fallback;

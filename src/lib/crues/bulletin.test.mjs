@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { composeBulletin, enjeuxRequests, etaS1 } from "./bulletin.mjs";
+import { composeBulletin, enjeuxRequests, etaS1, finFenetre } from "./bulletin.mjs";
 
 const AT = "2026-11-30T15:30:00Z"; // 16:30 à Paris
 
@@ -123,6 +123,18 @@ test("grande marée et dépression à pleine mer ⇒ à surveiller, fort", () =>
   assert.ok(!b.surveiller.some((x) => x.id === "creusement"));
 });
 
+test("surcote du Shom : signalée même si la pression est haute, sans jargon, source citée", () => {
+  const pm = { t: "2026-12-01T10:39:00Z", h: 9.1, coeff: 85, hpa: 1016, surgeCm: 45, surgeShom: "modèle au plus près du port", gust: 60, onshore: true };
+  const b = composeBulletin(calm({ coast: { harbor: "Perros-Guirec", coeffAvailable: true, highs: [pm] } }));
+  const x = b.surveiller.find((y) => y.id.startsWith("pm-"));
+  assert.equal(x.niveau, "fort");
+  assert.match(x.texte, /coeff 85 et mer plus haute d’environ 45 cm que la marée calculée \(vent et pression\)\./);
+  assert.doesNotMatch(x.texte, /barométrique|hPa/);
+  assert.match(x.source, /Shom \(surcote prévue, modèle au plus près du port\)/);
+  // Mer plus basse que la marée calculée : rien à signaler.
+  assert.equal(composeBulletin(calm({ coast: { harbor: "Perros-Guirec", coeffAvailable: true, highs: [{ ...pm, surgeCm: -6 }] } })).surveiller.length, 0);
+});
+
 test("vigilance jaune ⇒ point avec la première phrase du SPC et l'heure du prochain bulletin", () => {
   const vigilance = {
     troncons: [{ code: "BT14", label: "Trieux - Leff - Gouët", level: 1 }],
@@ -162,7 +174,7 @@ test("titre : nomme les deux faits les plus graves, puis le compte", () => {
   const b = composeBulletin(calm({ stations: [s], zones }));
   assert.equal(
     b.titre,
-    "Gouët à St-Julien pourrait atteindre S1 vers 21:15 et 22 mm demain sur sols très humides de Saint-Brieuc. 1 point sensible, 1 évolution à surveiller d’ici 72 h.",
+    `Gouët à St-Julien pourrait atteindre S1 vers 21:15 et 22 mm demain sur sols très humides de Saint-Brieuc. 1 point sensible, 1 évolution à surveiller d’ici ${finFenetre(b.at)}.`,
   );
 });
 
@@ -228,4 +240,11 @@ test("établissements : pleine mer à risque ⇒ PPR de submersion nommés ; pé
   assert.match(pm.texte, /Zones de submersion : baie de Saint-Brieuc, Perros-Guirec et Erquy–Pléneuf-Val-André\. Établissement sensible en zone inondable : Collège Thalassa \(Erquy, zone Bleu 2100\) ; 1 autre à moins de 50 m/);
   const nonLu = composeBulletin(calm({ coast, enjeux: { littoral: null } }));
   assert.doesNotMatch(nonLu.surveiller.find((x) => x.id.startsWith("pm-")).texte, /Établissement|Aucun établissement/);
+});
+
+test("fenêtre de 72 h : date et heure de fin en clair, heure de Paris", () => {
+  assert.equal(finFenetre("2026-12-28T08:53:00Z"), "jeudi 31 décembre à 9 h 53");
+  assert.equal(finFenetre("2026-12-28T09:00:00Z"), "jeudi 31 décembre à 10 h");
+  // Passage à l'heure d'été le 29/03 : 22 h 30 UTC le 30/03 = 0 h 30 à Paris le 31.
+  assert.equal(finFenetre("2026-03-27T22:30:00Z"), "mardi 31 mars à 0 h 30");
 });

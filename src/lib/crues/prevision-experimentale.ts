@@ -1,0 +1,70 @@
+/**
+ * Prévision EXPÉRIMENTALE heure par heure du site Crues 22 (connecteur,
+ * `get_prevision_horaire`), pour les stations où Vigicrues ne publie aucune
+ * prévision. Fonctions pures : lecture de la réponse du connecteur, et règle
+ * d'affichage (jamais à la place d'une prévision Vigicrues).
+ */
+import type { ModelPack, ModelStation } from "./types";
+
+type Brut = Record<string, any>;
+
+const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+
+/** Réponse du connecteur → stations, points heure par heure (hauteur centrale, basse, haute). */
+export function parseModel(r: Brut): ModelPack {
+  const stations: Record<string, ModelStation> = {};
+  for (const s of (Array.isArray(r?.stations) ? r.stations : []) as Brut[]) {
+    if (typeof s?.code !== "string") continue;
+    const points = ((Array.isArray(s.points) ? s.points : []) as Brut[])
+      .map((p) => ({ t: p?.date, moy: num(p?.centrale), min: num(p?.basse), max: num(p?.haute) }))
+      .filter(
+        (p): p is { t: string; moy: number; min: number; max: number } =>
+          typeof p.t === "string" &&
+          p.moy != null &&
+          p.min != null &&
+          p.max != null &&
+          p.min <= p.moy &&
+          p.moy <= p.max &&
+          Math.abs(p.max) <= 15,
+      );
+    const ph = s.plus_haute;
+    stations[s.code] = {
+      nom: typeof s.nom === "string" ? s.nom : s.code,
+      etat: typeof s.etat === "string" ? s.etat : "indisponible",
+      motif: typeof s.motif === "string" ? s.motif : undefined,
+      emission: typeof s.emission === "string" ? s.emission : undefined,
+      depart: num(s.hauteur_depart_m) ?? undefined,
+      points,
+      plusHaute:
+        num(ph?.centrale?.m) != null && num(ph?.haute?.m) != null
+          ? {
+              centrale: { date: ph.centrale.date, m: ph.centrale.m },
+              haute: { date: ph.haute.date, m: ph.haute.m },
+            }
+          : undefined,
+    };
+  }
+  return {
+    lu: true,
+    calculeLe: typeof r?.calcule_le === "string" ? r.calcule_le : undefined,
+    lecture: typeof r?.lecture === "string" ? r.lecture : undefined,
+    stations,
+  };
+}
+
+/**
+ * Prévision expérimentale à montrer pour une station, ou rien : jamais quand
+ * Vigicrues prévoit la station (habituellement ou en ce moment).
+ */
+export function previsionExperimentale(
+  station: { code: string; predicted: boolean },
+  prevueParVigicrues: boolean,
+  pack: ModelPack | null | undefined,
+): ModelStation | undefined {
+  if (station.predicted || prevueParVigicrues) return undefined;
+  return pack?.stations[station.code];
+}
+
+/** Courbe à tracer : prévision calculée avec au moins un point. */
+export const courbeDisponible = (m: ModelStation | undefined): boolean =>
+  m?.etat === "prevision" && m.points.length > 0;

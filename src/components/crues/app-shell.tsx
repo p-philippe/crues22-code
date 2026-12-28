@@ -294,7 +294,12 @@ function atParis(d: Date) {
   return w.includes(" à ") ? `le ${w}` : `à ${w}`;
 }
 
-/** Lecture affichée plus vieille que quelques minutes : on le dit, la relecture suit. */
+/**
+ * Bandeau réservé aux problèmes : hauteurs qui n'ont pas pu être relues, ou
+ * vigilance restée en arrière des hauteurs. Une lecture simplement âgée de
+ * quelques minutes est déjà dite en bas d'écran (« Lu à …, relecture à … ») :
+ * la redire ici prenait deux lignes sur téléphone (avis du 27/12/2026).
+ */
 function FreshnessNote() {
   const snapshot = useApp((s) => s.snapshot);
   const vigilance = useApp((s) => s.vigilance);
@@ -303,27 +308,26 @@ function FreshnessNote() {
   const clock = useClock(); // rafraîchit l'âge affiché
   if (!snapshot || !clock) return null;
   const now = Date.now();
-  const oldHydro = now - Date.parse(snapshot.fetchedAt) >= SNAPSHOT_OLD_MS || snapshot.stale;
-  const oldVig = !!vigilance && now - Date.parse(vigilance.lu) >= SNAPSHOT_OLD_MS + 3 * 60_000;
-  if (!oldHydro && !oldVig) return null;
+  const vigBehind =
+    !!vigilance &&
+    now - Date.parse(vigilance.lu) >= SNAPSHOT_OLD_MS + 3 * 60_000 &&
+    Date.parse(snapshot.fetchedAt) - Date.parse(vigilance.lu) >= SNAPSHOT_OLD_MS;
+  if (!snapshot.stale && !vigBehind) return null;
+  const retry = loading
+    ? "mise à jour en cours…"
+    : `nouvelle tentative${nextAt ? ` à ${clockParis(new Date(nextAt))}` : " à la prochaine relecture"}.`;
   const parts = [
-    oldHydro ? `hauteurs Hub’Eau lues ${atParis(new Date(snapshot.fetchedAt))}` : "",
-    oldVig ? `vigilance relue ${atParis(new Date(vigilance.lu))}` : "",
+    snapshot.stale
+      ? `Hauteurs lues pour la dernière fois ${atParis(new Date(snapshot.fetchedAt))} : le service qui les publie (Hub’Eau) ne répond pas`
+      : "",
+    vigBehind ? `Vigilance lue pour la dernière fois ${atParis(new Date(vigilance!.lu))}` : "",
   ].filter(Boolean);
   return (
     <div
       role="status"
       className="border-b border-accent/20 bg-[#eaf3fb] px-4 py-1.5 text-xs text-fg"
     >
-      {(() => {
-        const s = parts.join(" · ");
-        return s.charAt(0).toUpperCase() + s.slice(1);
-      })()}
-      {snapshot.stale
-        ? ` — Hub’Eau ne répond pas, nouvelle tentative${nextAt ? ` à ${clockParis(new Date(nextAt))}` : " à la prochaine relecture"}.`
-        : loading
-          ? " — mise à jour en cours…"
-          : ` — relecture automatique${nextAt ? ` à ${clockParis(new Date(nextAt))}` : " toutes les 5 min"}, ou bouton ↻.`}
+      {parts.join(" · ")} — {retry}
     </div>
   );
 }
@@ -463,7 +467,7 @@ export function AppShell() {
           href="/relief/"
           className="flex h-11 shrink-0 items-center gap-1 px-3 text-sm font-medium text-muted hover:text-fg"
         >
-          Carte 3D <ExternalLink className="size-3.5" />
+          Simulation <ExternalLink className="size-3.5" />
         </a>
       </nav>
 

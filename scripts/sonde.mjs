@@ -122,7 +122,7 @@ async function pages() {
     ["Notice", "/notice", "text/html"],
     ["Licence", "/licence/", "text/html"],
     ["Carte 3D : page", "/relief/", "text/html"],
-    ["Carte 3D : programme", "/relief/app.js?v=5", "javascript"],
+    ["Carte 3D : programme", "/relief/app.js?v=6", "javascript"],
     ["Visite guidée", "/explication/", "text/html"],
     ["Zones PPR", "/ppr/zones.json", "json"],
   ];

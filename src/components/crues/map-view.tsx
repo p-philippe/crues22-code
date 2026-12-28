@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { METEO_ZONES, STATIONS, MAP_CENTER, MAP_ZOOM } from "@/lib/crues/catalog";
+import { HARBORS, METEO_ZONES, STATIONS, MAP_CENTER, MAP_ZOOM } from "@/lib/crues/catalog";
 import {
   dailyRain,
   depression,
@@ -7,6 +7,7 @@ import {
   harborMeteo,
   isFresh,
   isShown,
+  nextShom,
   obsAgeMs,
   rainDays,
   stationLevel,
@@ -23,11 +24,14 @@ import {
   vigiHex,
   type ColorStop,
 } from "@/lib/crues/colors";
+import { bulleMeteo } from "@/lib/crues/bulle-meteo";
 import { fmtM, fr } from "@/lib/crues/format";
 import { useApp } from "@/lib/crues/store";
-import { clockParis, parisHourIso, whenParis } from "@/lib/crues/time";
-import type { MapOverlay } from "@/lib/crues/types";
+import { clockParis, parisHourIso, parisParts, whenParis } from "@/lib/crues/time";
+import type { MapOverlay, MeteoPackItem, SecoursMeteo } from "@/lib/crues/types";
+import { calculsSecours } from "@/lib/crues/meteo-commune";
 import { activateOnKeys } from "@/lib/crues/keyboard";
+import { courbeDisponible, previsionExperimentale } from "@/lib/crues/prevision-experimentale";
 
 /**
  * Fond de carte : Plan IGN v2 de la Géoplateforme (IGN), licence ouverte, sans
@@ -60,6 +64,58 @@ function tagHtml(color: string, text: string) {
   return `<div class="map-tag" style="background:${bg};color:${fg}">${esc(text)}</div>`;
 }
 
+const DEG = (v: number | null) => (v == null ? "n.d." : `${Math.round(v)} °C`);
+const MM = (v: number | null) => (v == null ? "n.d." : `${fr(v, v < 10 ? 1 : 0)} mm`);
+
+/**
+ * Bulle d'une ville (couche Pluie) : la pastille donne le cumul du jour choisi,
+ * la bulle ajoute le temps du moment et les prévisions des 5 jours.
+ */
+function rainTip(m: MeteoPackItem, nowIso: string, choisi: string, secours: boolean) {
+  const today = parisParts().date;
+  const b = bulleMeteo(m, nowIso, today, choisi);
+  const maintenant =
+    b.heure == null
+      ? `<div class="bulle-muted">Temps du moment non disponible (prévision trop ancienne)</div>`
+      : `${
+          secours
+            ? ""
+            : `<div>Vers ${esc(b.heure.slice(11, 13))} h (prévu) : <strong>${DEG(b.temperature)}</strong>${
+                b.rafales == null ? "" : `, rafales ${Math.round(b.rafales)} km/h`
+              }</div>`
+        }<div>Pluie : ${b.pluieHeure == null ? "n.d." : `${fr(b.pluieHeure, 1)} mm/h`}${
+          b.pluie24h == null ? "" : `, <strong>${MM(b.pluie24h)}</strong> sur 24 h`
+        }</div>`;
+  const jours = b.jours
+    .map((j) => {
+      const nom = j.aujourdhui
+        ? "Auj."
+        : new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric" })
+            .format(new Date(`${j.date}T12:00:00`))
+            .replace(".", "");
+      const { bg, fg } = readableOn(rainHex(j.pluie ?? 0));
+      const pluie =
+        j.pluie == null
+          ? "n.d."
+          : `<span class="bulle-mm" style="background:${bg};color:${fg}">${MM(j.pluie)}</span>`;
+      return `<tr${j.choisi ? ' class="is-choisi"' : ""}><td>${esc(nom)}</td><td>${pluie}</td>${
+        secours
+          ? ""
+          : `<td>${j.tmin == null && j.tmax == null ? "n.d." : `${DEG(j.tmin).replace(" °C", "")} / ${DEG(j.tmax)}`}</td>`
+      }</tr>`;
+    })
+    .join("");
+  return `<div class="bulle-meteo"><strong>${esc(m.name)}</strong> <span class="bulle-muted">· ${esc(m.zone)}</span>${maintenant}${
+    jours
+      ? `<table><thead><tr><th>Jour</th><th>Pluie prévue</th>${secours ? "" : "<th>Mini / maxi</th>"}</tr></thead><tbody>${jours}</tbody></table>`
+      : ""
+  }${
+    secours
+      ? `<div class="bulle-muted">Pluie de Météo-France lue en direct (secours d’Open-Meteo) : ni température ni vent.</div>`
+      : ""
+  }</div>`;
+}
+
 type Legend = {
   title: string;
   body: string;
@@ -72,14 +128,20 @@ function overlayLegend(
   t: {
     rainDate: string | undefined;
     depression: ReturnType<typeof depression>;
+    /** Surcote du Shom : null = pas encore lue ; sinon lue ou non, avec la raison. */
+    shom: { lu: boolean; error?: string } | null;
     published: number | null;
     /** Stations prévues lues / interrogées. */
     lues: number | null;
     attendues: number | null;
     /** false : service des simulations non lu. */
     lu: boolean;
+    /** Prévision expérimentale Crues 22 : null = pas encore lue. */
+    modele: { lu: boolean; stations: number } | null;
     solsReady: boolean;
     rainReady: boolean;
+    /** Pluie du secours Météo-France ; null = Open-Meteo. */
+    secours: SecoursMeteo | null;
     solsNull: boolean;
     meteoNull: boolean;
   },
@@ -106,7 +168,9 @@ function overlayLegend(
     return {
       title: label ? `Pluie · ${label}` : "Pluie à 5 jours",
       body: t.rainReady
-        ? "Cumul du jour prévu par Open-Meteo, par zone."
+        ? t.secours
+          ? `Cumul du jour prévu par Météo-France en direct, par zone, en secours : ${t.secours.pourquoi}. Pluie du ${calculsSecours(t.secours)} (heure de Paris).`
+          : "Cumul du jour prévu par Open-Meteo, par zone."
         : t.meteoNull
           ? "Chargement…"
           : "Prévisions de pluie indisponibles pour le moment.",
@@ -115,19 +179,26 @@ function overlayLegend(
   }
   if (overlay === "surcote") {
     const d = t.depression;
+    if (t.shom?.lu) {
+      return {
+        title: d?.isLow ? `Surcote · Shom · dépression ${d.hpa.toFixed(0)} hPa` : "Surcote · modèle du Shom",
+        body: "Surcote du modèle du Shom à la prochaine pleine mer de chaque port : pression et vent compris, houle non comptée. Touchez ou survolez un port : niveau d’eau total et, en contrôle, l’effet de la pression seule.",
+        scale: null,
+      };
+    }
     return {
       title: d?.isLow ? `Dépression ${d.hpa.toFixed(0)} hPa` : "Surcote barométrique",
       body: d
-        ? "Effet de la pression seule (baromètre inverse), par port. Ce n’est pas la surcote totale : vent et houle non comptés."
+        ? `${t.shom == null ? "Modèle du Shom en lecture… " : `Modèle du Shom non lu${t.shom.error ? ` (${t.shom.error})` : ""} : `}effet de la pression seule (baromètre inverse), par port. Ce n’est pas la surcote totale : vent et houle non comptés.`
         : "Pression non chargée — réessayer plus tard.",
       scale: null,
     };
   }
   if (overlay === "previsions") {
     return {
-      title: "Prévisions Vigicrues",
+      title: "Prévisions Vigicrues · essai Crues 22",
       body:
-        t.published == null
+        (t.published == null
           ? "Interrogation du SCHAPI…"
           : !t.lu
             ? "Simulations Vigicrues non lues (service muet) : on ne peut pas dire si des prévisions sont publiées. Anneau violet : stations habituellement prévues."
@@ -135,7 +206,14 @@ function overlayLegend(
             ? `${t.published} station${t.published > 1 ? "s" : ""} du 22 avec simulation publiée (anneau orange). Clic pour la courbe.`
             : `Aucune simulation publiée sur le 22${
                 t.attendues ? ` (${t.lues ?? 0} des ${t.attendues} stations habituellement prévues lues)` : ""
-              }. Anneau violet : stations habituellement prévues.`,
+              }. Anneau violet : stations habituellement prévues.`) +
+        (t.modele == null
+          ? " Prévision expérimentale Crues 22 en lecture…"
+          : !t.modele.lu
+            ? " Prévision expérimentale Crues 22 non lue."
+            : t.modele.stations > 0
+              ? ` Anneau bleu en pointillés : prévision EXPÉRIMENTALE du site Crues 22 (pas Vigicrues) pour ${t.modele.stations} station${t.modele.stations > 1 ? "s" : ""} que Vigicrues ne prévoit pas.`
+              : " Prévision expérimentale Crues 22 indisponible pour l’instant."),
       scale: null,
     };
   }
@@ -185,8 +263,11 @@ export function MapView() {
   const [pprState, setPprState] = useState<"idle" | "loading" | "ok" | "error">("idle");
   const mapOverlay = useApp((s) => s.mapOverlay);
   const meteo = useApp((s) => s.meteo);
+  const meteoSecours = useApp((s) => s.meteoSecours);
   const sols = useApp((s) => s.sols);
   const forecasts = useApp((s) => s.forecasts);
+  const modelForecasts = useApp((s) => s.modelForecasts);
+  const surcote = useApp((s) => s.surcote);
   const rainDay = useApp((s) => s.rainDay);
   const nowIso = parisHourIso();
   const days = rainDays(meteo);
@@ -198,7 +279,13 @@ export function MapView() {
     void (async () => {
       const L = (await import("leaflet")).default;
       if (cancelled || !host.current || mapRef.current) return;
-      const map = L.map(host.current, { zoomControl: false, attributionControl: true }).setView(
+      // Zoom au quart de cran : sur un téléphone en hauteur, le zoom entier le plus
+      // proche laissait le département sur 70 % de la largeur (avis du 27/12/2026).
+      const map = L.map(host.current, {
+        zoomControl: false,
+        attributionControl: true,
+        zoomSnap: 0.25,
+      }).setView(
         MAP_CENTER,
         MAP_ZOOM,
       );
@@ -206,9 +293,11 @@ export function MapView() {
         .zoom({ position: "bottomright", zoomInTitle: "Zoomer", zoomOutTitle: "Dézoomer" })
         .addTo(map);
       L.tileLayer(BASEMAP.url, BASEMAP.options).addTo(map);
-      // Cadrage sur les 27 stations, sous les boutons de couches.
+      // Cadrage sur les 27 stations, sous les boutons de couches (une rangée sur
+      // téléphone, deux sur ordinateur).
+      const etroit = host.current.clientWidth < 768;
       map.fitBounds(L.latLngBounds(STATIONS.map((s) => [s.lat, s.lon] as [number, number])), {
-        paddingTopLeft: [16, 96],
+        paddingTopLeft: [16, etroit ? 72 : 96],
         paddingBottomRight: [16, 24],
         maxZoom: 10,
       });
@@ -247,14 +336,19 @@ export function MapView() {
         const isSel = selected === st.code;
         const hasFc = !!forecasts?.stations[st.code];
         const predRing = mapOverlay === "previsions" && (st.predicted || hasFc);
-        const dot = isSel ? 22 : hasFc || predRing ? 18 : 16;
+        // Prévision expérimentale Crues 22 : seulement là où Vigicrues ne prévoit pas.
+        const mf = previsionExperimentale(st, hasFc, modelForecasts);
+        const hasModel = mapOverlay === "previsions" && courbeDisponible(mf);
+        const dot = isSel ? 22 : hasFc || predRing || hasModel ? 18 : 16;
         const ring = hasFc
           ? "box-shadow:0 0 0 3px #ee7d1f"
           : predRing
             ? "box-shadow:0 0 0 3px #7c3aed"
-            : isSel
-              ? "box-shadow:0 0 0 4px rgb(23 50 77 / 0.35)"
-              : "";
+            : hasModel
+              ? "outline:3px dashed #1d4ed8;outline-offset:1px"
+              : isSel
+                ? "box-shadow:0 0 0 4px rgb(23 50 77 / 0.35)"
+                : "";
         // Couleur = niveau du tronçon ; hors tronçon (Binic) : gris cerclé de bleu
         // marine, la mesure reste affichée. Mesure de 2 à 24 h : couleur gardée,
         // contour en tirets (ancienne, datée). Absente ou de plus de 24 h : anneau gris.
@@ -303,7 +397,9 @@ export function MapView() {
               ? `<br/>Prévision max ${fmtM(vmax)}`
               : st.predicted && mapOverlay === "previsions"
                 ? "<br/>Station à prévision Vigicrues"
-                : ""
+                : hasModel && mf?.plusHaute
+                  ? `<br/>Prévision expérimentale Crues 22 (pas Vigicrues) : jusqu’à ${fmtM(mf.plusHaute.centrale.m)}, haute ${fmtM(mf.plusHaute.haute.m)}`
+                  : ""
           }`,
           { direction: "top", offset: [0, -10], opacity: 1 },
         );
@@ -314,7 +410,7 @@ export function MapView() {
         );
       }
     });
-  }, [snapshot, vigilance, selected, setSelected, ready, mapOverlay, forecasts]);
+  }, [snapshot, vigilance, selected, setSelected, ready, mapOverlay, forecasts, modelForecasts]);
 
   useEffect(() => {
     const layer = tronconLayer.current;
@@ -460,14 +556,27 @@ export function MapView() {
       if (stop) return;
       const L = mod.default;
       layer.clearLayers();
-      const tag = (lat: number, lon: number, html: string, tip: string) =>
-        L.marker([lat, lon], {
+      // Écran tactile (téléphone) : pas de survol, le détail s'ouvre en bulle au toucher.
+      const touch = typeof window !== "undefined" && window.matchMedia?.("(hover: none)").matches;
+      // Bulle large (pluie) : à côté de la pastille plutôt qu'au-dessus, pour ne pas
+      // passer sous les boutons de couches ; sur téléphone, recadrée sous ces boutons.
+      const tag = (lat: number, lon: number, html: string, tip: string, large = false) => {
+        const m = L.marker([lat, lon], {
           pane: "zones",
           icon: L.divIcon({ className: "", iconSize: [0, 0], html }),
           keyboard: false,
-        })
-          .bindTooltip(tip, { direction: "top", offset: [0, -12] })
-          .addTo(layer);
+        });
+        if (touch)
+          m.bindPopup(tip, {
+            offset: [0, -8],
+            closeButton: true,
+            autoPanPadding: [16, 80],
+            ...(large ? { autoPanPaddingTopLeft: [12, 132] as [number, number] } : {}),
+          });
+        else if (large) m.bindTooltip(tip, { direction: "auto", offset: [0, 0] });
+        else m.bindTooltip(tip, { direction: "top", offset: [0, -12] });
+        return m.addTo(layer);
+      };
       if (mapOverlay === "sols") {
         for (const s of sols ?? []) {
           const z = METEO_ZONES.find((m) => m.id === s.id);
@@ -496,23 +605,44 @@ export function MapView() {
             z.lat,
             z.lon,
             tagHtml(rainHex(mm), `${fr(mm, mm < 10 ? 1 : 0)} mm`),
-            `<strong>${esc(m.name)}</strong> · ${fr(mm, 1)} mm`,
+            rainTip(m, nowIso, activeRain, meteoSecours != null),
+            true,
           );
         }
       }
       if (mapOverlay === "surcote") {
-        for (const h of harborMeteo(meteo, nowIso)) {
-          const txt =
-            h.surgeCm == null
-              ? "n.d."
-              : `${h.surgeCm > 0 ? "+" : h.surgeCm < 0 ? "−" : ""}${Math.abs(h.surgeCm)} cm`;
+        const cm = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)} cm`;
+        const utcNow = new Date().toISOString();
+        // Tous les ports, météo lue ou non : la surcote du Shom ne dépend pas d'Open-Meteo.
+        const withMeteo = new Map(harborMeteo(meteo, nowIso).map((x) => [x.id, x]));
+        for (const port of HARBORS) {
+          const h = withMeteo.get(port.id) ?? { ...port, surgeCm: null, pressure: null, gust: null, onshore: false };
+          const baro = h.surgeCm == null ? "n.d." : cm(h.surgeCm);
+          const shom = surcote?.lu ? nextShom(surcote, h.id, utcNow) : null;
+          if (shom?.shomCm != null) {
+            // Shom en référence ; surcote barométrique en contrôle, jamais ajoutée au niveau total.
+            const pmHeure = whenParis(new Date(shom.t));
+            tag(
+              h.lat,
+              h.lon,
+              tagHtml(surgeHex(shom.shomCm), cm(shom.shomCm)),
+              `<strong>${esc(h.name)}</strong> · pleine mer ${esc(pmHeure)}<br/>Surcote du Shom ${cm(shom.shomCm)} (pression et vent)${
+                shom.totalM == null ? "" : `<br/>Niveau d’eau total ${fr(shom.totalM, 2)} m au-dessus du niveau moyen${shom.picT ? ` vers ${esc(clockParis(new Date(shom.picT)))}` : ""}`
+              }<br/>Contrôle, pression seule : ${shom.baroCm == null ? "n.d." : cm(shom.baroCm)}${
+                shom.hpa == null ? "" : ` (${shom.hpa} hPa)`
+              }${shom.lieu ? `<br/><span style="opacity:.75">Modèle lu ${esc(shom.lieu)}</span>` : ""}`,
+            );
+            continue;
+          }
           tag(
             h.lat,
             h.lon,
-            tagHtml(surgeHex(h.surgeCm ?? 0), txt),
-            `<strong>${esc(h.name)}</strong><br/>${h.surgeCm == null ? "n.d." : `Surcote baro. ${txt}`}${
+            tagHtml(surgeHex(h.surgeCm ?? 0), baro),
+            `<strong>${esc(h.name)}</strong><br/>${h.surgeCm == null ? "n.d." : `Surcote baro. ${baro}`}${
               h.pressure == null ? "" : ` · ${h.pressure.toFixed(0)} hPa`
-            }${h.onshore && (h.gust ?? 0) >= 45 ? "<br/>Vent de mer — surcote réelle possiblement plus forte" : ""}`,
+            }${surcote?.lu ? "<br/>Modèle du Shom non lu pour ce port : pression seule" : ""}${
+              h.onshore && (h.gust ?? 0) >= 45 ? "<br/>Vent de mer — surcote réelle possiblement plus forte" : ""
+            }`,
           );
         }
       }
@@ -521,7 +651,7 @@ export function MapView() {
       stop = true;
       layer.clearLayers();
     };
-  }, [ready, mapOverlay, sols, meteo, activeRain, nowIso]);
+  }, [ready, mapOverlay, sols, meteo, meteoSecours, activeRain, nowIso, surcote]);
 
   // Station choisie : amenée dans la partie de carte que la fiche ne couvre pas
   // (au-dessus du panneau du bas sur mobile, à gauche du panneau sur grand écran).
@@ -541,12 +671,21 @@ export function MapView() {
   const legend = overlayLegend(mapOverlay, {
     rainDate: activeRain,
     depression: dep,
+    shom: surcote ? { lu: surcote.lu, error: surcote.error } : null,
     published: forecasts?.published ?? null,
     lues: forecasts?.lues ?? null,
     attendues: forecasts?.attendues ?? null,
     lu: forecasts?.lu !== false,
+    modele: modelForecasts
+      ? {
+          lu: modelForecasts.lu,
+          stations: Object.values(modelForecasts.stations).filter((m) => m.etat === "prevision")
+            .length,
+        }
+      : null,
     solsReady: !!sols?.length,
     rainReady: !!meteo?.length,
+    secours: meteoSecours,
     solsNull: sols == null,
     meteoNull: meteo == null,
   });

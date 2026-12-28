@@ -4,8 +4,12 @@ import type {
   JournalEvent,
   MapOverlay,
   MeteoPackItem,
+  ModelPack,
+  PluieMesureePack,
   PrevisionsPack,
+  SecoursMeteo,
   SoilPackItem,
+  SurcotePack,
   TabId,
   TidePack,
   Vigilance,
@@ -14,8 +18,11 @@ import {
   bustMeteo,
   fetchHydro,
   fetchMeteo,
+  fetchPluieMesuree,
+  fetchPrevisionHoraire,
   fetchPrevisions,
   fetchSols,
+  fetchSurcote,
   fetchTides,
   fetchVigilance,
   journalDiff,
@@ -34,13 +41,17 @@ const LAST_KEY = "v22-dernieres-valeurs";
 
 type LastValues = Partial<
   Pick<AppState, "snapshot" | "vigilance" | "meteo" | "meteoAt" | "sols" | "tides">
->;
+> & {
+  /** false pour Open-Meteo : une valeur nulle ne serait pas enregistrée. */
+  meteoSecours?: SecoursMeteo | false;
+};
 
 function saveLast() {
-  const { snapshot, vigilance, meteo, meteoAt, sols, tides } = useApp.getState();
+  const { snapshot, vigilance, meteo, meteoAt, meteoSecours, sols, tides } = useApp.getState();
   const last: LastValues = { snapshot, vigilance, meteoAt, tides };
   // Une liste vide (lecture en échec) n'écrase pas la dernière bonne.
-  if (meteo?.length) last.meteo = meteo;
+  // La source va avec : `meteoSecours` vaut null pour Open-Meteo.
+  if (meteo?.length) Object.assign(last, { meteo, meteoSecours: meteoSecours ?? false });
   if (sols?.length) last.sols = sols;
   try {
     const prev = JSON.parse(localStorage.getItem(LAST_KEY) ?? "{}") as LastValues;
@@ -85,14 +96,22 @@ type AppState = {
   snapshot: HydroSnapshot | null;
   vigilance: Vigilance | null;
   meteo: MeteoPackItem[] | null;
-  /** Heure de lecture d'Open-Meteo (ISO). */
+  /** Heure de lecture de la prévision (ISO). */
   meteoAt: string | null;
+  /** Non nul quand la pluie prévue vient du secours Météo-France (Open-Meteo injoignable). */
+  meteoSecours: SecoursMeteo | null;
   /** Pourquoi la météo ou les sols manquent (Open-Meteo en 429, etc.). */
   meteoError: string | null;
+  /** Pluie tombée aux pluviomètres (Météo-France) ; null = pas encore lue. */
+  pluieMesuree: PluieMesureePack | null;
   sols: SoilPackItem[] | null;
   solsError: string | null;
   tides: TidePack | null;
   forecasts: PrevisionsPack | null;
+  /** Prévision expérimentale Crues 22 des stations sans prévision Vigicrues. */
+  modelForecasts: ModelPack | null;
+  /** Surcote du modèle du Shom, lue à l'ouverture de la couche « Surcote ». */
+  surcote: SurcotePack | null;
   journal: JournalEvent[];
   radar: boolean;
   setRadar: (v: boolean) => void;
@@ -118,6 +137,9 @@ export const useApp = create<AppState>((set, get) => ({
     if (selected && !get().forecasts) {
       void fetchPrevisions().then((forecasts) => set({ forecasts }));
     }
+    if (selected && !get().modelForecasts) {
+      void fetchPrevisionHoraire().then((modelForecasts) => set({ modelForecasts }));
+    }
   },
   loading: false,
   nextAt: null,
@@ -126,11 +148,15 @@ export const useApp = create<AppState>((set, get) => ({
   vigilance: null,
   meteo: null,
   meteoAt: null,
+  meteoSecours: null,
   meteoError: null,
+  pluieMesuree: null,
   sols: null,
   solsError: null,
   tides: null,
   forecasts: null,
+  modelForecasts: null,
+  surcote: null,
   journal: [],
   radar: false,
   setRadar: (radar) => set({ radar }),
@@ -145,6 +171,12 @@ export const useApp = create<AppState>((set, get) => ({
     if (overlay === "previsions" && !get().forecasts) {
       void fetchPrevisions().then((forecasts) => set({ forecasts }));
     }
+    if (overlay === "previsions" && !get().modelForecasts) {
+      void fetchPrevisionHoraire().then((modelForecasts) => set({ modelForecasts }));
+    }
+    if (overlay === "surcote" && !get().surcote) {
+      void fetchSurcote().then((surcote) => set({ surcote }));
+    }
   },
   rainDay: null,
   setRainDay: (rainDay) => set({ rainDay }),
@@ -155,12 +187,29 @@ export const useApp = create<AppState>((set, get) => ({
     if (get().forecasts) {
       void fetchPrevisions().then((forecasts) => set({ forecasts }));
     }
+    if (get().modelForecasts) {
+      void fetchPrevisionHoraire().then((modelForecasts) => set({ modelForecasts }));
+    }
+    // Lue d'emblée (gardée 30 min côté serveur) : le bouton « Surcote » dit
+    // tout de suite la surcote du Shom, pas celle de la pression seule.
+    void fetchSurcote().then((surcote) => set({ surcote }));
+    // Une lecture en échec garde les mesures déjà affichées : chacune porte son heure.
+    void fetchPluieMesuree().then((p) => {
+      if (p.lu || !get().pluieMesuree?.lu) set({ pluieMesuree: p });
+    });
     void Promise.allSettled([
       // Une lecture en échec garde les valeurs déjà affichées (datées) plutôt que rien.
       fetchMeteo()
-        .then(({ meteo, at }) => {
-          set({ meteo, meteoAt: at, meteoError: null });
+        .then(({ meteo, at, secours, ensuite }) => {
+          set({ meteo, meteoAt: at, meteoSecours: secours, meteoError: null });
           saveLast();
+          // Secours affiché : Open-Meteo lu en direct le remplace s'il répond.
+          ensuite
+            ?.then((d) => {
+              set({ meteo: d.meteo, meteoAt: d.at, meteoSecours: null });
+              saveLast();
+            })
+            .catch(() => undefined);
         })
         .catch((e: Error) =>
           set({ meteo: get().meteo?.length ? get().meteo : [], meteoError: e.message }),
@@ -248,12 +297,13 @@ export function hydrateLast() {
     return;
   }
   const cur = useApp.getState();
-  const next: LastValues = {};
+  const next: Partial<AppState> = {};
   if (!cur.snapshot && last.snapshot?.observations) next.snapshot = last.snapshot;
   if (!cur.vigilance && last.vigilance?.troncons) next.vigilance = last.vigilance;
   if (!cur.meteo && last.meteo?.length) {
     next.meteo = last.meteo;
     next.meteoAt = last.meteoAt ?? null;
+    next.meteoSecours = last.meteoSecours || null;
   }
   // Sols de plus de 3 h jamais montrés comme actuels (règle de la recette du 1er déc.).
   if (!cur.sols && last.sols?.length && soilsCurrent(last.sols, parisHourIso()))

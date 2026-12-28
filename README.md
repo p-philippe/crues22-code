@@ -135,33 +135,33 @@ prochain épisode et noter la prévision expérimentale après coup.
   (clé de lecture des avis, requête signée), un fichier par instantané dans
   `archives-crues22/`.
 
-## Carte 3D : `/relief/`
+## Simulation : `/relief/`
 
-Page statique (three.js r128), servie depuis `public/relief/` :
+Page statique (three.js r128), servie depuis `public/relief/`, ouverte par l’onglet
+« Simulation ↗ ». Depuis le 26/12/2026, elle s’ouvre directement sur la
+simulation des inondations : la carte 3D du département (synthèse, colonnes
+des stations, densité de population, barrages, curseur des 48 h) a été
+retirée, ses informations étant dans les onglets du site.
 
 - `index.html` lit le relevé en direct sur `/api/relief`
   (`src/lib/server/relief.server.ts`, cache 2 min) puis charge `app.js` :
-  hauteurs Hub’Eau des 49 dernières heures, tendance sur 3 h, vigilance,
-  APIC et Vigicrues Flash par le connecteur (repli InfoVigiCru pour la
-  vigilance), prévisions Vigicrues des stations de prévision ;
+  hauteurs Hub’Eau et tendance sur 3 h, utilisées par la « situation
+  actuelle » et le scénario automatique du simulateur ;
 - si l’API ne répond pas, la page affiche un relevé de secours daté (écrit
-  dans `app.js`), avec un bandeau, sans vigilance ni alertes ;
+  dans `app.js`), avec un bandeau ;
 - le serveur répond avec son dernier relevé et le recalcule en arrière-plan :
   si le relevé reçu a plus de 8 min, la page attend le nouveau (45 s au plus,
-  relectures hors cache CDN) avant de dessiner la carte ;
+  relectures hors cache CDN) ;
 - sous l’heure du relevé, une ligne dit ce qui manque : la station sans mesure
   depuis plus de 2 h (« Hémonstoir : pas de mesure depuis 05h10 »), ou la
-  source non lue (prévisions, marée, connecteur) ; le détail est dans la notice ;
+  source non lue (marée, connecteur) ; le détail est dans la notice ;
 - fond clair pour tous, comme le site, même sur un appareil réglé en sombre ;
 - toutes les 5 minutes, nouvelles mesures, appliquées sur place sans bouger la
   vue ; l’heure de la prochaine relecture est affichée à côté de celle du relevé ;
-- l’écran ne montre que ce qui sert à décider : synthèse (vigilance, stations
-  au-dessus de leur premier repère, APIC et Flash), carte, fiche et liste des
-  stations ; pour les inondations, situation actuelle, bâtiments, établissements
-  et routes atteints, zonage officiel. Le reste (lecture de la carte, fraîcheur
-  des données, barrages, calage, comparaison simulation / PPRi, marée, méthode
-  et limites, sources) est dans la fenêtre « Notice » (`<dialog id="notice">`),
-  ouverte par les boutons « Notice » de l’en-tête et de la section Inondations ;
+- l’écran montre le secteur choisi (station ou PPR), la situation actuelle,
+  les bâtiments, établissements et routes atteints, et le zonage officiel.
+  Le reste (calage, comparaison simulation / PPRi, marée, données, méthode et
+  limites, sources) est dans la fenêtre « Notice » (`<dialog id="notice">`) ;
   `app.js` y écrit les parties qui dépendent du relevé et du secteur affiché.
   Un calage incertain reste signalé à l’écran ;
 - `stations.json` (repères de crue) est recopié chaque lundi par
@@ -221,7 +221,7 @@ dans le `localStorage` du navigateur (`v22-journal`).
 | `src/components/crues/` | Écrans : carte, tableau des stations, fiche station, bulletin, prévision 48 h, météo, sols, webcams |
 | `src/lib/crues/` | Catalogue des 27 stations, bulletin, couleurs, marées |
 | `src/lib/server/` | Récupération côté serveur (Hub’Eau, Vigicrues, Open-Meteo…) |
-| `src/routes/api/` | API du site : `hydro`, `vigilance`, `meteo-pack`, `previsions`, `prevision-j0`, `coefficient`, `bulletin`, `situation`, `relief`, `avis`, `archive` |
+| `src/routes/api/` | API du site : `hydro`, `vigilance`, `meteo-pack`, `meteo-commun`, `previsions`, `prevision-j0`, `coefficient`, `bulletin`, `situation`, `relief`, `avis`, `archive` |
 
 
 ## Sources de données
@@ -231,12 +231,14 @@ dans le `localStorage` du navigateur (`v22-journal`).
 | `/api/hydro` | Hub’Eau `observations_tr` (H + Q), par paquets de 4 stations ; tracés et niveaux `InfoVigiCru.geojson`. Dernière lecture valide resservie (`stale`) si Hub’Eau ne répond pas ; cache CDN 1 min + 15 min périmé |
 | `/api/vigilance` | Connecteur MCP Crues 22 (`get_summary`) : niveaux officiels, heure du bulletin, APIC, Vigicrues Flash ; phrase du bulletin du SPC (`bulletin_local/8`) |
 | `/api/meteo-pack` | Open-Meteo (Saint-Brieuc, Lannion, Guingamp, Loudéac, Dinan) ; sols par tranche 0–1, 1–3, 3–9, 9–27, 27–81 cm, tranche absente = n.d. |
+| `/api/meteo-commun` | Pluie et sols lus **une fois par heure** (après HH:05) pour Crues 22, le connecteur et Ruissellement 22 : même lecture d’Open-Meteo que `meteo-pack`, brute, plus le point de Saint-Brieuc de Ruissellement 22 (`src/lib/server/meteo.server.ts`). Ces deux services lisent Open-Meteo eux-mêmes si elle manque ou date de plus de 2 h |
+| `/api/pluie-mesuree` | Connecteur MCP Crues 22 (`get_meteo`, champ `pluie_mesuree`) : pluie tombée en 1 h, 6 h et 24 h aux 14 pluviomètres de Météo-France (API Package Observations). Heures manquantes = cumul minimum, poste muet sans valeur. Cache 5 min, repli daté de 3 h au plus. La clé Météo-France est sur le connecteur, pas sur le site |
 | `/api/previsions` | Vigicrues / SCHAPI (souvent vide hors crue) |
 | `/api/prevision-j0` | Onglet « Prévision 48 h » : connecteur Crues 22 (`get_prevision`, résumé puis les 27 stations), prévision EXPÉRIMENTALE émise chaque matin pour demain et après-demain (probabilité de dépasser le Q99, débit attendu, hauteur attendue à l’échelle située par rapport à s1/s2/s3, facteurs réunis, embouchures, évaluation) et, pour chaque station, la prévision officielle Vigicrues lue par le connecteur. Cache 30 min (3 min le matin, tant que la prévision du jour n’est pas arrivée), resservi jusqu’à 24 h si le connecteur ne répond pas |
 | `/api/coefficient` | Pleines et basses mers à Perros-Guirec, Open-Meteo Marine recalé sur l’annuaire SHOM (heures + 39 min, cote = niveau du modèle + 6,00 m ; ± 10 min, ± 0,25 m). Coefficients lus sur api-maree.fr (port `perros-guirec`, clé gratuite dans la variable d’environnement Vercel `API_MAREE_KEY`), jamais calculés : sans clé ou sans réponse, « non disponible ». Voir `src/lib/crues/tide-coeff.ts` |
 | `/api/bulletin` | Bulletin (même source que `/api/vigilance`) |
 | `/ppr/zones.json` | Fichier statique : zones d’aléa des 11 PPR inondation (faible à très fort, phénomène), lu par le bouton « Zones PPR » de la carte. Refait par `python3 scripts/ppr-zones.py` (GéoBretagne et Géo-IDE) |
-| `/api/situation` | Bulletin Crues 22 (onglet « Bulletin ») : court, il ne répète pas la carte. Points sensibles maintenant (vigilance au-dessus du vert, APIC, Flash, station au-dessus de S1 ou à moins de 30 cm, S1 atteint sous 12 h au rythme actuel, montée de 5 cm/h, prévision Vigicrues), avec les établissements sensibles en zone inondable du périmètre (connecteur Crues 22, `get_enjeux_sensibles`), évolutions à surveiller d’ici 72 h (pluie journalière sur sol très humide, forte pluie, cumul sur 3 jours, pleine mer avec grande marée, dépression ou vent de mer, avec les PPR de submersion marine et leurs établissements en zone ; creusement) et ce qui n’est pas vu. Repères dans `SEUILS` (`src/lib/crues/bulletin.mjs`), rien d’écrit qui ne soit lu |
+| `/api/situation` | Bulletin Crues 22 (onglet « Bulletin ») : court, il ne répète pas la carte. Points sensibles maintenant (vigilance au-dessus du vert, APIC, Flash, station au-dessus de S1 ou à moins de 30 cm, S1 atteint sous 12 h au rythme actuel, montée de 5 cm/h, prévision Vigicrues), avec les établissements sensibles en zone inondable du périmètre (connecteur Crues 22, `get_enjeux_sensibles`), évolutions à surveiller d’ici 72 h (pluie journalière sur sol très humide, forte pluie, cumul sur 3 jours, pleine mer avec grande marée, surcote (prévue par le Shom, lue dans `get_marees` du connecteur ; à défaut, estimée par la pression) ou vent de mer, avec les PPR de submersion marine et leurs établissements en zone ; creusement) et ce qui n’est pas vu. Repères dans `SEUILS` (`src/lib/crues/bulletin.mjs`), rien d’écrit qui ne soit lu |
 
 Heures prévues : chaque écran dit quand ses données seront relues ou
 renouvelées (`src/lib/crues/horaires.ts`, testé par `horaires.test.mjs`). Le
@@ -301,3 +303,8 @@ identiques, 2 à 1 point (61 au lieu de 62, 57 au lieu de 58). La clé
 (gratuite, compte sur api-maree.fr) se met dans Vercel, projet `crues22`,
 Settings → Environment Variables, nom `API_MAREE_KEY`, environnements
 Production et Preview, puis un redéploiement. Sans clé : « non disponible ».
+
+## Aperçus Vercel
+
+Pour ménager les 10 Go de l'offre gratuite, Vercel ne construit que `main` (`ignoreCommand` de `vercel.json`). Pour obtenir l'adresse d'essai
+d'une branche, écrire `[apercu]` dans le message de son dernier commit.

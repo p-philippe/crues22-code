@@ -46,7 +46,7 @@ la licence de leur producteur, et leur source est citée sur le site.
 |---|---|---|
 | Hauteurs et débits (Hub’Eau), repères de crue (Hydroportail) | SCHAPI, SPC Vilaine et côtiers bretons (DREAL Bretagne) | Licence Ouverte Etalab 2.0 |
 | Vigilance crues, prévisions, Vigicrues Flash | Vigicrues (SCHAPI) | Licence Ouverte Etalab 2.0 |
-| APIC | Météo-France | Licence Ouverte Etalab 2.0 |
+| APIC, pluie mesurée aux pluviomètres, pluie prévue en secours d’Open-Meteo (modèles AROME et ARPEGE, « Données PNT » de data.gouv.fr) | Météo-France | Licence Ouverte Etalab 2.0 |
 | Météo, humidité des sols, niveau de la mer | Open-Meteo | CC BY 4.0, citation obligatoire |
 | Coefficients de marée | api-maree.fr, d’après l’atlas de composantes harmoniques Ifremer / PREVIMER | CC BY, citation obligatoire |
 | Radar de pluie | RainViewer | Conditions d’utilisation de RainViewer |

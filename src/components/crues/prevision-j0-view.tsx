@@ -521,20 +521,17 @@ function Steps({ pack }: { pack: PrevisionJ0Pack }) {
       <div className="flex flex-col gap-2 md:flex-row md:items-stretch">
         <StepCard n={1} title="Entrées : la situation d’aujourd’hui et la météo prévue">
           <p>
-            <strong>Rivières</strong> : débit maximal d’hier ({dayFmt(pack.jours.hier)}) et des deux
-            jours d’avant,{" "}
-            {estimes
-              ? `estimé à partir des mesures en temps réel pour ${estimes} station${estimes > 1 ? "s" : ""}`
-              : "débits validés"}
-            .
+            <strong>Rivières</strong> : débit d’hier ({dayFmt(pack.jours.hier)}) et des deux jours
+            d’avant
+            {estimes ? ` (estimé pour ${estimes} station${estimes > 1 ? "s" : ""})` : ""}.
           </p>
           <p>
-            <strong>Sols</strong> : pluie des 10 et 30 derniers jours, humidité des sols
-            {sm != null ? ` (en moyenne ${fr(sm * 100, 0)} % d’eau dans le premier mètre)` : ""}.
+            <strong>Sols</strong> : pluie du dernier mois, humidité
+            {sm != null ? ` (${fr(sm * 100, 0)} % d’eau en moyenne)` : ""}.
           </p>
           <p>
-            <strong>Pluie prévue</strong> (Météo-France) aujourd’hui, demain et après-demain :
-            jusqu’à <strong>{mm(pluieMax)} mm</strong> au total selon les stations.
+            <strong>Pluie prévue</strong> (Météo-France) sur trois jours : jusqu’à{" "}
+            <strong>{mm(pluieMax)} mm</strong>.
           </p>
           <p>
             <strong>Mer</strong> :{" "}
@@ -554,21 +551,15 @@ function Steps({ pack }: { pack: PrevisionJ0Pack }) {
         <StepArrow />
         <StepCard n={2} title="Le modèle : ce qui a suivi les situations passées">
           <p>
-            Un modèle d’<strong>apprentissage automatique</strong> a appris, sur toutes les journées
-            connues des 27 stations, <strong>ce qui a suivi</strong> les situations semblables :
-            même débit, mêmes sols, même pluie, même mer. Chaque station compte depuis le début de
-            ses mesures de débit : 1972 pour les plus anciennes, 2015 pour la plus récente.
+            Un programme d’<strong>apprentissage automatique</strong> cherche, dans le passé des 27
+            stations (depuis 1972 pour les plus anciennes), <strong>ce qui a suivi</strong> des
+            situations semblables, y compris les combinaisons : forte pluie sur sols gorgés, mer
+            haute et rivière haute.
           </p>
-          <p>
-            Les prévisions de pluie ne sont archivées que depuis 2024 : pour apprendre, la pluie « à
-            venir » des années passées est la pluie qui est réellement tombée. Le jour même, c’est
-            la pluie prévue par Météo-France.
+          <p className="text-muted">
+            Il est réappris chaque matin. Pour les années passées, il apprend avec la pluie tombée
+            (les prévisions ne sont gardées que depuis 2024).
           </p>
-          <p>
-            Il tient compte des <strong>combinaisons</strong> : forte pluie sur sols gorgés, mer
-            haute et rivière haute, nombre de facteurs défavorables réunis.
-          </p>
-          <p className="text-muted">Il est réappris chaque matin avec les données de la veille.</p>
         </StepCard>
         <StepArrow />
         <StepCard
@@ -577,10 +568,8 @@ function Steps({ pack }: { pack: PrevisionJ0Pack }) {
           violet
         >
           <p>
-            Pour chaque station et chaque jour : le <strong>risque de rivière très haute</strong>{" "}
-            (un débit que la rivière n’atteint que 3 à 4 jours par an, en général bien sous s1), le
-            débit le plus fort attendu et la <strong>hauteur d’eau attendue</strong> à l’échelle,
-            comparée aux plus fortes crues connues de la station (s1, s2, s3).
+            Pour chaque station et chaque jour : le <strong>risque de rivière très haute</strong>,
+            le débit et la <strong>hauteur d’eau attendus</strong>.
           </p>
           {(["demain", "apresDemain"] as const).map((j) => {
             const a = alerte(j);
@@ -597,10 +586,6 @@ function Steps({ pack }: { pack: PrevisionJ0Pack }) {
               </p>
             );
           })}
-          <p className="text-muted">
-            Au test, environ la moitié des débuts d’épisode ont été annoncés : un risque faible
-            n’est pas une absence de risque.
-          </p>
         </StepCard>
       </div>
     </section>
@@ -989,14 +974,20 @@ const moisAn = (iso: string) =>
       )
     : "";
 
+/** Part des débuts d'épisode du test NON annoncés la veille, d'après le connecteur. */
+const manques = (pack: PrevisionJ0Pack) => {
+  const d = pack.evaluation.annonces.demain;
+  return d > 0 ? `${Math.round((1 - d) * 100)} %` : "une partie";
+};
+
+/** Adresse de l'étude complète dans la notice du site (§ 4.6). */
+const ETUDE = "/notice#precision-de-la-prevision-48-h-l-etude";
+
 /** Limites de la prévision, en mots simples (reformulées depuis le connecteur). */
-const LIMITES = [
-  "Prévision expérimentale : elle ne remplace ni la vigilance ni les prévisions officielles Vigicrues, qui priment toujours.",
-  "Un risque faible n’est pas une absence de risque : environ la moitié des débuts d’épisode n’ont pas été annoncés lors du test.",
-  "« Rivière très haute » est un repère pour comparer les rivières entre elles, pas une crue historique, ni un seuil de débordement, ni un niveau de vigilance : la hauteur reste en général bien sous s1.",
-  "La hauteur attendue est un ordre de grandeur : sa traduction depuis le débit n’a pas été testée sur les crues passées.",
-  "Le débit d’hier est parfois encore provisoire (mesure du jour, pas encore vérifiée).",
-  "Le coefficient de marée et la hausse de la mer due à la tempête sont estimés approximativement.",
+const limites = (pack: PrevisionJ0Pack) => [
+  `${manques(pack)} des débuts d’épisode n’ont pas été annoncés la veille.`,
+  "La hauteur attendue était souvent trop basse quand l’eau montait vite.",
+  "Le débit d’hier est parfois encore provisoire, et la marée est estimée à peu près.",
 ];
 
 function Evaluation({ pack }: { pack: PrevisionJ0Pack }) {
@@ -1009,19 +1000,25 @@ function Evaluation({ pack }: { pack: PrevisionJ0Pack }) {
     >
       <h3 className="text-sm font-semibold">Ce que vaut cette prévision</h3>
       <p className="mt-1">
-        Elle a été testée sur les crues de {moisAn(ev.periode[0])} à {moisAn(ev.periode[1])}, avec
-        les prévisions météo réellement émises à l’époque. Sur {ev.debuts} débuts d’épisode à{" "}
-        {ev.stations} stations,{" "}
+        Testée sur les crues de {moisAn(ev.periode[0])} à {moisAn(ev.periode[1])}, avec la météo
+        prévue à l’époque : sur {ev.debuts} débuts d’épisode,{" "}
         <strong>{Math.round(ev.annonces.demain * 100)} % ont été annoncés la veille</strong> et{" "}
         <strong>{Math.round(ev.annonces.apres_demain * 100)} % deux jours avant</strong> (risque «{" "}
-        {seuil?.label ?? "Élevé"} » ou plus), pour environ {fr(ev.faussesAlertes.demain, 0)} jours
-        de fausse alerte par station et par an.
+        {seuil?.label ?? "Élevé"} » ou plus). Fausses alertes : environ{" "}
+        {fr(ev.faussesAlertes.demain, 0)} jours par station et par an.
       </p>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-muted">
-        {LIMITES.map((a) => (
+        {limites(pack).map((a) => (
           <li key={a}>{a}</li>
         ))}
       </ul>
+      <p className="mt-2">
+        Tous les chiffres sont dans l’
+        <a href={ETUDE} className="font-semibold text-accent underline underline-offset-2">
+          étude de la notice du site
+        </a>
+        .
+      </p>
       <p className="mt-2 text-muted">
         Source : connecteur Crues 22 ({pack.sources.join(" ; ")}).
         {pack.manquantes.length > 0 && ` Stations non lues : ${pack.manquantes.length}.`}
@@ -1075,17 +1072,15 @@ function NoticePanel({
       <div className="grid gap-3 md:grid-cols-2">
         <NoticeBloc titre="Ce que montre l’onglet">
           <p>
-            Pour chaque station de mesure, le <strong>risque de rivière très haute</strong> demain
-            et après-demain, et la <strong>hauteur d’eau attendue</strong> à l’échelle (sous la
-            pastille). La prévision est émise aujourd’hui et recalculée chaque matin.
+            Pour chaque station, le <strong>risque de rivière très haute</strong> demain et
+            après-demain, et la <strong>hauteur d’eau attendue</strong> (sous la pastille). Elle est
+            recalculée chaque matin.
           </p>
           <p>
-            <strong>Rivière très haute</strong> : la rivière dépasse un débit qu’elle n’atteint en
-            moyenne qu’un jour sur cent, soit 3 à 4 jours par an. C’est un repère pour comparer les
-            rivières entre elles, pas une crue historique : la hauteur reste en général bien sous
-            s1, la plus basse des trois plus fortes crues connues. Un risque « Élevé » avec une
-            hauteur sous s1 n’est donc pas une contradiction. Ce n’est ni un seuil de débordement ni
-            un niveau de vigilance.
+            <strong>Rivière très haute</strong> : un débit que la rivière n’atteint que 3 à 4 jours
+            par an. C’est en général bien en dessous de s1, la plus basse de ses trois plus fortes
+            crues connues : un risque « Élevé » avec une hauteur sous s1 n’est pas une
+            contradiction. Ce n’est pas un niveau de vigilance.
           </p>
           <ul className="space-y-1">
             {CLASSES.map((c) => (
@@ -1101,49 +1096,39 @@ function NoticePanel({
             ))}
           </ul>
           <p>
-            Les tuiles du haut comptent les stations à partir de « {seuil?.label ?? "Élevé"} » :
-            c’est le seuil évalué ci-dessous. Le violet n’est pas une couleur de vigilance.
+            Les tuiles du haut comptent les stations à partir de « {seuil?.label ?? "Élevé"} ». Le
+            violet n’est pas une couleur de vigilance.
           </p>
         </NoticeBloc>
 
         <NoticeBloc titre="Les dates">
           <Frise pack={pack} />
           <p>
-            <strong>Hier</strong> : dernier débit connu des rivières (validé, ou estimé à partir des
-            mesures en temps réel s’il n’est pas encore publié). <strong>Aujourd’hui</strong> : jour
-            où la prévision est émise. <strong>Demain</strong> et <strong>après-demain</strong> :
-            une prévision distincte pour chaque jour.
+            La prévision part du dernier débit connu (<strong>hier</strong>, parfois encore estimé)
+            et donne une prévision pour <strong>demain</strong> et une pour{" "}
+            <strong>après-demain</strong>.
           </p>
           <p>
-            Dans le tableau, la pluie prévue est donnée en millimètres pour aujourd’hui, demain et
-            après-demain. Cliquer une station ouvre le détail : débit attendu, hauteur attendue, ce
-            qui pèse, situation d’aujourd’hui.
+            Le tableau donne aussi la pluie prévue, en millimètres. Touchez une station pour le
+            détail : débit et hauteur attendus, ce qui pèse.
           </p>
         </NoticeBloc>
 
         <NoticeBloc titre="La hauteur attendue">
           <p>
-            Le débit attendu est traduit en <strong>hauteur d’eau à l’échelle</strong> de la
-            station, d’après les hauteurs et les débits mesurés ensemble à cette station ces trois
-            dernières années (toutes les années à défaut). Sous la pastille du tableau : le haut de
-            la fourchette, mis en avant parce que c’est lui qui compte pour se préparer.
+            Le débit attendu est traduit en <strong>hauteur d’eau à l’échelle</strong>, d’après les
+            mesures de la station. Le tableau montre le haut de la fourchette : c’est lui qui compte
+            pour se préparer.
           </p>
           <p>
-            Elle est comparée aux <strong>repères s1, s2, s3</strong> de la station : les hauteurs
-            atteintes lors de ses trois plus fortes crues connues, publiées par le service de
-            prévision des crues. Ce sont des repères historiques, pas des niveaux de vigilance.
+            Elle est comparée aux <strong>repères s1, s2, s3</strong>, les hauteurs des trois plus
+            fortes crues connues de la station (pas des niveaux de vigilance). « 40 % de s1 » veut
+            dire que l’eau monterait aux 4 dixièmes de la hauteur de la plus basse de ces crues ; à
+            100 %, elle l’atteint. Sans s1, la comparaison se fait avec s2, et c’est écrit.
           </p>
           <p>
-            Sous la hauteur, le tableau donne sa part de <strong>s1</strong>, la plus basse de ces
-            trois crues : « 40 % de s1 » veut dire que l’eau monterait jusqu’à 40 % de la hauteur
-            atteinte lors de cette crue, mesurée à l’échelle. À 100 % ou plus, s1 est atteint. Une
-            station sans repère s1 est comparée à s2, et le tableau l’écrit. Le détail de la station
-            (touchez la ligne) nomme la crue et sa hauteur.
-          </p>
-          <p>
-            Au-delà de la plus forte crue mesurée, rien n’est inventé : on lit seulement « plus de …
-            m ». Sans mesures suffisantes, la hauteur n’est pas donnée. C’est un ordre de grandeur :
-            cette traduction en hauteur n’a pas été testée sur les crues passées.
+            Au-delà de la plus forte crue mesurée, on lit seulement « plus de … m ». C’est un ordre
+            de grandeur, souvent trop bas quand l’eau monte vite.
           </p>
         </NoticeBloc>
       </div>
@@ -1153,15 +1138,10 @@ function NoticePanel({
       <div className="grid gap-3 md:grid-cols-2">
         <NoticeBloc titre="Les embouchures (expérimental, non évalué)">
           <p>
-            Une mer haute freine l’écoulement des rivières à leur embouchure. Les 27 stations sont
-            toutes en amont de l’influence de la marée : c’est donc dans les estuaires que se joue
-            la rencontre d’une rivière haute et d’une mer haute.
-          </p>
-          <p>
-            Trois facteurs sont regardés : <strong>rivière haute</strong> en amont,{" "}
-            <strong>grande marée</strong>, <strong>mer surélevée</strong> par la tempête (basse
-            pression et vent de mer). Un facteur : « à suivre » ; deux : « à surveiller » ; trois :
-            « risque marqué ».
+            Une mer haute freine les rivières à leur embouchure, là où aucune station ne mesure.
+            Trois facteurs sont regardés : <strong>rivière haute</strong>,{" "}
+            <strong>grande marée</strong>, <strong>mer surélevée</strong> par la tempête. Un facteur
+            : « à suivre » ; deux : « à surveiller » ; trois : « risque marqué ».
           </p>
           <p>
             Demain : coefficient de marée approché {m.demain.indiceMaree}, mer surélevée d’environ{" "}
@@ -1172,17 +1152,15 @@ function NoticePanel({
 
         <NoticeBloc titre="En pratique">
           <p>
-            <strong>La vigilance et les prévisions officielles Vigicrues priment.</strong> Quand
-            Vigicrues publie une prévision pour une station, son maximum apparaît dans la colonne «
-            Vigicrues » du tableau, avec un lien vers la prévision dans le détail de la station.
+            <strong>Vigicrues prime toujours.</strong> Quand Vigicrues publie une prévision pour une
+            station, elle apparaît dans la colonne « Vigicrues » du tableau.
           </p>
           <p>
-            Un risque faible n’est pas une absence de risque : au test, environ la moitié des débuts
-            d’épisode n’ont pas été annoncés.
+            <strong>Un risque faible n’est pas une absence de risque</strong> : au test,{" "}
+            {manques(pack)} des débuts d’épisode n’ont pas été annoncés la veille.
           </p>
           <p>
-            La case « Voir avec un épisode fictif » montre l’affichage en période de crue avec des
-            données inventées.
+            « Voir avec un épisode fictif » montre l’écran en période de crue (données inventées).
           </p>
         </NoticeBloc>
       </div>

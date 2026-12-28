@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Les 27 stations hydrométriques des Côtes-d'Armor sur le relief, avec les hauteurs en direct, la vigilance Vigicrues, les PPRi et les établissements sensibles.">
+<meta name="description" content="Simulation des inondations en Côtes-d'Armor sur le relief : hauteur à la station ou niveau de la mer, bâtiments, routes et établissements sensibles atteints, zonage officiel des PPRi.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<title>Crues 22 en relief</title>
+<title>Crues 22 · Simulation des inondations</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Fond clair pour tous, comme le reste du site, même sur un appareil réglé en sombre. */
-/* Carte hydrographique : bandeau de synthèse, puis carte 3D large avec panneau stations à droite (empilé sur mobile) */
+/* Simulation des inondations : choix du secteur, vue 3D large avec résultats à droite (empilés sur mobile) */
 :root{color-scheme:light;
   --bg:#EEF2F1; --surface:#FFFFFF; --ink:#14201E; --muted:#56676A; --line:#D3DCDA;
   --accent:#0D6B73; --water:#2B78B0; --ok:#3B8A5C;
@@ -34,12 +34,6 @@ h1{font-family:var(--f-disp);font-weight:700;font-size:clamp(24px,3vw,32px);lett
 .stamp{flex:0 1 46ch;font-family:var(--f-mono);font-size:12px;line-height:1.5;min-height:4.5em;color:var(--muted);text-align:right}
 .stamp .lnk{font:inherit;font-weight:600;color:var(--ink);border:none;padding:0;background:none;text-decoration:underline dotted;text-underline-offset:3px}
 .stamp .lnk:hover{color:var(--accent)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.kpi{background:var(--surface);padding:12px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.kpi .lab{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.kpi .val{font-family:var(--f-disp);font-weight:500;font-size:20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:30px}
-.kpi .val.link{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
-.kpi .val.link:hover{color:var(--accent)}
 /* Hauteurs réservées avant remplissage par app.js : la page ne se décale pas à l'arrivée des valeurs. */
 .kpi .det{font-size:12px;line-height:1.5;min-height:3em;color:var(--muted);font-family:var(--f-mono)}
 .pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-body);font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;border:1px solid currentColor}
@@ -78,6 +72,7 @@ details.card summary h2{display:inline}
 .ctl label{color:var(--muted);white-space:nowrap}
 .ctl input[type=range]{flex:1;min-width:80px;accent-color:var(--accent)}
 .ctl output{font-family:var(--f-mono);font-size:12px;min-width:48px}
+.jhint{flex:1 1 100%;margin:-4px 0 0;font-size:11.5px;color:var(--muted)}
 #jugon .ctl{flex:1 0 300px;max-width:100%}
 .ctl.tl{flex:1 1 100%;flex-wrap:wrap}.ctl.tl input[type=range]{min-width:140px}.ctl.tl output{min-width:160px}
 button{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
@@ -127,7 +122,7 @@ aside{display:flex;flex-direction:column;gap:12px;min-width:0}
 .gauge{grid-column:1/-1;position:relative;height:6px;border-radius:3px;background:color-mix(in srgb,var(--muted) 18%,transparent);margin-top:4px}
 .gauge i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--water)}
 .gauge b{position:absolute;top:-2px;bottom:-2px;width:2px}
-.pilot{display:flex;flex-direction:column;gap:12px;margin-top:12px;padding-top:20px;border-top:1px solid var(--line)}
+.pilot{display:flex;flex-direction:column;gap:12px}
 .pilot>div>h2{font-family:var(--f-disp);font-weight:700;font-size:clamp(20px,2.4vw,26px);margin:0;text-wrap:balance}
 .presets{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}
 .now{font-size:13px;line-height:1.45;border-left:3px solid var(--accent);display:flex;flex-direction:column;gap:6px}
@@ -203,53 +198,14 @@ dialog.notice::backdrop{background:rgba(10,20,20,.5)}
   <header>
     <div>
       <a class="back" href="/">← Crues 22</a> <a class="back avis" href="/?avis=carte3d">Votre avis</a>
-      <div class="ttl"><h1>Crues 22 en relief</h1><span class="demo" title="Démonstrateur développé sous licence libre avec des données libres d’accès : ce n’est pas un service officiel.">Démonstrateur</span><button type="button" class="nbtn" data-notice="" aria-haspopup="dialog" aria-controls="notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Notice</button></div>
+      <div class="ttl"><h1>Simulation des inondations</h1><span class="demo" title="Démonstrateur développé sous licence libre avec des données libres d’accès : ce n’est pas un service officiel.">Démonstrateur</span><button type="button" class="nbtn" data-notice="n-inond" aria-haspopup="dialog" aria-controls="notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Notice</button></div>
     </div>
     <div class="stamp" id="stamp">Lecture des mesures en direct…</div>
   </header>
   <div class="livebar" id="live" role="status" hidden></div>
 
-  <section class="kpis" aria-label="Synthèse">
-    <div class="kpi"><span class="lab">Vigilance Vigicrues</span><span class="val" id="kVig"></span><span class="det" id="kVigD"></span></div>
-    <div class="kpi"><span class="lab">Stations au-dessus de leur premier repère</span><span class="val" id="kS1"></span><span class="det" id="kS1D"></span></div>
-    <div class="kpi"><span class="lab">Plus proche de son premier repère</span><span class="val link" id="kTop" style="font-size:16px" role="button" tabindex="0" title="Sélectionner cette station"></span><span class="det" id="kTopD"></span></div>
-    <div class="kpi"><span class="lab">APIC et Vigicrues Flash</span><span class="val" id="kApic"></span><span class="det" id="kApicD"></span></div>
-  </section>
-
-  <div class="main">
-    <div class="map" id="map">
-      <details class="legend" id="legend"><summary>Légende</summary>
-        <div class="row"><span class="sw" style="background:var(--gfill)"></span>Hauteur d'eau mesurée</div>
-        <div class="row"><span class="sw3" aria-hidden="true"><i style="background:var(--s1)"></i><i style="background:var(--s2)"></i><i style="background:var(--s3)"></i></span>Crues de référence : basse, médiane, haute</div>
-        <div class="row"><span class="sw" style="background:var(--ink)"></span>Maximum prévu par Vigicrues</div>
-        <div class="row" id="legPpr"><span class="sw" style="background:var(--w3)"></span>Zones d'aléa des PPRi</div>
-        <div class="row" id="legDam"><svg class="sw dam" viewBox="0 0 14 10" aria-hidden="true"><path d="M4 .5h6L13.5 9.5H.5z" style="fill:var(--dam);stroke:var(--ink);stroke-opacity:.45"/></svg>Barrage</div>
-        <div class="dens" id="legDens"><div>Densité de population, hab/km²</div>
-          <div class="ramp"><i style="background:var(--d0)"></i><i style="background:var(--d1)"></i><i style="background:var(--d2)"></i><i style="background:var(--d3)"></i><i style="background:var(--d4)"></i><i style="background:var(--d5)"></i></div>
-          <div class="ticks"><span>30</span><span>60</span><span>120</span><span>300</span><span>1000</span></div></div>
-      </details>
-      <div class="simnote" id="simnote">Simulation : hauteurs interpolées vers la plus haute crue connue de chaque station. La vigilance n'est pas simulée.</div>
-      <div class="controls">
-        <div class="ctl tl"><label for="tl">Temps</label><input id="tl" type="range" min="-48" max="0" step="0.25" value="0" aria-describedby="tlO"><output id="tlO">relevé</output><button id="tlPlay" type="button">Rejouer les 48 h</button></div>
-        <label class="chk"><input type="checkbox" id="lDens" checked> Densité de population</label>
-        <label class="chk"><input type="checkbox" id="lDam"> Barrages</label>
-        <label class="chk"><input type="checkbox" id="lPpr"> PPRi</label>
-        <button id="reset" type="button">Vue d'ensemble</button>
-      </div>
-    </div>
-
-    <aside>
-      <div class="card" id="detail"></div>
-      <div class="card">
-        <h2>Stations, par écart à leur premier repère</h2>
-        <div class="list" id="list" role="list"></div>
-      </div>
-    </aside>
-  </div>
-
   <section class="pilot" id="jugon">
     <div>
-      <div class="ttl"><h2>Inondations : stations et PPRi</h2><button type="button" class="nbtn" data-notice="n-inond" aria-haspopup="dialog" aria-controls="notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Notice</button></div>
       <p class="sub">Station : ordre de grandeur simulé, sans valeur réglementaire. PPRi : zonage officiel de la crue de référence, qui fait foi.</p>
       <div class="pick"><label for="jsel">Secteur</label><select id="jsel"></select><span class="meta" id="jriv"></span></div>
     </div>
@@ -279,7 +235,8 @@ dialog.notice::backdrop{background:rgba(10,20,20,.5)}
           <div class="row" id="jLegA"><span class="sw" style="background:var(--plate-ink)"></span>Atlas des zones inondables</div>
         </details>
         <div class="controls">
-          <div class="ctl"><label for="jh" id="jhL">Hauteur à la station</label><input id="jh" type="range" min="0" max="2.6" step="0.01" value="0"><output id="jhO"></output></div>
+          <div class="ctl"><label for="jh" id="jhL">Hauteur à l’échelle</label><input id="jh" type="range" min="0" max="2.6" step="0.01" value="0"><output id="jhO"></output></div>
+          <p class="jhint" id="jhH" hidden></p>
           <div class="ctl" id="jh2c" hidden><label for="jh2" id="jh2L">Niveau de la mer</label><input id="jh2" type="range" min="0" max="12" step="0.05" value="0"><output id="jh2O"></output></div>
           <label class="chk"><input type="checkbox" id="jB" checked> Bâtiments</label>
           <label class="chk" id="jFl"><input type="checkbox" id="jF" checked> Animation du cours d’eau</label>
@@ -345,7 +302,7 @@ dialog.notice::backdrop{background:rgba(10,20,20,.5)}
         </div>
         <div class="card">
           <h2>Établissements sensibles</h2>
-          <div class="meta">Liste non exhaustive : ni ERP, ni campings, ni crèches. Toucher une ligne pour situer l'établissement ; coordonnées à vérifier avant un appel.</div>
+          <div class="meta">Liste relevée le 23/11/2026, sans mise à jour automatique, et non exhaustive : ni ERP, ni campings, ni crèches. Toucher une ligne pour situer l'établissement ; coordonnées à vérifier avant un appel.</div>
           <div class="enjlist" id="jElist"></div>
         </div>
       </aside>
@@ -356,35 +313,12 @@ dialog.notice::backdrop{background:rgba(10,20,20,.5)}
 <!-- Notice : tout ce qui explique (lecture, méthode, calage, barrages, sources), hors de l'écran principal. app.js y écrit les parties qui dépendent du relevé et du secteur affiché. -->
 <dialog class="notice" id="notice" aria-labelledby="noticeT">
   <div class="nhead"><h2 id="noticeT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Notice</h2><button type="button" id="noticeX">Fermer</button></div>
-  <nav class="ntoc" aria-label="Sommaire de la notice"><a href="#n-carte">Lire la carte</a><a href="#n-donnees">Données</a><a href="#n-barrages">Barrages</a><a href="#n-inond">Inondations</a><a href="#n-limites">Méthode et limites</a><a href="#n-enj">Établissements sensibles</a><a href="#n-sources">Sources</a></nav>
+  <nav class="ntoc" aria-label="Sommaire de la notice"><a href="#n-inond">Inondations</a><a href="#n-donnees">Données</a><a href="#n-limites">Méthode et limites</a><a href="#n-enj">Établissements sensibles</a><a href="#n-sources">Sources</a></nav>
   <div class="nbody">
-    <section id="n-carte">
-      <h3>Lire la carte du département</h3>
-      <p>Les 27 stations hydrométriques des Côtes-d'Armor sur le relief réel, avec la densité de population et les grands barrages.</p>
-      <p><b>Colonne bleue</b> : hauteur d'eau mesurée à l'échelle de la station. <b>Anneaux</b> : hauteurs des trois plus hautes crues de référence de la station, basse (jaune), médiane (orange) et haute (rouge). <b>Anneau fin noir</b> : maximum prévu par Vigicrues, pour les stations de prévision qui en publient une. Ces repères sont historiques : ce ne sont pas des seuils de vigilance.</p>
-      <p><b>Fond violet</b> : densité de population par commune, en habitants par km² ; toucher une commune pour sa population. <b>Triangles</b> : barrages de 5 m de chute et plus (liste plus bas). <b>Étiquettes «&nbsp;PPRi …&nbsp;»</b> : secteurs des 11 PPR inondation ; en toucher une ouvre le secteur dans la section «&nbsp;Inondations&nbsp;». Les cases sous la carte masquent ces couches.</p>
-      <p><b>Curseur Temps</b> : les 48 h de mesures jusqu'au relevé, puis la prévision Vigicrues quand il y en a une. Au-delà du relevé, seules les stations de prévision avancent ; les autres restent estompées à leur dernière mesure. La vigilance affichée reste celle du relevé.</p>
-      <h4>Synthèse</h4>
-      <p><b>Vigilance Vigicrues</b> : niveau le plus élevé du bulletin officiel sur les tronçons du département, avec l'heure du bulletin. Seul Vigicrues fixe ce niveau : il ne se déduit pas des hauteurs affichées. <b>Stations au-dessus de leur premier repère</b> : le premier repère est la crue basse, ou la crue médiane quand la station n'a que deux crues de référence. <b>Plus proche de son premier repère</b> : la toucher sélectionne la station. <b>APIC et Vigicrues Flash</b> : communes concernées par un avertissement de pluies intenses (APIC, Météo-France) ou de crue soudaine (Vigicrues Flash).</p>
-      <h4>Liste et fiche des stations</h4>
-      <p>Les stations sont classées par écart à leur premier repère (hauteur moins repère), comme dans l'onglet Stations et le bulletin. Barre : hauteur jusqu'à la crue haute, avec un trait à chaque crue de référence. «&nbsp;P&nbsp;» : station de prévision Vigicrues ; «&nbsp;→&nbsp;» : maximum prévu. Une mesure de plus de 2 h n'est pas présentée comme actuelle.</p>
-      <p>Fiche : hauteur sur 48 h (mesures horaires Hub'Eau ; pointillés : prévision Vigicrues), puis la prévision Vigicrues avec sa fourchette (traits pointillés : crues de référence). Le SPC ne diffuse de prévision qu'en période de crue : «&nbsp;aucune publiée&nbsp;» est l'état habituel. La fiche Hydroportail donne le code de la station et son historique.</p>
-    </section>
-    <section id="n-donnees">
-      <h3>Données et mises à jour</h3>
-      <div id="nData"></div>
-      <p>Les mesures sont relues toutes les 5 minutes et appliquées sur place, sans bouger la vue ; l'heure de la prochaine relecture est affichée en haut de la page. Si les mesures en direct ne répondent pas, la page affiche un relevé de secours daté, sans vigilance ni alertes : il ne sert pas à juger de la situation en cours.</p>
-      <p>Repères de hauteur : les trois plus hautes crues de référence publiées par le SPC Vilaine et côtiers bretons (DREAL Bretagne) dans Hydroportail pour chaque station, lues chaque semaine dans le catalogue public du connecteur Crues 22. Quand seules deux crues sont publiées, il n'y a pas de crue basse : le premier repère est la crue médiane.</p>
-    </section>
-    <section id="n-barrages">
-      <h3 id="damTitle">Barrages</h3>
-      <p>Ouvrages existants avec au moins 5 m de chute (référentiel des obstacles à l'écoulement). Les stations situées à l'aval voient leur niveau influencé par leur gestion. Toucher un barrage pour le situer sur la carte.</p>
-      <div class="list" id="damList" role="list"></div>
-    </section>
     <section id="n-inond">
       <h3>Inondations : stations et PPRi</h3>
-      <p>Deux vues sur le relief. Pour une station, l'eau remplit le fond de vallée selon la hauteur lue à l'échelle : outil pédagogique, sans valeur réglementaire. Pour un PPRi, les zones d'aléa officielles de la crue de référence, qui font foi, avec les bâtiments, routes et établissements sensibles concernés.</p>
-      <p>Bâtiments : profondeur simulée dans la maille du centre du bâtiment, comptés dès 10 cm. Routes : linéaire estimé à partir du relief ; les fermetures de routes relèvent des gestionnaires. En zonage officiel, chaque bâtiment prend l'aléa le plus fort qu'il touche. Établissements sensibles : H santé, M médico-social, S social, E enseignement, I Seveso/IED ; en gris, position approximative.</p>
+      <p><b>Par station</b>, l'eau remplit le fond de vallée jusqu'à la hauteur choisie à l'échelle : un outil pour comprendre, sans valeur officielle. <b>Par plan de prévention (PPRi)</b>, la carte montre les zones inondables officielles de la crue de référence, qui font foi, avec les bâtiments, routes et établissements sensibles concernés.</p>
+      <p>Un bâtiment compte comme atteint dès 10 cm d'eau au centre ; en zonage officiel, il prend l'aléa le plus fort qu'il touche. Les routes atteintes sont estimées d'après le relief ; leur fermeture relève de leurs gestionnaires. Établissements : H santé, M médico-social, S social, E enseignement, I site industriel à risque (Seveso, IED) ; en gris, position approximative.</p>
       <h4 id="nSec">Secteur affiché</h4>
       <p id="jCal"></p>
       <p class="meta" id="jSourceAreas" hidden></p>
@@ -399,46 +333,47 @@ dialog.notice::backdrop{background:rgba(10,20,20,.5)}
       </div>
       <p class="lp" id="pCal" hidden></p>
       <h4>Marée (secteurs côtiers)</h4>
-      <p>À pleine mer ordinaire, la surface comptée sous l’eau comprend l’estran, les plages et les bassins portuaires, recouverts à chaque marée : ce sont les bâtiments et les routes atteints qui signalent un débordement. Quelques-uns, en bord de quai, peuvent l’être à tort : la carte ne connaît ni les quais ni les digues.</p>
-      <p>Marée astronomique d’<a href="https://api-maree.fr/" target="_blank" rel="noopener">api-maree.fr</a> (harmoniques Ifremer / PREVIMER recalées sur le réseau REFMAR du Shom, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>), hauteur au-dessus du zéro hydrographique convertie en m NGF avec la cote du zéro publiée par le Shom (Références Altimétriques Maritimes). Écart possible de ± 0,4 m avec l’annuaire du Shom ; surcote due au vent et à la pression non comprise.</p>
+      <p>À pleine mer ordinaire, l'eau couvre déjà l'estran, les plages et les bassins des ports : ce sont les bâtiments et les routes atteints qui signalent un débordement. Quelques bâtiments de quai peuvent être comptés à tort : la carte ne connaît ni les quais ni les digues.</p>
+      <p>Marée d’<a href="https://api-maree.fr/" target="_blank" rel="noopener">api-maree.fr</a> (harmoniques Ifremer / PREVIMER recalées sur le réseau REFMAR du Shom, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>), convertie en m NGF avec la cote du zéro hydrographique publiée par le Shom. Écart possible de ± 0,4 m avec l’annuaire du Shom ; la surcote due au vent et à la pression n’est pas comprise.</p>
+    </section>
+    <section id="n-donnees">
+      <h3>Données et mises à jour</h3>
+      <div id="nData"></div>
+      <p>Les mesures sont relues toutes les 5 minutes, sans bouger la vue ; l'heure de la prochaine lecture est affichée en haut. Si elles ne répondent pas, la page montre un relevé de secours daté, sans vigilance ni alertes : il ne dit rien de la situation en cours.</p>
+      <p>Repères de hauteur : les trois plus fortes crues connues de chaque station, publiées par le service de prévision des crues dans Hydroportail et relues chaque semaine. Quand seules deux crues sont publiées, le premier repère est la crue médiane.</p>
     </section>
     <section id="n-limites">
       <h3>Méthode et limites</h3>
       <h4>Simulation par station</h4>
       <ul class="lim">
-        <li>L'eau monte depuis le lit du cours d'eau de la station, bras secondaires compris, sur le relief IGN à 10 m. Elle n'atteint que les terrains reliés au lit, et la montée est supposée identique sur tout le secteur.</li>
-        <li>Le profil du lit est relevé sur le RGE ALTI à 1 m. La cote du zéro de l'échelle vient de Hub'Eau.</li>
-        <li>Ni débit, ni vitesse, ni temps de propagation. Ponts, buses, digues et vannages ne sont pas modélisés. Les affluents et les plans d'eau ne montent pas.</li>
-        <li>Les bâtiments sont classés selon les hauteurs de la grille d'aléa des PPRi (arrêté du 5 juillet 2019). Au-delà de 0,5 m, l'eau est généralement considérée comme dangereuse pour une personne.</li>
-        <li>La profondeur est calculée au sol dans la maille du centre du bâtiment. Les seuils et planchers ne sont pas représentés. Un bâtiment compte comme atteint à partir de 10 cm, pour écarter le bruit du calcul.</li>
-        <li>La vitesse du courant n'est pas calculée, alors que la grille des PPRi la combine à la hauteur : là où l'eau court, le danger est sous-estimé.</li>
-        <li>Les points animés montrent le sens du courant, pas une vitesse calculée.</li>
+        <li>L'eau monte depuis la rivière de la station, bras secondaires compris, d'une même hauteur sur tout le secteur. Elle n'atteint que les terrains reliés à la rivière. Relief IGN à 10 m, lit relevé à 1 m (RGE ALTI), zéro de l'échelle : Hub'Eau.</li>
+        <li>Ni débit, ni vitesse du courant, ni durée. Ponts, buses, digues et vannages ne sont pas représentés ; les affluents et les plans d'eau ne montent pas.</li>
+        <li>Les plans de prévention tiennent compte de la vitesse de l'eau, pas la simulation : là où l'eau court vite, le danger est sous-estimé.</li>
+        <li>Au-delà de 0,5 m d'eau, l'eau est en général dangereuse pour une personne (classes des PPRi, arrêté du 5 juillet 2019). La profondeur est calculée au sol, au centre du bâtiment ; seuils et planchers sont inconnus.</li>
+        <li>Les points animés montrent le sens du courant, pas sa vitesse.</li>
       </ul>
       <h4>Secteurs PPRi</h4>
       <ul class="lim">
-        <li>Simulation : l'eau monte d'une même hauteur au-dessus du lit des cours d'eau du PPRi, ou à un même niveau depuis la mer et l'estuaire, sur le relief IGN. Elle n'atteint que les terrains reliés à l'eau. Ni débit, ni vitesse, ni durée ; ponts, digues, vannages et vagues ne sont pas modélisés. Un résultat nul ne garantit pas l'absence d'inondation.</li>
-        <li>La valeur proposée «&nbsp;≈ PPRi&nbsp;» est celle qui reproduit le mieux l'enveloppe d'aléa du plan ; elle sert de repère, pas de prévision.</li>
-        <li>Zones d'aléa des PPRi approuvés des Côtes-d'Armor, téléchargées sur GéoBretagne. Elles décrivent la crue de référence du plan, en général la plus forte connue ou la centennale si elle est plus forte, et non la crue en cours.</li>
-        <li>L'aléa combine la hauteur d'eau et la vitesse du courant. Ses classes dépendent de la date et du règlement de chaque PPRi : le règlement et la carte de zonage font foi.</li>
-        <li>Un bâtiment (BD TOPO, annexes comprises) est compté dès que son emprise touche une zone ; il prend l'aléa le plus fort qu'il touche. Seuils et planchers sont inconnus.</li>
-        <li>Routes : voies de circulation hors chemins et sentiers, ponts compris. Établissements sensibles : position publiée dans une zone d'aléa ou à moins de 50 m.</li>
-        <li>Hors des PPRi, la case AZI montre l'Atlas des zones inondables ; petits cours d'eau, ruissellement et remontées de nappe n'y figurent pas toujours.</li>
+        <li>Simulation : l'eau monte d'une même hauteur au-dessus des rivières du plan, ou à un même niveau depuis la mer. Mêmes limites que ci-dessus, vagues comprises. Un résultat nul ne garantit pas l'absence d'inondation.</li>
+        <li>La valeur «&nbsp;≈ PPRi&nbsp;» est celle qui reproduit le mieux la zone du plan : un repère, pas une prévision.</li>
+        <li>Les zones officielles (GéoBretagne) décrivent la crue de référence du plan, en général la plus forte connue ou la centennale si elle est plus forte, pas la crue en cours. Elles combinent hauteur et vitesse de l'eau : le règlement et la carte de zonage de chaque plan font foi.</li>
+        <li>Un bâtiment (BD TOPO, annexes comprises) compte dès que son emprise touche une zone. Routes : hors chemins et sentiers, ponts compris. Établissements : dans une zone ou à moins de 50 m.</li>
+        <li>Hors des plans, la case AZI montre l'atlas des zones inondables ; petits cours d'eau, ruissellement et remontées de nappe n'y figurent pas toujours.</li>
       </ul>
     </section>
     <section id="n-enj">
       <h3>Établissements sensibles</h3>
-      <p id="jEm">Santé, médico-social et social avec hébergement, écoles, collèges, lycées, Seveso et IED. En vue simulée, profondeur maximale parmi les 9 mailles voisines. Exposition officielle indiquée séparément (PPRi, Atlas des zones inondables).</p>
-      <p>Sources : FINESS, Annuaire de l'éducation, Géorisques, via le MCP Crues 22 (relevé du 23/11/2026). Coordonnées : FINESS (DataSanté, mai 2026), Annuaire de l'éducation (Région Bretagne) et Géorisques, relevées le 27/11/2026 ; Géorisques ne publie pas de téléphone pour les installations classées. À vérifier avant un appel en situation de crise. ERP, campings, crèches et établissements des plans communaux de sauvegarde ne sont pas couverts. Le PPRi fait foi.</p>
+      <p id="jEm">Hôpitaux et cliniques, établissements médico-sociaux et sociaux avec hébergement, écoles, collèges, lycées, sites industriels à risque (Seveso, IED). En vue simulée, profondeur la plus forte parmi les 9 mailles voisines. L'exposition officielle (PPRi, atlas des zones inondables) est indiquée à part.</p>
+      <p>Sources : FINESS (DataSanté, mai 2026), Annuaire de l'éducation (Région Bretagne) et Géorisques, par le connecteur Crues 22 (relevé du 23/11/2026, coordonnées relevées le 27/11/2026). <b>À vérifier avant un appel en situation de crise</b> ; Géorisques ne publie pas de téléphone pour les sites industriels. Les établissements recevant du public, campings, crèches et établissements des plans communaux de sauvegarde ne sont pas couverts. Le PPRi fait foi.</p>
     </section>
     <section id="n-sources">
       <h3>Sources</h3>
       <ul class="lim">
-        <li>Hauteurs : Hub'Eau temps réel, lues à l'ouverture de la page (48 dernières heures, tendance sur 3 h).</li>
-        <li>Vigilance, APIC et Vigicrues Flash : synthèse du connecteur MCP Crues 22 (bulletin Vigicrues officiel). Prévisions : Vigicrues. Le niveau de vigilance vient uniquement de Vigicrues ; il ne se déduit pas des hauteurs affichées ici.</li>
-        <li>Repères de hauteur : les trois plus hautes crues de référence publiées par le SPC Vilaine et côtiers bretons (DREAL Bretagne) dans Hydroportail pour chaque station (basse, médiane, haute), lues dans le catalogue public du MCP Crues 22 et mises à jour chaque semaine ; pas de crue basse quand seules deux crues sont publiées. Ce sont des repères historiques, pas des seuils de vigilance.</li>
-        <li>Relief : RGE ALTI de l'IGN sur une grille d'environ 1,7 km. Tronçons : rattachement officiel Vigicrues. Cours d'eau : BD Carthage du Sandre. Population : populations légales INSEE par commune. Barrages : référentiel des obstacles à l'écoulement (ROE).</li>
-        <li>Secteurs PPR : zones d'aléa des 11 PPR inondation des Côtes-d'Armor (9 PPRi sur GéoBretagne, 2 PPR submersion marine sur Géo-IDE, Perros-Guirec et Erquy–Pléneuf-Val-André ; Source : DDTM 22), RGE ALTI, BD TOPO et Admin Express de l'IGN.</li>
-        <li>Simulations par station : RGE ALTI, BD TOPO (bâti, hydrographie, routes), cote du zéro des échelles sur Hub'Eau, zonages d'aléa des PPRi et atlas des zones inondables téléchargés sur <a href="https://geobretagne.fr" target="_blank" rel="noopener">GéoBretagne</a>.</li>
+        <li>Hauteurs : Hub'Eau temps réel, dernière mesure et tendance sur 3 h.</li>
+        <li>Repères de hauteur : crues de référence du SPC Vilaine et côtiers bretons (DREAL Bretagne) dans Hydroportail, par le catalogue public du connecteur Crues 22. Ce sont des repères historiques, pas des seuils de vigilance.</li>
+        <li>Tronçons : rattachement officiel Vigicrues.</li>
+        <li>Zones PPR : 11 plans des Côtes-d'Armor, 9 PPRi sur GéoBretagne et 2 PPR submersion marine sur Géo-IDE (Perros-Guirec, Erquy–Pléneuf-Val-André) ; Source : DDTM 22.</li>
+        <li>Relief, bâtiments, routes, cours d'eau et communes : IGN (RGE ALTI, BD TOPO, Admin Express). Atlas des zones inondables : <a href="https://geobretagne.fr" target="_blank" rel="noopener">GéoBretagne</a>.</li>
       </ul>
     </section>
   </div>
@@ -480,7 +415,7 @@ dialog.notice::backdrop{background:rgba(10,20,20,.5)}
     if(Date.now()-t0>LIMIT)return emit('ancien');
     emit('maj');setTimeout(()=>get(true).then(wait,()=>wait(d)),5000)};
   get(false).then(wait,e=>{REL.err=e.name==='AbortError'?'délai dépassé':String(e.message||e);emit('erreur')});
-  const s=document.createElement('script');s.src='/relief/app.js?v=5';document.body.appendChild(s)})();
+  const s=document.createElement('script');s.src='/relief/app.js?v=6';document.body.appendChild(s)})();
 </script>
 
 </body>

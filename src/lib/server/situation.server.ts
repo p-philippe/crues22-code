@@ -8,11 +8,13 @@
  *     écart à S1), prévisions Vigicrues ;
  *   - 72 h : pluie journalière prévue et humidité du sol par secteur
  *     (Open-Meteo), pleines mers (Open-Meteo Marine recalé) avec coefficient
- *     (api-maree.fr), pression, rafales et direction du vent à chaque pleine mer.
+ *     (api-maree.fr), surcote prévue par le Shom (connecteur ; à défaut, estimée
+ *     par la pression), rafales et direction du vent à chaque pleine mer.
  */
 import { METEO_ZONES, STATIONS } from "@/lib/crues/catalog";
 import { firstRef, formatAge, inverseBarometerCm, isFresh, obsAgeMs, onshore } from "@/lib/crues/client";
 import { COMMUNES_SUBMERSION, PPR_SUBMERSION, composeBulletin, enjeuxRequests } from "@/lib/crues/bulletin.mjs";
+import { shomSurges, surgeNear, type SurgeAtHigh } from "@/lib/crues/surge";
 import { coeffNear } from "@/lib/crues/tide-coeff";
 import { parisParts } from "@/lib/crues/time";
 import type { HydroSnapshot, MeteoPack, PrevisionsPack, Station, TidePack, Vigilance } from "@/lib/crues/types";
@@ -113,18 +115,20 @@ function weatherAt(meteo: MeteoPack | null, iso: string) {
   return { hpa, gust, onshore: onshore(dir) };
 }
 
-function coastBrick(tides: TidePack | null, meteo: MeteoPack | null) {
+function coastBrick(tides: TidePack | null, meteo: MeteoPack | null, surges: SurgeAtHigh[] | null | undefined) {
   if (!tides) return null;
   const highs = (tides.events ?? [])
     .filter((e) => e.kind === "PM")
     .map((e) => {
       const w = weatherAt(meteo, e.t);
+      const shom = surgeNear(surges, e.t);
       return {
         t: e.t,
         h: e.h,
         coeff: coeffNear(tides.highs, e.t),
         hpa: w.hpa,
-        surgeCm: w.hpa == null ? null : inverseBarometerCm(w.hpa),
+        surgeCm: shom?.cm ?? (w.hpa == null ? null : inverseBarometerCm(w.hpa)),
+        surgeShom: shom?.lieu ?? null,
         gust: w.gust,
         onshore: w.onshore,
       };
@@ -235,6 +239,8 @@ export type SituationInputs = {
   tides: TidePack | null;
   meteo: MeteoPack | null;
   prev: PrevisionsPack | null;
+  /** Surcotes du Shom ; absentes (rejeu, panne) : estimées par la pression. */
+  surges?: SurgeAtHigh[] | null;
 };
 
 /**
@@ -242,7 +248,7 @@ export type SituationInputs = {
  * d'horloge ni de réseau ici, pour que le rejeu d'un épisode passé
  * (`scripts/rejeu/`) suive exactement le même chemin que le site.
  */
-export function buildBricks({ snap, vigilance, bulletins, tides, meteo, prev }: SituationInputs, nowMs: number) {
+export function buildBricks({ snap, vigilance, bulletins, tides, meteo, prev, surges }: SituationInputs, nowMs: number) {
   return {
     at: new Date(nowMs).toISOString(),
     vigilance: vigilanceBrick(vigilance, bulletins),
@@ -250,7 +256,7 @@ export function buildBricks({ snap, vigilance, bulletins, tides, meteo, prev }: 
     flash: alertBrick(vigilance?.flash),
     stations: stationsBrick(snap, prev, nowMs),
     zones: zonesBrick(meteo, nowMs),
-    coast: coastBrick(tides, meteo),
+    coast: coastBrick(tides, meteo, surges),
     pressure: pressureBrick(meteo, nowMs),
   };
 }
@@ -262,9 +268,18 @@ export async function composeWithEnjeux(bricks: ReturnType<typeof buildBricks>) 
   return composeBulletin({ ...bricks, enjeux: Object.fromEntries(keys.map((k: string, i: number) => [k, found[i]])) });
 }
 
+/** Surcotes prévues par le Shom, 10 minutes de cache ; une prévision de plus de 3 h n'est pas resservie. */
+function loadSurges(): Promise<SurgeAtHigh[]> {
+  return cached("surcote-bulletin-v2", 600_000, async () => {
+    const surges = shomSurges(await mcp("get_marees", { port: "Perros-Guirec" }));
+    if (!surges.length) throw new Error("surcote du Shom non lue");
+    return surges;
+  }, 3 * HOUR);
+}
+
 async function loadSituationUncached() {
   const nowMs = Date.now();
-  const [snap, vigilance, tides, meteo, bulletins, prev] = await Promise.all([
+  const [snap, vigilance, tides, meteo, bulletins, prev, surges] = await Promise.all([
     // Le bulletin attend un relevé de moins de 10 min plutôt que d'en rédiger un ancien.
     loadHydro({ maxAgeMs: 10 * 60_000 }).catch(() => null),
     loadVigilance().catch(() => null),
@@ -272,8 +287,9 @@ async function loadSituationUncached() {
     loadMeteoPack().catch(() => null),
     loadBulletins().catch((e: Error): Bulletins => ({ error: e.message, local: null, national: { error: e.message } })),
     cached("previsions", 600_000, loadPrevisions).catch(() => null),
+    loadSurges().catch(() => null),
   ]);
-  const bricks = buildBricks({ snap, vigilance, bulletins, tides, meteo, prev }, nowMs);
+  const bricks = buildBricks({ snap, vigilance, bulletins, tides, meteo, prev, surges }, nowMs);
   return {
     ...(await composeWithEnjeux(bricks)),
     sources: {
@@ -282,6 +298,8 @@ async function loadSituationUncached() {
       bulletin: vigilance?.bulletinAt ?? null,
       /** Lecture Open-Meteo d'où viennent la pluie, la pression et les sols du bulletin. */
       meteo: meteo?.fetchedAt ?? null,
+      /** Non nul : pluie du secours Météo-France (ni pression ni vent). */
+      meteo_secours: meteo?.secours ?? null,
     },
   };
 }

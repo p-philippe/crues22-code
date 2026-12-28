@@ -10,9 +10,13 @@ import type {
   JournalEvent,
   MeteoPack,
   MeteoPackItem,
+  SecoursMeteo,
+  ModelPack,
+  PluieMesureePack,
   PrevisionsPack,
   SoilPackItem,
   Station,
+  SurcotePack,
   TidePack,
   VigiLevel,
   Vigilance,
@@ -123,6 +127,49 @@ export async function fetchPrevisions() {
   );
 }
 
+/** Prévision expérimentale heure par heure (connecteur Crues 22) des stations sans prévision Vigicrues. */
+export async function fetchPrevisionHoraire(): Promise<ModelPack> {
+  return (
+    (await getJson<ModelPack>("/api/prevision-horaire")) ?? {
+      lu: false,
+      error: "prévision expérimentale non lue (/api/prevision-horaire sans réponse)",
+      stations: {},
+    }
+  );
+}
+
+/** Surcote du modèle du Shom à chaque pleine mer à venir (connecteur Crues 22), gardée 30 min côté serveur. */
+export async function fetchSurcote(): Promise<SurcotePack> {
+  return (
+    (await getJson<SurcotePack>("/api/surcote", 30000)) ?? {
+      lu: false,
+      luLe: null,
+      error: "modèle du Shom non lu (/api/surcote sans réponse)",
+      ports: [],
+    }
+  );
+}
+
+/** Pluie tombée aux pluviomètres de Météo-France (connecteur Crues 22), gardée 5 min côté serveur. */
+export async function fetchPluieMesuree(): Promise<PluieMesureePack> {
+  return (
+    (await getJson<PluieMesureePack>("/api/pluie-mesuree", 30000)) ?? { lu: false, luLe: null, secteurs: {} }
+  );
+}
+
+/**
+ * Ports de la carte (catalogue) → ports du connecteur : la prochaine pleine
+ * mer à venir de chacun, avec la surcote du Shom.
+ */
+const PORT_SHOM: Record<string, string> = { "st-cast": "saint-cast", erquy: "erquy", legue: "legue", paimpol: "paimpol", perros: "perros", locquemeau: "locquemeau" };
+
+export function nextShom(pack: SurcotePack | null, harborId: string, nowIso: string) {
+  const id = PORT_SHOM[harborId];
+  const port = id ? pack?.ports.find((p) => p.id === id) : undefined;
+  const pm = port?.pms.find((x) => x.t >= nowIso);
+  return pm ? { ...pm, lieu: port!.lieu } : null;
+}
+
 type OmRow = { hourly?: Record<string, Array<number | null> | string[]>; daily?: MeteoPackItem["daily"] };
 
 /**
@@ -171,9 +218,24 @@ function openMeteoZones(query: string): Promise<OmRow[]> {
 }
 
 /** Prévisions par zone et heure de lecture (Open-Meteo, via le serveur ou en direct). */
-export async function fetchMeteo(): Promise<{ meteo: MeteoPackItem[]; at: string | null }> {
+type MeteoLue = { meteo: MeteoPackItem[]; at: string | null; secours: SecoursMeteo | null };
+
+/**
+ * Prévision des secteurs : celle du serveur (Open-Meteo, lu une fois par heure
+ * pour tous) ; sinon Open-Meteo lu par ce navigateur. Quand le serveur n'a que
+ * le secours Météo-France (pluie seule, source et calcul dits), il est montré
+ * tout de suite, et `ensuite` donne Open-Meteo lu en direct s'il répond.
+ */
+export async function fetchMeteo(): Promise<MeteoLue & { ensuite?: Promise<MeteoLue> }> {
   const pack = await meteoPack();
-  if (pack?.meteo?.length) return { meteo: pack.meteo, at: pack.fetchedAt ?? null };
+  if (pack?.meteo?.length) {
+    const lue = { meteo: pack.meteo, at: pack.fetchedAt ?? null, secours: pack.secours ?? null };
+    return pack.secours ? { ...lue, ensuite: meteoDirecte() } : lue;
+  }
+  return meteoDirecte();
+}
+
+async function meteoDirecte(): Promise<MeteoLue> {
   const now = parisHourIso();
   const rows = await openMeteoZones(
     "hourly=precipitation,temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,pressure_msl&daily=precipitation_sum,temperature_2m_max,temperature_2m_min&timezone=Europe/Paris&forecast_days=5",
@@ -196,7 +258,7 @@ export async function fetchMeteo(): Promise<{ meteo: MeteoPackItem[]; at: string
     };
   }).filter((x): x is MeteoPackItem => x != null);
   if (!meteo.length) throw new Error("Open-Meteo a répondu sans prévision");
-  return { meteo, at: new Date().toISOString() };
+  return { meteo, at: new Date().toISOString(), secours: null };
 }
 
 /**

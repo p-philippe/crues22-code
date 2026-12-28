@@ -27,7 +27,7 @@ export function stampParis(d = new Date()) {
   }).format(d);
 }
 
-export function parisHourIso() {
+export function parisHourIso(d = new Date()) {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Paris",
     year: "numeric",
@@ -35,7 +35,7 @@ export function parisHourIso() {
     day: "2-digit",
     hour: "2-digit",
     hourCycle: "h23",
-  }).formatToParts(new Date());
+  }).formatToParts(d);
   const g = (t: string) => parts.find((p) => p.type === t)?.value ?? "00";
   return `${g("year")}-${g("month")}-${g("day")}T${g("hour")}:00`;
 }

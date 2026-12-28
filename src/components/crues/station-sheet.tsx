@@ -8,6 +8,7 @@ import { formatDischarge } from "@/lib/crues/figures";
 import { fmtCmH, fmtGap, fmtM, fr, TREND_ARROW } from "@/lib/crues/format";
 import { useApp } from "@/lib/crues/store";
 import { stampParis } from "@/lib/crues/time";
+import { courbeDisponible, previsionExperimentale } from "@/lib/crues/prevision-experimentale";
 import { LevelBadge } from "./badge";
 import { LineChart } from "./charts";
 
@@ -59,6 +60,7 @@ export function StationSheet() {
   const tab = useApp((s) => s.tab);
   const showOnMap = useApp((s) => s.showOnMap);
   const forecasts = useApp((s) => s.forecasts);
+  const modelForecasts = useApp((s) => s.modelForecasts);
   const station = selected ? STATION_BY_CODE[selected] : null;
   const panel = useRef<HTMLElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -113,6 +115,8 @@ export function StationSheet() {
     .map((f, i, arr) => ({ ...f, color: FLOOD_COLORS[i + 3 - arr.length] ?? "#d62828", short: shortFlood(f.label) }));
   const yMax = Math.max(0.8, ...floods.map((f) => f.height), heightM ?? 0, ...hist.map((h) => h.h)) * 1.08;
   const fc = forecasts?.stations[selected];
+  // Prévision expérimentale Crues 22 : seulement là où Vigicrues ne prévoit pas.
+  const mf = previsionExperimentale(station, !!fc, modelForecasts);
   const premier = firstRef(station);
   const gap = heightM == null ? null : heightM - premier;
   const lowest = floods[0];
@@ -303,6 +307,64 @@ export function StationSheet() {
               format={(v) => fr(v, v < 10 ? 1 : 0)}
               label={`Prévision Vigicrues à ${station.name}`}
             />
+          </Section>
+        )}
+        {mf && (
+          <Section title="Prévision expérimentale Crues 22">
+            <p className="mb-2 rounded-[8px] border border-dashed border-[#1d4ed8] px-2 py-1.5 text-xs leading-snug text-fg">
+              <strong>Ce n’est pas une prévision Vigicrues.</strong> Vigicrues ne prévoit pas cette
+              station : courbe calculée par le site Crues 22 (apprentissage automatique), en essai.
+              La hauteur peut monter plus haut que la bande, surtout quand l’eau monte vite.{" "}
+              <a
+                className="underline"
+                href="/notice#prevision-heure-par-heure-des-stations-sans-vigicrues-experimentale"
+              >
+                Comment elle est faite
+              </a>
+            </p>
+            {courbeDisponible(mf) ? (
+              <>
+                <p className="mb-2 text-xs text-muted">
+                  Hauteur la plus probable et fourchette (8 chances sur 10 d’y être en temps ordinaire)
+                  {mf.emission
+                    ? ` · depuis la mesure de ${new Date(mf.emission).toLocaleString("fr-FR", {
+                        timeZone: "Europe/Paris",
+                        day: "2-digit",
+                        month: "2-digit",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}`
+                    : ""}
+                  {mf.plusHaute
+                    ? ` · jusqu’à ${fmtM(mf.plusHaute.centrale.m)} (haute ${fmtM(mf.plusHaute.haute.m)})`
+                    : ""}
+                </p>
+                <LineChart
+                  data={mf.points.map((p) => ({
+                    t: new Date(p.t).toLocaleTimeString("fr-FR", {
+                      timeZone: "Europe/Paris",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    }),
+                    y: p.moy,
+                    hi: p.max,
+                    lo: p.min,
+                  }))}
+                  refs={refs}
+                  yMax={Math.max(yMax, ...mf.points.map((p) => p.max * 1.08))}
+                  color="#1d4ed8"
+                  bandFill="rgb(29 78 216 / 0.14)"
+                  height={160}
+                  tickEvery={12}
+                  format={(v) => fr(v, v < 10 ? 1 : 0)}
+                  label={`Prévision expérimentale Crues 22 à ${station.name}, pas une prévision Vigicrues`}
+                />
+              </>
+            ) : (
+              <p className="text-xs text-muted">
+                {mf.motif ?? "Pas de prévision expérimentale pour l’instant."}
+              </p>
+            )}
           </Section>
         )}
         {station.predicted && !fc && (

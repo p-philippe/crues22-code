@@ -29,7 +29,7 @@ export const SEUILS = {
   coeffFort: 95,
   /** Vives-eaux, combinées à une surcote. */
   coeffVif: 80,
-  /** Surcote barométrique (cm) signalée seule, et avec des vives-eaux. */
+  /** Surcote (cm ; Shom, sinon pression) signalée seule, et avec des vives-eaux. */
   surcoteForteCm: 20,
   surcoteVifCm: 10,
   /** Rafales (km/h) de vent de mer à pleine mer. */
@@ -63,6 +63,13 @@ const dayLabel = (iso, now) => {
 const when = (iso, now) => `${dayLabel(iso, now)} ${hhmm(iso)}`;
 /** « 2026-12-03 » → « jeudi 3 » (ou aujourd'hui / demain). */
 const dateLabel = (date, now) => dayLabel(`${date}T12:00:00+01:00`, now);
+/** Fin de la fenêtre de 72 h, en clair : « jeudi 31 décembre à 9 h 53 ». */
+export function finFenetre(now) {
+  const fin = new Date(Date.parse(now) + 72 * HOUR).toISOString();
+  const jour = paris(fin, { weekday: "long", day: "numeric", month: "long" });
+  const [h, m] = hhmm(fin).split(":").map(Number);
+  return `${jour} à ${h} h${m ? ` ${String(m).padStart(2, "0")}` : ""}`;
+}
 const cap = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
 const list = (xs) =>
   xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} et ${xs.at(-1)}`;
@@ -265,7 +272,11 @@ function coastWatch(coast, now) {
       (pm.surgeCm ?? 0) >= SEUILS.surcoteForteCm ||
       (reasons.length && (pm.surgeCm ?? 0) >= SEUILS.surcoteVifCm)
     ) {
-      reasons.push(`pression ${Math.round(pm.hpa)} hPa, surcote barométrique ≈ +${pm.surgeCm} cm`);
+      reasons.push(
+        pm.surgeShom
+          ? `mer plus haute d’environ ${pm.surgeCm} cm que la marée calculée (vent et pression)`
+          : `pression ${Math.round(pm.hpa)} hPa, surcote barométrique ≈ +${pm.surgeCm} cm`,
+      );
     }
     if (pm.onshore && (pm.gust ?? 0) >= SEUILS.rafaleMerKmh)
       reasons.push(`rafales ${Math.round(pm.gust)} km/h de vent de mer`);
@@ -278,6 +289,7 @@ function coastWatch(coast, now) {
       texte: `Pleine mer ${when(pm.t, now)} (${coast.harbor}, cote ≈ ${fr(pm.h)} m) : ${list(reasons)}. Points bas du littoral et exutoires des rivières à surveiller.`,
       source:
         "Open-Meteo Marine et Open-Meteo (pression, vent)" +
+        (pm.surgeShom ? `, Shom (surcote prévue, ${pm.surgeShom})` : "") +
         (pm.coeff != null ? ", api-maree.fr (coefficient)" : ""),
     });
   }
@@ -476,13 +488,15 @@ export function composeBulletin(b) {
   ].map((p) => withEnjeux(p, b, said));
 
   const fort = [...points, ...surveiller].some((p) => p.niveau === "fort");
+  // « d'ici 72 h » ne dit pas d'où l'on part : on écrit la date et l'heure de fin.
+  const jusqua = finFenetre(now);
   const etat = points.length || surveiller.length ? (fort ? "vigilance" : "attention") : "calme";
   const counts = [
     points.length
       ? `${points.length} point${points.length > 1 ? "s" : ""} sensible${points.length > 1 ? "s" : ""}`
       : null,
     surveiller.length
-      ? `${surveiller.length} évolution${surveiller.length > 1 ? "s" : ""} à surveiller d’ici 72 h`
+      ? `${surveiller.length} évolution${surveiller.length > 1 ? "s" : ""} à surveiller d’ici ${jusqua}`
       : null,
   ]
     .filter(Boolean)
@@ -495,7 +509,7 @@ export function composeBulletin(b) {
     .map(({ p }) => p.resume);
   const titre =
     etat === "calme"
-      ? "Situation calme : aucun point sensible, et rien dans les prévisions lues n’annonce de dégradation d’ici 72 h."
+      ? `Situation calme : aucun point sensible, et rien dans les prévisions lues n’annonce de dégradation d’ici ${jusqua}.`
       : `${cap(list(top))}. ${cap(counts)}.`;
 
   const calme = etat === "calme" ? calmLine(b) : null;
@@ -506,10 +520,10 @@ export function composeBulletin(b) {
     `Bulletin Crues 22 — ${stamp}. ${titre}`,
     ...(points.length ? ["Points sensibles :", ...points.map((p) => `- ${p.texte}`)] : []),
     ...(surveiller.length
-      ? ["À surveiller (72 h) :", ...surveiller.map((p) => `- ${p.texte}`)]
+      ? [`À surveiller d’ici ${jusqua} :`, ...surveiller.map((p) => `- ${p.texte}`)]
       : []),
     ...(calme ? [calme] : []),
     `Non vu : ${angles}`,
   ];
-  return { at: now, etat, titre, points, surveiller, calme, angles, text: lines.join("\n") };
+  return { at: now, jusqua, etat, titre, points, surveiller, calme, angles, text: lines.join("\n") };
 }

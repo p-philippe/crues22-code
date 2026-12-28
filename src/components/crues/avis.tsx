@@ -20,7 +20,7 @@ const NOM_ONGLET: Record<Onglet, string> = {
   meteo: "Météo",
   sols: "Sols",
   webcams: "Webcams",
-  carte3d: "Carte 3D",
+  carte3d: "Simulation",
 };
 
 const STATIONS_TRIEES = [...STATIONS].sort((a, b) => a.name.localeCompare(b.name, "fr"));
@@ -29,7 +29,7 @@ function aujourdhui() {
   return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date());
 }
 
-/** Le lien « Votre avis » de la Carte 3D ouvre le panneau ici : `/?avis=carte3d`. */
+/** Le lien « Votre avis » de la page Simulation (/relief/) ouvre le panneau ici : `/?avis=carte3d` (identifiant gardé pour les avis déjà reçus). */
 function ongletDemande(): Onglet | null {
   if (typeof window === "undefined") return null;
   const v = new URLSearchParams(window.location.search).get("avis");

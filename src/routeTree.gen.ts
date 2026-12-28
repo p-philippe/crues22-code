@@ -16,11 +16,15 @@ import { Route as ApiAvisRouteImport } from './routes/api/avis'
 import { Route as ApiBulletinRouteImport } from './routes/api/bulletin'
 import { Route as ApiCoefficientRouteImport } from './routes/api/coefficient'
 import { Route as ApiHydroRouteImport } from './routes/api/hydro'
+import { Route as ApiMeteoCommunRouteImport } from './routes/api/meteo-commun'
 import { Route as ApiMeteoPackRouteImport } from './routes/api/meteo-pack'
+import { Route as ApiPluieMesureeRouteImport } from './routes/api/pluie-mesuree'
+import { Route as ApiPrevisionHoraireRouteImport } from './routes/api/prevision-horaire'
 import { Route as ApiPrevisionJ0RouteImport } from './routes/api/prevision-j0'
 import { Route as ApiPrevisionsRouteImport } from './routes/api/previsions'
 import { Route as ApiReliefRouteImport } from './routes/api/relief'
 import { Route as ApiSituationRouteImport } from './routes/api/situation'
+import { Route as ApiSurcoteRouteImport } from './routes/api/surcote'
 import { Route as ApiVigilanceRouteImport } from './routes/api/vigilance'
 
 const IndexRoute = IndexRouteImport.update({
@@ -58,9 +62,24 @@ const ApiHydroRoute = ApiHydroRouteImport.update({
   path: '/api/hydro',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMeteoCommunRoute = ApiMeteoCommunRouteImport.update({
+  id: '/api/meteo-commun',
+  path: '/api/meteo-commun',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMeteoPackRoute = ApiMeteoPackRouteImport.update({
   id: '/api/meteo-pack',
   path: '/api/meteo-pack',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPluieMesureeRoute = ApiPluieMesureeRouteImport.update({
+  id: '/api/pluie-mesuree',
+  path: '/api/pluie-mesuree',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPrevisionHoraireRoute = ApiPrevisionHoraireRouteImport.update({
+  id: '/api/prevision-horaire',
+  path: '/api/prevision-horaire',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPrevisionJ0Route = ApiPrevisionJ0RouteImport.update({
@@ -83,6 +102,11 @@ const ApiSituationRoute = ApiSituationRouteImport.update({
   path: '/api/situation',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSurcoteRoute = ApiSurcoteRouteImport.update({
+  id: '/api/surcote',
+  path: '/api/surcote',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiVigilanceRoute = ApiVigilanceRouteImport.update({
   id: '/api/vigilance',
   path: '/api/vigilance',
@@ -97,11 +121,15 @@ export interface FileRoutesByFullPath {
   '/api/bulletin': typeof ApiBulletinRoute
   '/api/coefficient': typeof ApiCoefficientRoute
   '/api/hydro': typeof ApiHydroRoute
+  '/api/meteo-commun': typeof ApiMeteoCommunRoute
   '/api/meteo-pack': typeof ApiMeteoPackRoute
+  '/api/pluie-mesuree': typeof ApiPluieMesureeRoute
+  '/api/prevision-horaire': typeof ApiPrevisionHoraireRoute
   '/api/prevision-j0': typeof ApiPrevisionJ0Route
   '/api/previsions': typeof ApiPrevisionsRoute
   '/api/relief': typeof ApiReliefRoute
   '/api/situation': typeof ApiSituationRoute
+  '/api/surcote': typeof ApiSurcoteRoute
   '/api/vigilance': typeof ApiVigilanceRoute
 }
 export interface FileRoutesByTo {
@@ -112,11 +140,15 @@ export interface FileRoutesByTo {
   '/api/bulletin': typeof ApiBulletinRoute
   '/api/coefficient': typeof ApiCoefficientRoute
   '/api/hydro': typeof ApiHydroRoute
+  '/api/meteo-commun': typeof ApiMeteoCommunRoute
   '/api/meteo-pack': typeof ApiMeteoPackRoute
+  '/api/pluie-mesuree': typeof ApiPluieMesureeRoute
+  '/api/prevision-horaire': typeof ApiPrevisionHoraireRoute
   '/api/prevision-j0': typeof ApiPrevisionJ0Route
   '/api/previsions': typeof ApiPrevisionsRoute
   '/api/relief': typeof ApiReliefRoute
   '/api/situation': typeof ApiSituationRoute
+  '/api/surcote': typeof ApiSurcoteRoute
   '/api/vigilance': typeof ApiVigilanceRoute
 }
 export interface FileRoutesById {
@@ -128,11 +160,15 @@ export interface FileRoutesById {
   '/api/bulletin': typeof ApiBulletinRoute
   '/api/coefficient': typeof ApiCoefficientRoute
   '/api/hydro': typeof ApiHydroRoute
+  '/api/meteo-commun': typeof ApiMeteoCommunRoute
   '/api/meteo-pack': typeof ApiMeteoPackRoute
+  '/api/pluie-mesuree': typeof ApiPluieMesureeRoute
+  '/api/prevision-horaire': typeof ApiPrevisionHoraireRoute
   '/api/prevision-j0': typeof ApiPrevisionJ0Route
   '/api/previsions': typeof ApiPrevisionsRoute
   '/api/relief': typeof ApiReliefRoute
   '/api/situation': typeof ApiSituationRoute
+  '/api/surcote': typeof ApiSurcoteRoute
   '/api/vigilance': typeof ApiVigilanceRoute
 }
 export interface FileRouteTypes {
@@ -145,11 +181,15 @@ export interface FileRouteTypes {
     | '/api/bulletin'
     | '/api/coefficient'
     | '/api/hydro'
+    | '/api/meteo-commun'
     | '/api/meteo-pack'
+    | '/api/pluie-mesuree'
+    | '/api/prevision-horaire'
     | '/api/prevision-j0'
     | '/api/previsions'
     | '/api/relief'
     | '/api/situation'
+    | '/api/surcote'
     | '/api/vigilance'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -160,11 +200,15 @@ export interface FileRouteTypes {
     | '/api/bulletin'
     | '/api/coefficient'
     | '/api/hydro'
+    | '/api/meteo-commun'
     | '/api/meteo-pack'
+    | '/api/pluie-mesuree'
+    | '/api/prevision-horaire'
     | '/api/prevision-j0'
     | '/api/previsions'
     | '/api/relief'
     | '/api/situation'
+    | '/api/surcote'
     | '/api/vigilance'
   id:
     | '__root__'
@@ -175,11 +219,15 @@ export interface FileRouteTypes {
     | '/api/bulletin'
     | '/api/coefficient'
     | '/api/hydro'
+    | '/api/meteo-commun'
     | '/api/meteo-pack'
+    | '/api/pluie-mesuree'
+    | '/api/prevision-horaire'
     | '/api/prevision-j0'
     | '/api/previsions'
     | '/api/relief'
     | '/api/situation'
+    | '/api/surcote'
     | '/api/vigilance'
   fileRoutesById: FileRoutesById
 }
@@ -191,11 +239,15 @@ export interface RootRouteChildren {
   ApiBulletinRoute: typeof ApiBulletinRoute
   ApiCoefficientRoute: typeof ApiCoefficientRoute
   ApiHydroRoute: typeof ApiHydroRoute
+  ApiMeteoCommunRoute: typeof ApiMeteoCommunRoute
   ApiMeteoPackRoute: typeof ApiMeteoPackRoute
+  ApiPluieMesureeRoute: typeof ApiPluieMesureeRoute
+  ApiPrevisionHoraireRoute: typeof ApiPrevisionHoraireRoute
   ApiPrevisionJ0Route: typeof ApiPrevisionJ0Route
   ApiPrevisionsRoute: typeof ApiPrevisionsRoute
   ApiReliefRoute: typeof ApiReliefRoute
   ApiSituationRoute: typeof ApiSituationRoute
+  ApiSurcoteRoute: typeof ApiSurcoteRoute
   ApiVigilanceRoute: typeof ApiVigilanceRoute
 }
 
@@ -250,11 +302,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHydroRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/meteo-commun': {
+      id: '/api/meteo-commun'
+      path: '/api/meteo-commun'
+      fullPath: '/api/meteo-commun'
+      preLoaderRoute: typeof ApiMeteoCommunRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/meteo-pack': {
       id: '/api/meteo-pack'
       path: '/api/meteo-pack'
       fullPath: '/api/meteo-pack'
       preLoaderRoute: typeof ApiMeteoPackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/pluie-mesuree': {
+      id: '/api/pluie-mesuree'
+      path: '/api/pluie-mesuree'
+      fullPath: '/api/pluie-mesuree'
+      preLoaderRoute: typeof ApiPluieMesureeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/prevision-horaire': {
+      id: '/api/prevision-horaire'
+      path: '/api/prevision-horaire'
+      fullPath: '/api/prevision-horaire'
+      preLoaderRoute: typeof ApiPrevisionHoraireRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/prevision-j0': {
@@ -285,6 +358,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSituationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/surcote': {
+      id: '/api/surcote'
+      path: '/api/surcote'
+      fullPath: '/api/surcote'
+      preLoaderRoute: typeof ApiSurcoteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/vigilance': {
       id: '/api/vigilance'
       path: '/api/vigilance'
@@ -303,11 +383,15 @@ const rootRouteChildren: RootRouteChildren = {
   ApiBulletinRoute: ApiBulletinRoute,
   ApiCoefficientRoute: ApiCoefficientRoute,
   ApiHydroRoute: ApiHydroRoute,
+  ApiMeteoCommunRoute: ApiMeteoCommunRoute,
   ApiMeteoPackRoute: ApiMeteoPackRoute,
+  ApiPluieMesureeRoute: ApiPluieMesureeRoute,
+  ApiPrevisionHoraireRoute: ApiPrevisionHoraireRoute,
   ApiPrevisionJ0Route: ApiPrevisionJ0Route,
   ApiPrevisionsRoute: ApiPrevisionsRoute,
   ApiReliefRoute: ApiReliefRoute,
   ApiSituationRoute: ApiSituationRoute,
+  ApiSurcoteRoute: ApiSurcoteRoute,
   ApiVigilanceRoute: ApiVigilanceRoute,
 }
 export const routeTree = rootRouteImport
