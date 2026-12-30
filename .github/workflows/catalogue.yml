@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   sync:
-    # Éteint par défaut. Pour l'activer dans votre copie : variable de dépôt TACHES_ACTIVES = oui.
-    if: vars.TACHES_ACTIVES == 'oui'
+    # Actif dans le dépôt du site. Ailleurs, pour l'activer : variable de dépôt TACHES_ACTIVES = oui.
+    if: github.repository == 'p-philippe/crues22-code' || vars.TACHES_ACTIVES == 'oui'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

@@ -258,7 +258,7 @@ au plus près de Hub’Eau et de Vigicrues.
 ## Licence
 
 Le connecteur a son propre code : <https://github.com/p-philippe/crues22-mcp-code>.
-Les tâches planifiées sont éteintes par défaut ; pour les activer dans votre copie,
+Les tâches planifiées ne partent que dans ce dépôt ; pour les activer dans votre copie,
 créez la variable de dépôt GitHub `TACHES_ACTIVES` avec la valeur `oui`.
 
 Code sous **EUPL-1.2** (Licence publique de l’Union européenne, [`LICENSE`](LICENSE)) ;
