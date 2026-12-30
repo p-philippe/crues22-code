@@ -48,6 +48,7 @@ function carte(parJour: Array<Array<number | null>>): CarteMeteo {
     jours: ["2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01"],
     heures: [],
     pointDe: { "22001": 0, "22278": 0, "22113": 1 },
+    points: [],
     pluie: [],
     parJour,
     vent: null,
