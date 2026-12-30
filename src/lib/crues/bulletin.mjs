@@ -17,10 +17,10 @@ export const SEUILS = {
   monteeRapideCmH: 5,
   /** Horizon (h) d'une extrapolation au rythme actuel jusqu'à S1. */
   horizonS1H: 12,
-  /** Pluie d'une journée (mm) sur sol très humide. */
-  pluieSolHumideMm: 15,
-  /** Indice d'humidité du sol (%) à partir duquel il est « très humide ». */
-  solHumidePct: 75,
+  /** Pluie d'une journée (mm) sur sol plein. */
+  pluieSolPleinMm: 15,
+  /** Indice des sols de Météo-France (SIM2) à partir duquel le sol est « plein » (même repère que l'onglet Sols et le connecteur). */
+  solPlein: 1,
   /** Pluie d'une journée (mm), quel que soit le sol. */
   pluieForteMm: 25,
   /** Cumul sur 3 jours (mm). */
@@ -233,22 +233,22 @@ function rainWatch(zones, now) {
     if (!days.length) continue;
     const wettest = days.reduce((a, d) => (d.mm > a.mm ? d : a));
     const total = days.reduce((a, d) => a + d.mm, 0);
-    const wet = z.soilPct != null && z.soilPct >= SEUILS.solHumidePct;
+    const wet = z.sol?.v != null && z.sol.v >= SEUILS.solPlein;
     const why = [];
-    if (wet && wettest.mm >= SEUILS.pluieSolHumideMm) why.push("sol");
+    if (wet && wettest.mm >= SEUILS.pluieSolPleinMm) why.push("sol");
     if (wettest.mm >= SEUILS.pluieForteMm) why.push("forte");
     if (total >= SEUILS.pluieCumul3jMm) why.push("cumul");
     if (!why.length) continue;
     const soil =
-      z.soilPct == null
+      z.sol?.v == null
         ? "humidité du sol non lue"
-        : `sol ${wet ? "très humide" : "à"} ${Math.round(z.soilPct)} %`;
+        : `sol ${z.sol.mot} le ${z.sol.jour} (indice ${z.sol.v.toFixed(2).replace(".", ",")})`;
     out.push({
       id: `pluie-${z.id}`,
       niveau: wet || wettest.mm >= SEUILS.pluieForteMm ? "fort" : "moyen",
-      resume: `${Math.round(wettest.mm)} mm ${dateLabel(wettest.date, now)} sur ${wet ? "sols très humides" : "le secteur"} de ${z.name}`,
+      resume: `${Math.round(wettest.mm)} mm ${dateLabel(wettest.date, now)} sur ${wet ? "sol plein" : "le secteur"} de ${z.name}`,
       texte: `${z.name} : ${Math.round(wettest.mm)} mm prévus ${dateLabel(wettest.date, now)}, sur la journée entière (${Math.round(total)} mm sur 3 jours, aujourd’hui compris), ${soil}. ${list(z.rivers)} peuvent réagir vite.`,
-      source: "Open-Meteo (prévision et humidité du sol)",
+      source: "Météo-France (pluie via Open-Meteo, sols)",
     });
   }
   return out;
@@ -288,9 +288,9 @@ function coastWatch(coast, now) {
       resume: `pleine mer ${when(pm.t, now)} : ${list(reasons.map((r) => r.split(",")[0]))}`,
       texte: `Pleine mer ${when(pm.t, now)} (${coast.harbor}, cote ≈ ${fr(pm.h)} m) : ${list(reasons)}. Points bas du littoral et exutoires des rivières à surveiller.`,
       source:
-        "Open-Meteo Marine et Open-Meteo (pression, vent)" +
+        `${coast.source ?? "source de la marée non précisée"} (marée), Open-Meteo (pression, vent)` +
         (pm.surgeShom ? `, Shom (surcote prévue, ${pm.surgeShom})` : "") +
-        (pm.coeff != null ? ", api-maree.fr (coefficient)" : ""),
+        (pm.coeff != null && !/api-maree/.test(coast.source ?? "") ? ", api-maree.fr (coefficient)" : ""),
     });
   }
   // Une seule ligne par épisode : les deux pleines mers les plus marquées.

@@ -4,11 +4,13 @@ import { tendance } from "@/lib/crues/trend";
 import type {
   HistoryPoint,
   HydroSnapshot,
+  LecteurMeteo,
   Observation,
   StationVigi,
   Troncon,
   VigiLevel,
 } from "@/lib/crues/types";
+import { duConnecteur, rivieresConnecteur, vigilanceConnecteur, type PointBrut } from "./connecteur.server";
 import { cached, fetchJson } from "./http";
 
 type HubObs = {
@@ -66,14 +68,51 @@ function parisHourKey(iso: string) {
   return `${g("year")}-${g("month")}-${g("day")}T${g("hour")}`;
 }
 
+type Lecture = {
+  byCodeH: Map<string, HubObs[]>;
+  byCodeQ: Map<string, HubObs[]>;
+  /** Dernière mesure connue d'une station sans série. */
+  derniere: (code: string) => Promise<HubObs | null>;
+  luLe: string;
+  lecteur: LecteurMeteo;
+};
+
+const HEURES_LUES = 20;
+
+/** Points du connecteur → lignes Hub'Eau, de la plus récente à la plus ancienne. */
+const lignes = (code: string, pts: PointBrut[], depuis = 0): HubObs[] =>
+  pts
+    .filter(([t]) => t * 1000 >= depuis)
+    .map(([t, v]) => ({ code_station: code, date_obs: new Date(t * 1000).toISOString().replace(".000Z", "Z"), resultat_obs: v }))
+    .reverse();
+
+/** Mêmes mesures, lues par le connecteur Crues 22 (relues par lui après 2 min). */
+async function lectureConnecteur(remarks: string[]): Promise<Lecture> {
+  const r = await rivieresConnecteur();
+  const depuis = Date.now() - HEURES_LUES * 3600_000;
+  const table = (series: Record<string, PointBrut[]>) =>
+    new Map(Object.entries(series).map(([c, pts]) => [c, lignes(c, pts, depuis)] as const));
+  if (r.non_lues?.length) remarks.push(`Hub'Eau sans réponse pour ${r.non_lues.join(", ")}`);
+  return {
+    byCodeH: table(r.hauteurs),
+    byCodeQ: table(r.debits),
+    derniere: async (code) => {
+      const p = r.hauteurs[code]?.at(-1) ?? r.dernieres?.[code];
+      return p ? lignes(code, [p])[0]! : null;
+    },
+    luLe: r.lu_le,
+    lecteur: "connecteur",
+  };
+}
+
 /**
- * Hauteurs (H) et débits (Q) des 20 dernières heures. Une requête pour les
+ * Secours, lecture directe. Hauteurs (H) et débits (Q) des 20 dernières heures. Une requête pour les
  * 27 stations met 10 à 40 s à revenir et finissait coupée (erreur 502) : par
  * paquets de 4 stations en parallèle, une dizaine de secondes, et un paquet en
  * échec ne prive que ses stations.
  */
-async function hubObservations(remarks: string[]) {
-  const since = new Date(Date.now() - 20 * 3600_000)
+async function hubObservations(remarks: string[]): Promise<Lecture> {
+  const since = new Date(Date.now() - HEURES_LUES * 3600_000)
     .toISOString()
     .replace(/\.\d{3}Z$/, "");
   const byCodeH = new Map<string, HubObs[]>();
@@ -113,7 +152,7 @@ async function hubObservations(remarks: string[]) {
   if (results.slice(0, packs.length).every((r) => r.status === "rejected")) {
     throw new Error("Hub'Eau ne répond pas");
   }
-  return { byCodeH, byCodeQ };
+  return { byCodeH, byCodeQ, derniere: lastKnown, luLe: new Date().toISOString(), lecteur: "direct" };
 }
 
 /** Dernière mesure connue d'une station sans série (paquet en échec, ou muette depuis 20 h), datée. */
@@ -150,7 +189,9 @@ export function vigiTroncons(): Promise<Troncon[]> {
 }
 
 async function vigiTronconsUncached(): Promise<Troncon[]> {
-  const geo = await fetchJson<{ features?: VigiFeat[] }>(VIGI_GEO, 18000);
+  const geo = await duConnecteur<{ features?: VigiFeat[] }>("vigilance", vigilanceConnecteur, () =>
+    fetchJson(VIGI_GEO, 18000),
+  );
   const wanted = new Set<string>(TRONCON_CODES);
   const out: Troncon[] = [];
   for (const f of geo.features ?? []) {
@@ -206,8 +247,8 @@ function historyFrom(obs: HubObs[]): { hours: string[]; series: HistoryPoint[] }
 
 async function loadHydroUncached(): Promise<HydroSnapshot> {
   const remarks: string[] = [];
-  const [{ byCodeH, byCodeQ }, troncons] = await Promise.all([
-    hubObservations(remarks),
+  const [{ byCodeH, byCodeQ, derniere, luLe, lecteur }, troncons] = await Promise.all([
+    duConnecteur("rivières", () => lectureConnecteur(remarks), () => hubObservations(remarks)),
     vigiTroncons().catch((e: Error) => {
       remarks.push(`vigilance InfoVigiCru non lue (${e.message})`);
       return [] as Troncon[];
@@ -215,7 +256,7 @@ async function loadHydroUncached(): Promise<HydroSnapshot> {
   ]);
   const muettes = STATIONS.filter((s) => !byCodeH.get(s.code)?.length);
   const anciennes = new Map(
-    (await Promise.all(muettes.map(async (s) => [s.code, await lastKnown(s.code)] as const))).filter(
+    (await Promise.all(muettes.map(async (s) => [s.code, await derniere(s.code)] as const))).filter(
       (e): e is readonly [string, HubObs] => e[1] != null,
     ),
   );
@@ -269,7 +310,8 @@ async function loadHydroUncached(): Promise<HydroSnapshot> {
     vigi,
     troncons,
     connected,
-    fetchedAt: new Date().toISOString(),
+    fetchedAt: luLe,
+    lecteur,
     remarks,
   };
 }

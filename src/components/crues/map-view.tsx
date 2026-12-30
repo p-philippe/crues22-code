@@ -14,16 +14,14 @@ import {
 } from "@/lib/crues/client";
 import {
   RAIN_STOPS,
-  SOIL_STOPS,
   rainHex,
   rampCss,
   readableOn,
-  soilHex,
-  soilLabel,
   surgeHex,
   vigiHex,
   type ColorStop,
 } from "@/lib/crues/colors";
+import { CLASSES, couleur, indiceTexte, jourSol, mot } from "@/lib/crues/sols-carte";
 import { bulleMeteo } from "@/lib/crues/bulle-meteo";
 import { fmtM, fr } from "@/lib/crues/format";
 import { useApp } from "@/lib/crues/store";
@@ -143,18 +141,19 @@ function overlayLegend(
     /** Pluie du secours Météo-France ; null = Open-Meteo. */
     secours: SecoursMeteo | null;
     solsNull: boolean;
+    solsJour: string | null;
     meteoNull: boolean;
   },
 ): Legend | null {
   if (overlay === "sols") {
     return {
-      title: "Saturation des sols",
+      title: t.solsJour ? `Sols · ${jourSol(t.solsJour, true)}` : "Sols",
       body: t.solsReady
-        ? "Indice pondéré des 5 tranches (0–81 cm), par zone. Détail : onglet Sols."
+        ? "Indice des sols de Météo-France à la ville de chaque secteur, dernier jour publié : 0 = sec, 1 = plein."
         : t.solsNull
           ? "Chargement…"
           : "Données sols indisponibles pour le moment.",
-      scale: SOIL_STOPS,
+      scale: CLASSES.map((c, v) => ({ v, label: v === 0 ? "sec" : String(c.min).replace(".", ","), hex: c.hex })),
     };
   }
   if (overlay === "pluie") {
@@ -585,14 +584,12 @@ export function MapView() {
             z.lat,
             z.lon,
             tagHtml(
-              s.composite == null ? "#c9d2da" : soilHex(s.composite),
-              s.composite == null ? "n.d." : `${Math.round(s.composite)} %`,
+              couleur(s.v),
+              indiceTexte(s.v),
             ),
-            `<strong>${esc(s.name)}</strong> · ${
-              s.composite == null
-                ? "indice non disponible"
-                : `${Math.round(s.composite)} % · ${soilLabel(s.composite)}`
-            }<br/>${s.layers.map((l) => `${l.label} : ${l.index == null ? "n.d." : `${Math.round(l.index)} %`}`).join("<br/>")}`,
+            `<strong>${esc(z.name)}</strong> · ${
+              s.v == null || !s.jour ? "indice non lu" : `sol ${esc(mot(s.v))}, indice ${indiceTexte(s.v)} le ${esc(jourSol(s.jour))}`
+            }`,
           );
         }
       }
@@ -683,10 +680,11 @@ export function MapView() {
             .length,
         }
       : null,
-    solsReady: !!sols?.length,
+    solsReady: !!sols?.some((s) => s.v != null),
     rainReady: !!meteo?.length,
     secours: meteoSecours,
     solsNull: sols == null,
+    solsJour: sols?.map((s) => s.jour).filter((j) => j != null).sort().at(-1) ?? null,
     meteoNull: meteo == null,
   });
 

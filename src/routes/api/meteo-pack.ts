@@ -7,13 +7,14 @@ export const Route = createFileRoute("/api/meteo-pack")({
       GET: async () => {
         try {
           const pack = await loadMeteoPack();
-          // Open-Meteo se met à jour à l'heure : 5 min de cache, puis le
-          // dernier paquet resservi (daté) pendant la relecture, 24 h au plus ;
-          // rien si la lecture a échoué.
+          // Lecture du connecteur, refaite chaque heure : 2 min de cache, puis
+          // relue avant de répondre. Resservir l'ancien paquet au premier
+          // visiteur montrerait une autre pluie que les autres sites. Le
+          // serveur garde lui-même la dernière lecture en cas de panne.
           return Response.json(pack, {
             headers: {
               "Cache-Control": pack.meteo.length
-                ? "public, s-maxage=300, stale-while-revalidate=86400"
+                ? "public, s-maxage=120"
                 : "no-store",
             },
           });

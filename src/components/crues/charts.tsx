@@ -68,8 +68,12 @@ export function LineChart({
   format,
   label,
 }: {
-  /** hi seul : aire sous le haut de la fourchette ; hi et lo : bande entre les deux. */
-  data: Array<{ t: string; y: number; hi?: number; lo?: number }>;
+  /**
+   * hi seul : aire sous le haut de la fourchette ; hi et lo : bande entre les deux.
+   * `tick` : étiquette d'axe imposée (aux seuls points qui en ont une), `t` restant
+   * le texte de la lecture au doigt.
+   */
+  data: Array<{ t: string; y: number; hi?: number; lo?: number; tick?: string }>;
   refs?: ChartRef[];
   yMax: number;
   color?: string;
@@ -123,7 +127,18 @@ export function LineChart({
               </text>
             </g>
           ))}
-          {data.map((d, i) => {
+          {data.some((d) => d.tick != null) &&
+            data.map((d, i) =>
+              d.tick != null ? (
+                <g key={`k${i}`}>
+                  {i > 0 && <line x1={x(i)} x2={x(i)} y1={m.top} y2={m.top + plotH} stroke={GRID} />}
+                  <text x={x(i) + 3} y={height - 4} textAnchor="start" fontSize={11} fill={AXIS}>
+                    {d.tick}
+                  </text>
+                </g>
+              ) : null,
+            )}
+          {!data.some((d) => d.tick != null) && data.map((d, i) => {
             // Une étiquette tous les `step` points, au moins 48 px entre deux ;
             // la dernière seulement si elle ne touche pas la précédente.
             const step = Math.max(tickEvery, Math.ceil(48 / (plotW / Math.max(1, n - 1))));
@@ -187,7 +202,8 @@ export function BarChart({
   format,
   label,
 }: {
-  data: Array<{ t: string; y: number }>;
+  /** `tick` : étiquette d'axe imposée, avec un trait de séparation ; `color` : couleur de la barre. */
+  data: Array<{ t: string; y: number; tick?: string; color?: string }>;
   color?: string;
   height?: number;
   tickEvery?: number;
@@ -227,18 +243,27 @@ export function BarChart({
           <line x1={m.left} x2={width - m.right} y1={m.top + plotH} y2={m.top + plotH} stroke={GRID} />
           {data.map((d, i) => {
             const bh = (d.y / max) * plotH;
+            const ticks = data.some((x) => x.tick != null);
             return (
               <g key={i}>
+                {ticks && d.tick != null && i > 0 && (
+                  <line x1={m.left + i * slot} x2={m.left + i * slot} y1={m.top} y2={m.top + plotH} stroke={GRID} />
+                )}
                 <rect
                   x={m.left + i * slot + slot * 0.15}
                   y={m.top + plotH - bh}
                   width={slot * 0.7}
                   height={bh}
-                  rx={2}
-                  fill={color}
+                  rx={Math.min(2, slot * 0.3)}
+                  fill={d.color ?? color}
                   opacity={hover == null || hover === i ? 1 : 0.55}
                 />
-                {i % step === 0 && (
+                {ticks && d.tick != null && (
+                  <text x={m.left + i * slot + 3} y={height - 3} textAnchor="start" fontSize={11} fill={AXIS}>
+                    {d.tick}
+                  </text>
+                )}
+                {!ticks && i % step === 0 && (
                   <text
                     x={i === 0 ? m.left : m.left + i * slot + slot / 2}
                     y={height - 3}

@@ -220,16 +220,6 @@
     "lon": -2.247
   },
   {
-    "id": "lancieux",
-    "name": "Lancieux",
-    "place": "Plage · estuaire de l’Arguenon",
-    "zone": "rance",
-    "href": "https://www.mairie-lancieux.fr/webcam-lancieux.html",
-    "host": "mairie-lancieux.fr",
-    "lat": 48.6075,
-    "lon": -2.1508
-  },
-  {
     "id": "dinan",
     "name": "Dinan",
     "place": "Rance",

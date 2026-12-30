@@ -7,6 +7,7 @@ import { dailyRain, harborMeteo, nextShom, rainDays } from "@/lib/crues/client";
 import { rainHex, readableOn } from "@/lib/crues/colors";
 import { fr } from "@/lib/crues/format";
 import { coeffNear } from "@/lib/crues/tide-coeff";
+import { mot as motSol } from "@/lib/crues/sols-carte";
 import { useApp } from "@/lib/crues/store";
 import { hhmm, parisHourIso, weekdayShort } from "@/lib/crues/time";
 import type { MapOverlay } from "@/lib/crues/types";
@@ -28,7 +29,7 @@ function TideBox({ label, time, sub }: { label: string; time: string; sub?: Reac
   );
 }
 
-/** Cote au-dessus du zéro des cartes, recalée sur l'annuaire SHOM (± 0,25 m). */
+/** Hauteur au-dessus du zéro des cartes ; précision dite sous le tableau. */
 const cote = (h: number | null | undefined) => (h == null ? null : `≈ ${fr(h)} m`);
 
 /** Vives-eaux à partir de 95 (grande marée) ; mortes-eaux sous 45. */
@@ -211,9 +212,9 @@ export function MapOverlays() {
   const surcote = useApp((s) => s.surcote);
   const days = rainDays(meteo);
   const active = rainDay && days.some((d) => d.date === rainDay) ? rainDay : days[0]?.date;
-  // Maximum des zones (la plus humide), seulement sur les zones complètes.
-  const sats = (sols ?? []).map((s) => s.composite).filter((n): n is number => n != null);
-  const sat = sats.length ? Math.round(Math.max(...sats)) : null;
+  // Secteur au sol le plus humide.
+  const indices = (sols ?? []).map((s) => s.v).filter((n): n is number => n != null);
+  const sol = indices.length ? Math.max(...indices) : null;
   const rain = active && meteo?.length ? Math.max(...meteo.map((m) => dailyRain(m, active))) : null;
   // Surcote du Shom à la prochaine pleine mer quand elle est lue, sinon pression seule.
   const utcNow = new Date().toISOString();
@@ -235,7 +236,7 @@ export function MapOverlays() {
   const pub = forecasts?.published ?? null;
 
   const labelFor = (id: MapOverlay, fallback: string) => {
-    if (id === "sols" && sat != null) return `Sols · ${sat} %`;
+    if (id === "sols" && sol != null) return `Sols · ${motSol(sol)}`;
     if (id === "pluie" && rain != null) return `Pluie · ${Math.round(rain)} mm`;
     if (id === "surcote" && surgeLabel) return `Surcote${shomSurges.length ? " Shom" : ""} · ${surgeLabel}`;
     if (id === "previsions" && forecasts?.lu === false) return "Prévisions · non lues";

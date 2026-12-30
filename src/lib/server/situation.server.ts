@@ -7,8 +7,8 @@
  *     Flash, 27 stations Hub'Eau (hauteur de moins de 2 h, tendance sur 3 h,
  *     écart à S1), prévisions Vigicrues ;
  *   - 72 h : pluie journalière prévue et humidité du sol par secteur
- *     (Open-Meteo), pleines mers (Open-Meteo Marine recalé) avec coefficient
- *     (api-maree.fr), surcote prévue par le Shom (connecteur ; à défaut, estimée
+ *     (Open-Meteo), pleines mers et coefficient (api-maree.fr par le connecteur ;
+ *     à défaut Open-Meteo Marine recalé), surcote prévue par le Shom (connecteur ; à défaut, estimée
  *     par la pression), rafales et direction du vent à chaque pleine mer.
  */
 import { METEO_ZONES, STATIONS } from "@/lib/crues/catalog";
@@ -21,6 +21,7 @@ import type { HydroSnapshot, MeteoPack, PrevisionsPack, Station, TidePack, Vigil
 import { loadTides } from "./coefficient.server";
 import { cached } from "./http";
 import { loadHydro } from "./hydro.server";
+import { jourSol, mot } from "@/lib/crues/sols-carte";
 import { loadMeteoPack } from "./meteo.server";
 import { mcp, type McpResult } from "./mcp.server";
 import { loadPrevisions } from "./previsions.server";
@@ -83,14 +84,16 @@ function stationsBrick(snap: HydroSnapshot | null, prev: PrevisionsPack | null, 
 function zonesBrick(meteo: MeteoPack | null, nowMs: number) {
   if (!meteo?.meteo.length) return [];
   const today = parisParts(new Date(nowMs)).date;
-  const soil = new Map(meteo.sols.map((s) => [s.id, s.composite]));
+  const sols = new Map(
+    meteo.sols.map((s) => [s.id, s.v == null || !s.jour ? null : { v: s.v, mot: mot(s.v), jour: jourSol(s.jour) }]),
+  );
   return meteo.meteo.map((m) => {
     const zone = METEO_ZONES.find((z) => z.id === m.id);
     const days = m.daily.time
       .map((date, i) => ({ date, mm: m.daily.precipitation_sum[i] ?? null }))
       .filter((d) => d.date >= today)
       .slice(0, 3);
-    return { id: m.id, name: m.name, rivers: [...(zone?.rivers ?? [])], soilPct: soil.get(m.id) ?? null, days };
+    return { id: m.id, name: m.name, rivers: [...(zone?.rivers ?? [])], sol: sols.get(m.id) ?? null, days };
   });
 }
 
@@ -133,7 +136,7 @@ function coastBrick(tides: TidePack | null, meteo: MeteoPack | null, surges: Sur
         onshore: w.onshore,
       };
     });
-  return { harbor: tides.harbor, coeffAvailable: (tides.highs?.length ?? 0) > 0, highs };
+  return { harbor: tides.harbor, source: tides.source, coeffAvailable: (tides.highs?.length ?? 0) > 0, highs };
 }
 
 /** Pression la plus basse prévue sur 72 h, tous secteurs. */
@@ -296,7 +299,7 @@ async function loadSituationUncached() {
       hauteurs: snap?.fetchedAt ?? null,
       vigilance: vigilance?.lu ?? null,
       bulletin: vigilance?.bulletinAt ?? null,
-      /** Lecture Open-Meteo d'où viennent la pluie, la pression et les sols du bulletin. */
+      /** Lecture Open-Meteo d'où viennent la pluie et la pression du bulletin. */
       meteo: meteo?.fetchedAt ?? null,
       /** Non nul : pluie du secours Météo-France (ni pression ni vent). */
       meteo_secours: meteo?.secours ?? null,

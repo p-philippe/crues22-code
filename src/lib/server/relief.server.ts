@@ -2,11 +2,11 @@
  * Relevé en direct de la carte 3D (/relief/), même forme que la ligne
  * « const RELEVE=… » de la page.
  *
- *   - hauteurs : Hub'Eau temps réel, 49 dernières heures, une requête pour les
- *     27 stations ; tendance sur les 3 dernières heures, comme le connecteur ;
+ *   - hauteurs : Hub'Eau temps réel, 49 dernières heures, lues par le
+ *     connecteur Crues 22 (lecture directe en secours) ; tendance sur les 3 dernières heures, comme le connecteur ;
  *   - vigilance, APIC, Vigicrues Flash : synthèse du connecteur MCP Crues 22
  *     (get_summary), repli sur le flux InfoVigiCru pour la vigilance ;
- *   - prévisions : Vigicrues, station par station, pour les stations de
+ *   - prévisions : Vigicrues, lues par le connecteur (directement en secours), pour les stations de
  *     prévision du catalogue ;
  *   - marée des secteurs littoraux : api-maree.fr converti en m NGF
  *     (maree-relief.server.ts).
@@ -16,6 +16,7 @@
  */
 import { STATION_BY_CODE, STATIONS } from "@/lib/crues/catalog";
 import { tendance } from "@/lib/crues/trend";
+import { duConnecteur, previsionsConnecteur, rivieresConnecteur } from "./connecteur.server";
 import { cached, fetchJson } from "./http";
 import { vigiTroncons } from "./hydro.server";
 import { loadMareeRelief, type MareeRelief } from "./maree-relief.server";
@@ -107,7 +108,7 @@ export function echeance(lib: string | undefined, ancienne?: boolean) {
  * par paquets de 4 stations en parallèle, une dizaine de secondes. Un paquet
  * en échec ne prive que ses stations.
  */
-async function hauteurs(since: number, remarques: string[]) {
+async function hauteursDirectes(since: number, remarques: string[]) {
   const debut = new Date(since).toISOString().replace(/\.\d{3}Z$/, "");
   const codes = STATIONS.map((s) => s.code);
   const paquets: string[][] = [];
@@ -139,7 +140,29 @@ async function hauteurs(since: number, remarques: string[]) {
   return par;
 }
 
-async function prevision(code: string) {
+async function hauteursConnecteur(since: number, remarques: string[]) {
+  const r = await rivieresConnecteur();
+  if (r.non_lues?.length) remarques.push(`Hub'Eau sans réponse pour ${r.non_lues.map(nomStation).join(", ")}`);
+  return new Map<string, Pt[]>(
+    Object.entries(r.hauteurs).map(([c, pts]) => [c, pts.map(([t, mm]) => ({ t: t * 1000, h: mm / 1000 })).filter((p) => p.t >= since)]),
+  );
+}
+
+const hauteurs = (since: number, remarques: string[]) =>
+  duConnecteur("rivières", () => hauteursConnecteur(since, remarques), () => hauteursDirectes(since, remarques));
+
+type PrevisionStation = { prod: string | null; c: string; p: Prev[] };
+
+async function previsionsDuConnecteur(): Promise<(code: string) => Promise<PrevisionStation>> {
+  const { stations } = await previsionsConnecteur();
+  return async (code) => {
+    const s = stations[code];
+    if (!s || s.statut === "indisponible") throw new Error(s?.erreur ?? "prévision non lue");
+    return { prod: s.produite_le ?? null, c: s.commentaire ?? "", p: (s.points ?? []).map(([t, basse, moy, haute]) => [t, moy, basse, haute]) };
+  };
+}
+
+async function prevision(code: string): Promise<PrevisionStation> {
   const raw = await fetchJson<{ Simul?: Record<string, any> }>(
     `${PREVI}?CdStationHydro=${code}&GrdSerie=H&FormatSortie=simple`,
     12_000,
@@ -177,16 +200,16 @@ async function loadReleveUncached(): Promise<Releve> {
       remarques.push(`Hub'Eau indisponible (${e.message})`);
       return null;
     }),
-    Promise.all(
+    duConnecteur("prévisions Vigicrues", previsionsDuConnecteur, async () => prevision).then((lire) => Promise.all(
       prevues.map((c) =>
-        prevision(c)
+        lire(c)
           .then((v) => [c, v] as const)
           .catch((e: Error) => {
             remarques.push(`prévision Vigicrues non lue pour ${nomStation(c)} (${e.message})`);
             return null;
           }),
       ),
-    ),
+    )),
     loadMareeRelief().catch((e: Error) => {
       remarques.push(`marée indisponible (${e.message})`);
       return null;

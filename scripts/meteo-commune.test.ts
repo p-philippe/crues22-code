@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { METEO_ZONES, SOIL_LAYERS } from "../src/lib/crues/catalog";
-import { calculsSecours, depuisRelecture, paquetMeteo, secoursMeteoFrance, type ReleveMf } from "../src/lib/crues/meteo-commune";
+import { METEO_ZONES } from "../src/lib/crues/catalog";
+import { calculsSecours, depuisRelecture, lectureCommuneValable, paquetMeteo, secoursMeteoFrance, type ReleveMf } from "../src/lib/crues/meteo-commune";
 
 const H = 3600;
 const minuit = Date.parse("2026-12-25T23:00:00Z") / 1000; // 26/12, 0 h à Paris
@@ -14,17 +14,9 @@ const zone = {
   },
   daily: { time: suite(6, (i) => minuit + i * 24 * H), precipitation_sum: suite(6, (i) => i) },
 };
-const sol = {
-  hourly: {
-    time: suite(96, (i) => minuit + (i - 24) * H),
-    ...Object.fromEntries(SOIL_LAYERS.map((l) => [l.key, suite(96, () => 0.27)])),
-  },
-};
 const brut = {
   lu_le: "2026-12-26T22:06:00.000Z",
   meteo: METEO_ZONES.map(() => zone),
-  sols: METEO_ZONES.map(() => sol),
-  sols_lus_le: "2026-12-26T14:06:00.000Z",
   ville: null,
 };
 
@@ -33,6 +25,14 @@ test("une lecture par heure, à partir de HH:05", () => {
   assert.equal(depuisRelecture(t("10:05")), 0);
   assert.equal(depuisRelecture(t("10:20")), 15 * 60_000);
   assert.equal(depuisRelecture(t("11:04")), 59 * 60_000);
+});
+
+test("lecture du connecteur : refusée si un secteur, sa pluie ou sa date manque", () => {
+  assert.ok(lectureCommuneValable(brut));
+  assert.ok(!lectureCommuneValable(null));
+  assert.ok(!lectureCommuneValable({ ...brut, lu_le: "" }));
+  assert.ok(!lectureCommuneValable({ ...brut, meteo: brut.meteo.slice(1) }));
+  assert.ok(!lectureCommuneValable({ ...brut, meteo: brut.meteo.map(() => ({ hourly: { time: zone.hourly.time } })) }));
 });
 
 test("le paquet suit l'heure où il est servi, pas celle de la lecture", () => {
@@ -44,8 +44,6 @@ test("le paquet suit l'heure où il est servi, pas celle de la lecture", () => {
   assert.equal(z.rainNow, 15);
   assert.equal(z.rain12h, suite(12, (i) => i + 3).reduce((a, b) => a + b));
   assert.equal(z.rain24h, suite(24, (i) => i + 15).reduce((a, b) => a + b));
-  assert.equal(p.sols[0].at, "2026-12-26T15:00");
-  assert.equal(Math.round(p.sols[0].composite), 50);
   assert.equal(p.fetchedAt, brut.lu_le);
 });
 
@@ -58,14 +56,11 @@ test("après minuit, une lecture de la veille commence bien à aujourd'hui", () 
   assert.equal(z.daily.precipitation_sum[0], 1);
 });
 
-test("sols non lus : la pluie reste, aucun sol inventé", () => {
-  const p = paquetMeteo({ ...brut, sols: [] }, Date.parse("2026-12-26T14:30:00Z"));
-  assert.equal(p.meteo.length, METEO_ZONES.length);
-  assert.deepEqual(p.sols, []);
-});
-
-test("sols lus il y a plus de 3 h : pas montrés comme actuels", () => {
-  assert.deepEqual(paquetMeteo(brut, Date.parse("2026-12-26T17:30:00Z")).sols, []);
+test("sols : l'indice de Météo-France passe tel quel, vide s'il n'a pas été lu", () => {
+  const a = Date.parse("2026-12-26T14:30:00Z");
+  const sols = [{ id: "dinan", v: 0.71, jour: "2026-12-25" }];
+  assert.deepEqual(paquetMeteo(brut, a, sols).sols, sols);
+  assert.deepEqual(paquetMeteo(brut, a).sols, []);
 });
 
 // Relevé du secours Météo-France (connecteur, /pluie-mf.json) : 1 mm chaque
@@ -88,7 +83,7 @@ test("secours Météo-France : pluie horaire, jours de Paris complets seulement"
   assert.equal((z.hourly?.precipitation as number[])[0], 1);
   // Le 26 commence à 11 h (Paris) et le 30 s'arrête à 4 h : écartés.
   assert.deepEqual(z.daily?.precipitation_sum, [24, 24, 24]);
-  const p = paquetMeteo({ ...mf, sols: [], sols_lus_le: null, ville: null }, aMidi);
+  const p = paquetMeteo({ ...mf, ville: null }, aMidi);
   assert.equal(p.source, "meteo-france-secours");
   assert.equal(p.secours?.calcul_arome, "2026-12-27T09:00:00Z");
   assert.equal(p.secours?.pourquoi, "Open-Meteo indisponible (HTTP 429)");
@@ -122,4 +117,10 @@ test("une lecture Open-Meteo n'est pas donnée comme secours", () => {
   const p = paquetMeteo(brut, Date.parse("2026-12-26T14:30:00Z"));
   assert.equal(p.source, "open-meteo");
   assert.equal(p.secours, undefined);
+});
+
+test("le paquet dit qui a lu Open-Meteo : connecteur, ou ce site en secours", () => {
+  const now = Date.parse("2026-12-26T22:30:00Z");
+  assert.equal(paquetMeteo({ ...brut, lecteur: "connecteur" }, now).lecteur, "connecteur");
+  assert.equal(paquetMeteo({ ...brut, lecteur: "direct" }, now).lecteur, "direct");
 });

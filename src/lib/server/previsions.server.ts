@@ -1,10 +1,11 @@
 import { STATIONS } from "@/lib/crues/catalog";
-import type { ForecastPoint, PrevisionsPack, StationForecast } from "@/lib/crues/types";
+import type { ForecastPoint, LecteurMeteo, PrevisionsPack, StationForecast } from "@/lib/crues/types";
+import { duConnecteur, previsionsConnecteur } from "./connecteur.server";
 import { fetchJson } from "./http";
 
 /**
- * Simulations Vigicrues des stations « habituellement prévues » du 22, lues
- * station par station (même service que la carte 3D). Les flux nationaux
+ * Simulations Vigicrues des stations « habituellement prévues » du 22, lues par
+ * le connecteur Crues 22 ; s'il ne répond pas, lues ici station par station. Les flux nationaux
  * (`services/1/Previsions.json`, `services/previsions.json`) ne répondent plus
  * (404, redirection HTML) : il n'y a donc plus de compte national.
  *
@@ -45,7 +46,24 @@ export function parseSimul(simul: Simul | undefined): StationForecast {
   return { points, produced };
 }
 
-/** Une station ; un échec (délai, 5xx) est réessayé une fois après 1 s. */
+/** Forme de Vigicrues, à partir de la lecture du connecteur. */
+type LireStation = (code: string) => Promise<{ Simul?: Simul }>;
+
+async function duConnecteurParStation(): Promise<LireStation> {
+  const { stations } = await previsionsConnecteur();
+  return async (code) => {
+    const s = stations[code];
+    if (!s || s.statut === "indisponible") throw new Error(s?.erreur ?? "prévision non lue");
+    return {
+      Simul: {
+        DtProdSimul: s.produite_le ?? [],
+        Prevs: (s.points ?? []).map(([DtPrev, ResMinPrev, ResMoyPrev, ResMaxPrev]) => ({ DtPrev, ResMinPrev, ResMoyPrev, ResMaxPrev })),
+      },
+    };
+  };
+}
+
+/** Secours, lecture directe. Une station ; un échec (délai, 5xx) est réessayé une fois après 1 s. */
 async function fetchSimul(code: string) {
   const url = `${PREVI}?CdStationHydro=${code}&GrdSerie=H&FormatSortie=simple`;
   try {
@@ -61,9 +79,14 @@ export async function loadPrevisions(): Promise<PrevisionsPack> {
   const errors: string[] = [];
   let lues = 0;
   const stations: Record<string, StationForecast> = {};
+  let lecteur: LecteurMeteo = "connecteur";
+  const lireStation = await duConnecteur<LireStation>("prévisions Vigicrues", duConnecteurParStation, async () => {
+    lecteur = "direct";
+    return fetchSimul;
+  });
   const readOne = async (code: string) => {
     try {
-      const raw = await fetchSimul(code);
+      const raw = await lireStation(code);
       if (!raw?.Simul) throw new Error("réponse de forme inconnue");
       lues += 1;
       const f = parseSimul(raw.Simul);
@@ -90,6 +113,7 @@ export async function loadPrevisions(): Promise<PrevisionsPack> {
     published: Object.keys(stations).length,
     attendues: codes.length,
     lues,
+    lecteur,
     stations,
   };
 }

@@ -55,19 +55,6 @@ export const RAIN_STOPS: ColorStop[] = [
   { v: 40, hex: "#d62828", label: "40 mm" },
 ];
 
-/**
- * Saturation des sols (%) : mêmes bornes que les classes (40 / 60 / 75 / 90 %),
- * couleur de la classe atteinte à sa borne, dégradé entre deux ; sec en dessous
- * de 20 %, saturé au-delà de 90 %.
- */
-export const SOIL_STOPS: ColorStop[] = [
-  { v: 20, hex: "#c9b38a", label: "sec" },
-  { v: 40, hex: "#8cc084", label: "40" },
-  { v: 60, hex: "#e9b800", label: "60" },
-  { v: 75, hex: "#ee7d1f", label: "75" },
-  { v: 90, hex: "#d62828", label: "90 %" },
-];
-
 function rgb(hex: string): [number, number, number] {
   const n = parseInt(hex.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -136,11 +123,6 @@ export function rainHex(mm: number) {
   return rampHex(RAIN_STOPS, mm);
 }
 
-/** Saturation des sols, du sec au saturé. */
-export function soilHex(pct: number) {
-  return rampHex(SOIL_STOPS, pct);
-}
-
 /** Surcote barométrique : bleu sous la normale, chaud au-dessus. */
 export function surgeHex(cm: number) {
   if (cm >= 35) return "#d62828";
@@ -148,14 +130,6 @@ export function surgeHex(cm: number) {
   if (cm >= 10) return "#e9b800";
   if (cm <= -10) return "#1f6aa5";
   return "#8a97a3";
-}
-
-export function soilLabel(pct: number) {
-  if (pct >= 90) return "Saturé";
-  if (pct >= 75) return "Très humide";
-  if (pct >= 60) return "Humide";
-  if (pct >= 40) return "Normal";
-  return "Sec";
 }
 
 export function coeffTone(max: number | null) {

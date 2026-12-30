@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { apiMareeDays, attachCoefficients, CALAGE_PERROS, coeffNear, parseApiMaree, recaler } from "./tide-coeff.ts";
+import { apiMareeDays, attachCoefficients, CALAGE_PERROS, coeffNear, mareeDuConnecteur, parseApiMaree, recaler } from "./tide-coeff.ts";
 
 const ev = (kind, t, h) => ({ kind, t, h });
 
@@ -63,6 +63,17 @@ test("coefficient d'une pleine mer affichée : pleine mer lue la plus proche, à
 
 test("recalage : heures retardées de l'avance du modèle, hauteur en cote marine", () => {
   const [e] = recaler([ev("PM", "2026-11-30T21:37:00.000Z", 2.07)], CALAGE_PERROS);
-  assert.equal(e.t, "2026-11-30T22:16:00.000Z");
+  assert.equal(e.t, "2026-11-30T21:40:00.000Z");
   assert.equal(e.h, 8.07);
+});
+
+test("marées du connecteur : événements, coefficient de chaque pleine mer, jours à l'heure de Paris", () => {
+  const r = mareeDuConnecteur([
+    { type: "basse_mer", a: "2026-12-31T17:23:00Z", hauteur_m: 2.72 },
+    { type: "pleine_mer", a: "2026-12-31T23:28:00Z", hauteur_m: 7.55, coefficient: 51 }, // 00:28 le 1er
+    { type: "pleine_mer", a: "2027-01-01T11:54:00Z", hauteur_m: 7.51, coefficient: 47 },
+  ]);
+  assert.deepEqual(r.events[0], { kind: "BM", t: "2026-12-31T17:23:00Z", h: 2.72 });
+  assert.deepEqual(r.highs.map((h) => h.coeff), [51, 47]);
+  assert.deepEqual(r.jours, [{ date: "2027-01-01", coefs: [51, 47] }]);
 });

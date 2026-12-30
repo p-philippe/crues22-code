@@ -7,7 +7,7 @@
 #   Données « brutes », les plus proches de ce que le site lisait en temps réel.
 # - Pluie, pression, rafales et vent tels que prévus 0 à 3 jours avant :
 #   Open-Meteo « previous runs » (secteurs météo du site).
-# - Humidité du sol par tranche : Open-Meteo « historical forecast ».
+# - Humidité du sol : indice SWI de Météo-France (SIM2), à la ville des secteurs.
 # - Niveau de la mer à Perros-Guirec : Open-Meteo Marine.
 #
 # Une requête par station, 2 s d'écart : Hydroportail est un service public.
@@ -67,9 +67,11 @@ node -e '
 rm -rf "$TMP"
 echo "meteo-previsions.json"
 
-SOL=soil_moisture_0_to_1cm,soil_moisture_1_to_3cm,soil_moisture_3_to_9cm,soil_moisture_9_to_27cm,soil_moisture_27_to_81cm
-curl -sf -m 120 -o "$DIR/sols.json" \
-  "https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=$LATS&longitude=$LONS&start_date=$DEBUT&end_date=$FIN&hourly=$SOL&timezone=Europe/Paris"
+SIM2=${SIM2:-https://meteofrance.s3.sbg.io.cloud.ovh.net/data/REF_CC/SIM/QUOT_SIM2_latest.csv.gz}
+# « latest » : 60 derniers jours ; pour une crue plus ancienne, donner dans SIM2 l'adresse du
+# fichier de la période (data.gouv.fr, « Données changement climatique – SIM quotidienne »).
+curl -sf -m 60 https://crues22-mcp-git.vercel.app/commun/sols-communes.json -o "$DIR/carres.json"
+curl -sf -m 600 "$SIM2" | gunzip | (cd "$ROOT" && npx tsx scripts/rejeu/sols.ts "$DIR/carres.json" "$DEBUT" "$FIN") > "$DIR/sols.json"
 echo "sols.json"
 
 curl -sf -m 120 -o "$DIR/mer-perros.json" \

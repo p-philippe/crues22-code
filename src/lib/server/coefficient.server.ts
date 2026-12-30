@@ -1,16 +1,17 @@
 /**
  * Marées de l'accueil :
- *   - pleines et basses mers à Perros-Guirec, modèle Open-Meteo Marine (niveau
- *     de la mer au quart d'heure) recalé sur l'annuaire SHOM (`CALAGE_PERROS`) :
- *     heures à ± 10 min, cotes (zéro des cartes) à ± 0,25 m ;
- *   - coefficients lus sur api-maree.fr (clé gratuite `API_MAREE_KEY`), pas
+ *   - pleines et basses mers à Perros-Guirec et coefficients : lecture du
+ *     connecteur Crues 22 (api-maree.fr), les mêmes que ses réponses ;
+ *   - secours : modèle Open-Meteo Marine (niveau de la mer au quart d'heure)
+ *     recalé sur l'annuaire SHOM (`CALAGE_PERROS`), et coefficients lus sur api-maree.fr (clé gratuite `API_MAREE_KEY`), pas
  *     calculés ici ; sans clé ou sans réponse : « non disponible ».
  * L'annuaire du SHOM n'est pas en accès libre.
  */
 import { OPEN_METEO_MARINE } from "@/lib/crues/catalog";
-import { apiMareeDays, attachCoefficients, CALAGE_PERROS, parseApiMaree, recaler, type ApiMareeDay } from "@/lib/crues/tide-coeff";
+import { apiMareeDays, attachCoefficients, CALAGE_PERROS, mareeDuConnecteur, parseApiMaree, recaler, type ApiMareeDay } from "@/lib/crues/tide-coeff";
 import type { TideEvent, TidePack } from "@/lib/crues/types";
 import { parisParts } from "@/lib/crues/time";
+import { duConnecteur, mareesConnecteur } from "./connecteur.server";
 import { cached, fetchJson } from "./http";
 
 const HARBOR = { name: "Perros-Guirec", lat: 48.825, lon: -3.44 };
@@ -19,7 +20,7 @@ const COEFF_SOURCE = "api-maree.fr (harmoniques Ifremer / PREVIMER, CC BY)";
 /** Port api-maree.fr dont on lit les coefficients : celui des heures affichées. */
 const API_MAREE_SITE = "perros-guirec";
 const NOTE =
-  "Heures et hauteurs : modèle Open-Meteo Marine recalé sur l’annuaire SHOM de Perros-Guirec (contrôle du 30/11 au 06/12/2026), " +
+  "Heures et hauteurs : modèle Open-Meteo Marine recalé sur l’annuaire SHOM de Perros-Guirec (contrôle du 29/12/2026 au 04/01/2027), " +
   `heures à ± ${CALAGE_PERROS.margeMin} min, cotes au-dessus du zéro des cartes à ± ${String(CALAGE_PERROS.margeM).replace(".", ",")} m.`;
 
 const EMPTY: TidePack = {
@@ -103,7 +104,52 @@ function addDays(date: string, n: number) {
   return d.toISOString().slice(0, 10);
 }
 
-async function loadTidesUncached(): Promise<TidePack> {
+const NOTE_CONNECTEUR =
+  "Heures et hauteurs calculées pour Perros-Guirec, au-dessus du zéro des cartes. Comparées à l’annuaire du Shom du 29/12/2026 au 01/01/2027 : " +
+  "10 min d’écart au plus, pleines mers à 0,1 m près, basses mers jusqu’à 0,4 m trop basses.";
+
+async function loadTidesConnecteur(): Promise<TidePack> {
+  const m = await mareesConnecteur();
+  const { events, highs, jours } = mareeDuConnecteur(m.ports.perros?.extrema ?? []);
+  const today = parisParts().date;
+  return assembler({
+    source: "api-maree.fr",
+    note: NOTE_CONNECTEUR,
+    events,
+    highs,
+    days: apiMareeDays(jours, Array.from({ length: 8 }, (_, i) => addDays(today, i))),
+    coeffSource: highs.length ? COEFF_SOURCE : null,
+    coeffError: highs.length ? null : "réponse api-maree.fr sans coefficient lisible",
+  });
+}
+
+function assembler(x: {
+  source: string;
+  note: string;
+  events: TideEvent[];
+  highs: Array<{ t: string; coeff: number }>;
+  days: TidePack["days"];
+  coeffSource: string | null;
+  coeffError: string | null;
+}): TidePack {
+  const now = Date.now();
+  const pick = (kind: TideEvent["kind"]) => {
+    const e = x.events.find((e) => e.kind === kind && Date.parse(e.t) > now);
+    return e ? { t: e.t, h: e.h } : null;
+  };
+  // Une lecture périmée ne doit pas laisser l'accueil sans prochaine marée.
+  if (!pick("PM") || !pick("BM")) throw new Error("aucune marée à venir");
+  return {
+    ...x,
+    harbor: HARBOR.name,
+    events: x.events.filter((e) => Date.parse(e.t) > now - 6 * 3600_000),
+    nextHigh: pick("PM"),
+    nextLow: pick("BM"),
+    highs: x.highs.filter((h) => Date.parse(h.t) > now - 12 * 3600_000),
+  };
+}
+
+async function loadTidesDirect(): Promise<TidePack> {
   const today = parisParts().date;
   const [raw, coeffs] = await Promise.all([
     fetchJson<Marine>(marineUrl(HARBOR), 15000),
@@ -113,33 +159,22 @@ async function loadTidesUncached(): Promise<TidePack> {
   const level = raw.minutely_15?.sea_level_height_msl ?? [];
   const events = recaler(tideEvents(time, level), CALAGE_PERROS);
   if (!events.length) return EMPTY;
-  const now = Date.now();
-  const upcoming = events.filter((e) => Date.parse(e.t) > now);
   const dates = [...new Set(time.map((t) => t.slice(0, 10)))].filter((d) => d >= today);
-  const highs = attachCoefficients(coeffs.days, events.filter((e) => e.kind === "PM"));
-  const days = apiMareeDays(coeffs.days, dates);
-  const pick = (kind: TideEvent["kind"]) => {
-    const e = upcoming.find((x) => x.kind === kind);
-    return e ? { t: e.t, h: e.h } : null;
-  };
-  return {
+  return assembler({
     source: SOURCE,
-    harbor: HARBOR.name,
     note: NOTE,
-    days,
-    events: events.filter((e) => Date.parse(e.t) > now - 6 * 3600_000),
-    nextHigh: pick("PM"),
-    nextLow: pick("BM"),
-    highs: highs.filter((h) => Date.parse(h.t) > now - 12 * 3600_000),
+    events,
+    highs: attachCoefficients(coeffs.days, events.filter((e) => e.kind === "PM")),
+    days: apiMareeDays(coeffs.days, dates),
     coeffSource: coeffs.days.length ? COEFF_SOURCE : null,
     coeffError: coeffs.error,
-  };
+  });
 }
 
 export async function loadTides(days = 8): Promise<TidePack> {
   // La clé change la réponse : elle entre dans le nom du cache (sinon une lecture sans clé resterait 1 h).
-  const name = `tides-shom-${process.env.API_MAREE_KEY ? "api-maree" : "sans-coeff"}`;
-  const pack = await cached(name, 60 * 60 * 1000, loadTidesUncached).catch(() => EMPTY);
+  const name = `tides-connecteur-${process.env.API_MAREE_KEY ? "api-maree" : "sans-coeff"}`;
+  const pack = await cached(name, 60 * 60 * 1000, () => duConnecteur("marées", loadTidesConnecteur, loadTidesDirect)).catch(() => EMPTY);
   const n = Number.isFinite(days) && days > 0 ? Math.min(days, pack.days.length) : pack.days.length;
   return { ...pack, days: pack.days.slice(0, n) };
 }

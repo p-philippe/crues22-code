@@ -116,7 +116,7 @@ export function BulletinView() {
                   data.sources?.meteo_secours
                     ? ` · pluie de Météo-France en direct, secours d’Open-Meteo (${calculsSecours(data.sources.meteo_secours)}, heure de Paris)`
                     : data.sources?.meteo
-                      ? ` · pluie Open-Meteo lue à ${clockParis(new Date(data.sources.meteo))}`
+                      ? ` · pluie Météo-France (via Open-Meteo) lue à ${clockParis(new Date(data.sources.meteo))}`
                       : ""
                 }`
               : "Lecture des sources…"}
@@ -163,7 +163,7 @@ export function BulletinView() {
           </p>
           <p className="mt-3 text-xs text-muted">
             Aide à la lecture, pas une décision : la vigilance officielle reste celle de Vigicrues. Repères de
-            lecture (écart à S1, pluie sur sol humide, pleine mer avec dépression) décrits dans le code du site.
+            lecture (écart à S1, pluie sur sol plein, pleine mer avec dépression) décrits dans le code du site.
           </p>
         </>
       )}

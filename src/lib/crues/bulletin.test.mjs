@@ -36,7 +36,7 @@ const calm = (over = {}) => ({
     station({ code: "J522401002", name: "Ste-Tréphine [Trozulon]", river: "Sulon", veille: false, heightM: null, cmh: null, age: "depuis 4 j 18 h" }),
   ],
   zones: [
-    { id: "st-brieuc", name: "Saint-Brieuc", rivers: ["Gouessant", "Gouët", "Ic"], soilPct: 78, days: [{ date: "2026-11-30", mm: 1 }, { date: "2026-12-01", mm: 6 }, { date: "2026-12-02", mm: 2 }] },
+    { id: "st-brieuc", name: "Saint-Brieuc", rivers: ["Gouessant", "Gouët", "Ic"], sol: { v: 1.02, mot: "plein", jour: "29 novembre" }, days: [{ date: "2026-11-30", mm: 1 }, { date: "2026-12-01", mm: 6 }, { date: "2026-12-02", mm: 2 }] },
   ],
   coast: {
     harbor: "Perros-Guirec",
@@ -97,15 +97,15 @@ test("proche de S1 sans baisse ⇒ point moyen ; en baisse ⇒ rien", () => {
   assert.equal(falling.points.length, 0);
 });
 
-test("pluie prévue sur sol très humide ⇒ à surveiller, avec les rivières du secteur", () => {
-  const zones = [{ id: "st-brieuc", name: "Saint-Brieuc", rivers: ["Gouessant", "Gouët", "Ic"], soilPct: 82, days: [{ date: "2026-11-30", mm: 2 }, { date: "2026-12-01", mm: 18 }, { date: "2026-12-02", mm: 4 }] }];
+test("pluie prévue sur sol plein ⇒ à surveiller, avec les rivières du secteur", () => {
+  const zones = [{ id: "st-brieuc", name: "Saint-Brieuc", rivers: ["Gouessant", "Gouët", "Ic"], sol: { v: 1.02, mot: "plein", jour: "29 novembre" }, days: [{ date: "2026-11-30", mm: 2 }, { date: "2026-12-01", mm: 18 }, { date: "2026-12-02", mm: 4 }] }];
   const b = composeBulletin(calm({ zones }));
   assert.equal(b.surveiller.length, 1);
-  assert.match(b.surveiller[0].texte, /Saint-Brieuc : 18 mm prévus demain, sur la journée entière \(24 mm sur 3 jours, aujourd’hui compris\), sol très humide 82 %\. Gouessant, Gouët et Ic peuvent réagir vite\./);
+  assert.match(b.surveiller[0].texte, /Saint-Brieuc : 18 mm prévus demain, sur la journée entière \(24 mm sur 3 jours, aujourd’hui compris\), sol plein le 29 novembre \(indice 1,02\)\. Gouessant, Gouët et Ic peuvent réagir vite\./);
 });
 
-test("même pluie sur sol normal ⇒ rien", () => {
-  const zones = [{ id: "lannion", name: "Lannion", rivers: ["Jaudy"], soilPct: 52, days: [{ date: "2026-12-01", mm: 18 }] }];
+test("même pluie sur sol qui n’est pas plein ⇒ rien", () => {
+  const zones = [{ id: "lannion", name: "Lannion", rivers: ["Jaudy"], sol: { v: 0.99, mot: "très humide", jour: "29 novembre" }, days: [{ date: "2026-12-01", mm: 18 }] }];
   assert.equal(composeBulletin(calm({ zones })).surveiller.length, 0);
 });
 
@@ -119,6 +119,10 @@ test("grande marée et dépression à pleine mer ⇒ à surveiller, fort", () =>
   const pm = b.surveiller.find((x) => x.id.startsWith("pm-"));
   assert.equal(pm.niveau, "fort");
   assert.match(pm.texte, /Pleine mer demain 11:39 \(Perros-Guirec, cote ≈ 9,70 m\) : coeff 98, pression 990 hPa, surcote barométrique ≈ \+23 cm et rafales 85 km\/h de vent de mer/);
+  // La source de la marée est celle qui a été lue, connecteur ou secours.
+  const source = (s) => composeBulletin(calm({ coast: { ...coast, source: s } })).surveiller.find((x) => x.id.startsWith("pm-")).source;
+  assert.match(source("api-maree.fr"), /^api-maree\.fr \(marée\), Open-Meteo \(pression, vent\)( ;|$)/);
+  assert.match(source("Open-Meteo Marine recalé SHOM"), /^Open-Meteo Marine recalé SHOM \(marée\), .*api-maree\.fr \(coefficient\)/);
   // Le creusement n'est pas répété à part quand il est déjà dans la ligne côtière.
   assert.ok(!b.surveiller.some((x) => x.id === "creusement"));
 });
@@ -170,11 +174,11 @@ test("APIC : communes nommées, niveau 2 ⇒ fort", () => {
 
 test("titre : nomme les deux faits les plus graves, puis le compte", () => {
   const s = station({ heightM: 1.7, cmh: 5 });
-  const zones = [{ id: "st-brieuc", name: "Saint-Brieuc", rivers: ["Gouët"], soilPct: 86, days: [{ date: "2026-12-01", mm: 22 }] }];
+  const zones = [{ id: "st-brieuc", name: "Saint-Brieuc", rivers: ["Gouët"], sol: { v: 1.12, mot: "gorgé d’eau", jour: "29 novembre" }, days: [{ date: "2026-12-01", mm: 22 }] }];
   const b = composeBulletin(calm({ stations: [s], zones }));
   assert.equal(
     b.titre,
-    `Gouët à St-Julien pourrait atteindre S1 vers 21:15 et 22 mm demain sur sols très humides de Saint-Brieuc. 1 point sensible, 1 évolution à surveiller d’ici ${finFenetre(b.at)}.`,
+    `Gouët à St-Julien pourrait atteindre S1 vers 21:15 et 22 mm demain sur sol plein de Saint-Brieuc. 1 point sensible, 1 évolution à surveiller d’ici ${finFenetre(b.at)}.`,
   );
 });
 

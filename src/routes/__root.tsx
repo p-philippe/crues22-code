@@ -40,6 +40,8 @@ export const Route = createRootRoute({
       { rel: "preconnect", href: "https://data.geopf.fr", crossOrigin: "anonymous" },
       { rel: "dns-prefetch", href: "https://data.geopf.fr" },
     ],
+    // Compteur de visites : commun aux pages statiques de `public/`.
+    scripts: [{ src: "/frequentation.js", defer: true }],
   }),
   component: () => (
     <html lang="fr" className="antialiased" suppressHydrationWarning>
