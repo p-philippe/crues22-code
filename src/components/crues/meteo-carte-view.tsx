@@ -458,6 +458,7 @@ export function MeteoCarteView() {
       cadrage.current = cadrer;
       couche.current = g;
       mapRef.current = map;
+      map.on("zoomend", () => peindre());
       peindre();
     })();
     return () => {
@@ -494,11 +495,14 @@ export function MeteoCarteView() {
     if (fl && L) {
       fl.clearLayers();
       if (carte && mesure === "vent" && choix !== "4j") {
+        // Flèches plus petites quand la carte est vue de loin (téléphone) : elles ne cachent pas les couleurs.
+        const z = mapRef.current?.getZoom() ?? 9;
+        const t = z >= 9.5 ? 18 : z >= 8.75 ? 14 : 10;
         for (const f of fleches(carte, choix)) {
           L.marker(f.p, {
             interactive: false,
             keyboard: false,
-            icon: L.divIcon({ className: "", html: svgFleche(f.vers), iconSize: [18, 18], iconAnchor: [9, 9] }),
+            icon: L.divIcon({ className: "", html: svgFleche(f.vers, t), iconSize: [t, t], iconAnchor: [t / 2, t / 2] }),
           }).addTo(fl);
         }
       }
