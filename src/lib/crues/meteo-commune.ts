@@ -1,6 +1,6 @@
 /**
- * Lecture commune de la pluie et des sols (Open-Meteo), une fois par heure
- * pour Crues 22, son connecteur et Ruissellement 22 : fonctions pures, testées
+ * Lecture commune de la pluie (Open-Meteo), faite une fois par heure
+ * par le connecteur Crues 22 pour tous les sites : fonctions pures, testées
  * dans scripts/meteo-commune.test.ts. La lecture elle-même est dans
  * src/lib/server/meteo.server.ts.
  *
@@ -8,9 +8,8 @@
  * heures de Paris qu'au moment de servir, avec « maintenant » de ce moment-là.
  */
 import { METEO_ZONES } from "./catalog";
-import { soilAt } from "./soil";
-import { parisHourIso, SOIL_MAX_AGE_H } from "./time";
-import type { MeteoPack, SecoursMeteo } from "./types";
+import { parisHourIso } from "./time";
+import type { LecteurMeteo, MeteoPack, SecoursMeteo, SolSecteur } from "./types";
 
 type Serie = Array<number | null>;
 export type OmUnix = {
@@ -23,14 +22,24 @@ export type MeteoCommune = {
   lu_le: string;
   /** Prévision des cinq secteurs, dans l'ordre du catalogue. */
   meteo: OmUnix[];
-  /** Humidité des sols des mêmes secteurs ; vide si elle n'a pas été lue. */
-  sols: OmUnix[];
-  sols_lus_le: string | null;
   /** Saint-Brieuc pour Ruissellement 22 (pluie, averses, température) ; null si non lue. */
   ville: MeteoVille | null;
+  /** Qui a lu Open-Meteo : le connecteur, ou ce site en secours. */
+  lecteur?: LecteurMeteo;
   /** Présent quand la pluie vient du secours Météo-France, pas d'Open-Meteo. */
   secours?: SecoursMeteo;
 };
+
+/** Lecture publiée par le connecteur : tous les secteurs, avec leurs heures et leur pluie. */
+export function lectureCommuneValable(c: MeteoCommune | null | undefined): c is MeteoCommune {
+  return (
+    !!c &&
+    Number.isFinite(Date.parse(c.lu_le)) &&
+    Array.isArray(c.meteo) &&
+    c.meteo.length === METEO_ZONES.length &&
+    c.meteo.every((z) => !!z?.hourly?.time?.length && Array.isArray(z.hourly.precipitation))
+  );
+}
 
 /**
  * Relevé du secours Météo-France publié par le connecteur Crues 22
@@ -135,7 +144,7 @@ export function calculsSecours(s: SecoursMeteo) {
 const serie = (x: unknown): Serie => (Array.isArray(x) ? (x as Serie) : []);
 
 /** Paquet de la page (heures de Paris), à l'instant `now`. */
-export function paquetMeteo(brut: MeteoCommune, now = Date.now()): MeteoPack {
+export function paquetMeteo(brut: MeteoCommune, now = Date.now(), sols: SolSecteur[] = []): MeteoPack {
   const maintenant = parisHourIso(new Date(now));
   const aujourdhui = maintenant.slice(0, 10);
   const heures = new Map<number, string>();
@@ -191,17 +200,7 @@ export function paquetMeteo(brut: MeteoCommune, now = Date.now()): MeteoPack {
     };
   });
 
-  const sols = METEO_ZONES.map((z, i) => {
-    const h = brut.sols[i]?.hourly ?? {};
-    const time = (h.time ?? []).map(paris);
-    let idx = time.findIndex((t) => t >= maintenant);
-    if (idx < 0) idx = Math.max(0, time.length - 1);
-    return { id: z.id, name: z.name, zone: z.zone, rivers: z.rivers, ...soilAt({ ...h, time }, idx) };
-  });
-
-  // Lus il y a trop longtemps, les sols ne sont plus donnés comme actuels.
-  const solsActuels =
-    brut.sols.length > 0 && now - Date.parse(brut.sols_lus_le ?? "") <= SOIL_MAX_AGE_H * HEURE;
-  const paquet: MeteoPack = { source: "open-meteo", fetchedAt: brut.lu_le, meteo, sols: solsActuels ? sols : [] };
+  const paquet: MeteoPack = { source: "open-meteo", fetchedAt: brut.lu_le, meteo, sols };
+  if (brut.lecteur) paquet.lecteur = brut.lecteur;
   return brut.secours ? { ...paquet, source: "meteo-france-secours", secours: brut.secours } : paquet;
 }

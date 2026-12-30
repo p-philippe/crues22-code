@@ -3,10 +3,12 @@
  * mers d'hier à demain (UTC), en hauteur au-dessus du zéro hydrographique et
  * en m NGF. Voir `@/lib/crues/maree-ngf` pour les sources et la conversion.
  *
- * Une requête par port, mise en cache une heure : 5 requêtes par heure au plus
+ * Lues par le connecteur Crues 22, les mêmes que ses réponses ; secours direct :
+ * une requête par port, mise en cache une heure : 5 requêtes par heure au plus
  * sur le quota d'api-maree.fr (360 par heure), partagé avec l'accueil.
  */
 import { parseExtrema, portDeduit, PORTS_DEDUITS, PORTS_MAREE, type PortMaree } from "@/lib/crues/maree-ngf";
+import { duConnecteur, mareesConnecteur } from "./connecteur.server";
 import { cached, fetchJson } from "./http";
 
 export type MareeRelief = {
@@ -26,7 +28,28 @@ function jour(d: Date, n: number) {
   return x.toISOString().slice(0, 10);
 }
 
-async function loadUncached(): Promise<MareeRelief> {
+async function loadConnecteur(): Promise<MareeRelief> {
+  const m = await mareesConnecteur();
+  const debut = `${jour(new Date(), -1)}T00:00:00Z`;
+  const fin = `${jour(new Date(), 2)}T00:00:00Z`;
+  const ports: Record<string, PortMaree> = {};
+  for (const p of [...PORTS_MAREE, ...PORTS_DEDUITS]) {
+    const lu = m.ports[p.id];
+    if (!lu) continue;
+    ports[p.id] = {
+      nom: p.nom,
+      zh: p.zh,
+      ext: lu.extrema
+        .filter((e) => e.a >= debut && e.a < fin)
+        .map((e) => ({ k: e.type === "pleine_mer" ? "PM" : "BM", t: e.a, h: e.hauteur_m, ngf: e.cote_m_ngf, ...(e.coefficient != null ? { coef: e.coefficient } : {}) })),
+      ...(lu.deduit_de ? { deduit: lu.deduit_de } : {}),
+    };
+  }
+  if (!Object.values(ports).some((p) => p.ext.length)) throw new Error("connecteur : aucune marée du jour");
+  return { ports, source: NOTE, erreurs: (m.erreurs ?? []).map((e) => `marée indisponible (${e})`) };
+}
+
+async function loadDirect(): Promise<MareeRelief> {
   const key = process.env.API_MAREE_KEY;
   if (!key) return { ports: {}, source: NOTE, erreurs: ["clé api-maree.fr non configurée"] };
   const now = new Date();
@@ -58,5 +81,5 @@ async function loadUncached(): Promise<MareeRelief> {
 }
 
 export function loadMareeRelief(): Promise<MareeRelief> {
-  return cached("relief-maree", 3600_000, loadUncached, 36 * 3600_000);
+  return cached("relief-maree", 3600_000, () => duConnecteur("marées", loadConnecteur, loadDirect), 36 * 3600_000);
 }

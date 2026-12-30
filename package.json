@@ -13,7 +13,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test src/lib/crues/*.test.mjs scripts/sync-catalogue.test.mjs scripts/sonde.test.mjs && tsx --test scripts/meteo-commune.test.ts scripts/rejeu/rejeu.test.ts",
+    "test": "node --experimental-strip-types --test src/lib/crues/*.test.mjs scripts/sync-catalogue.test.mjs scripts/sonde.test.mjs && tsx --test scripts/meteo-commune.test.ts src/lib/crues/meteo-carte.test.ts src/lib/crues/sols-carte.test.ts scripts/rejeu/rejeu.test.ts",
     "rejeu:reference": "tsx scripts/rejeu/reference.ts",
     "lint": "eslint .",
     "format": "prettier --write ."

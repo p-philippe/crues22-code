@@ -1,6 +1,6 @@
 name: Sonde du site
 # Lit le site en ligne comme un visiteur (scripts/sonde.mjs) :
-#   - toutes les 6 h, sonde légère : API, pages, fraîcheur des relevés, et
+#   - toutes les 6 h, sonde légère (à 03:47, la complète en tient lieu) : API, pages, fraîcheur des relevés, et
 #     vigilance du site comparée au flux officiel Vigicrues (InfoVigiCru) ;
 #   - une fois par jour, sonde complète : en plus, les pages ouvertes dans
 #     Chrome (erreurs JavaScript, carte dessinée, captures) et les coefficients
@@ -11,7 +11,7 @@ name: Sonde du site
 # Coût : moins d'une minute par sonde légère, deux à trois pour la complète.
 on:
   schedule:
-    - cron: '23 */6 * * *' # sonde légère, toutes les 6 h (00:23, 06:23, 12:23, 18:23 UTC)
+    - cron: '47 9,15,21 * * *' # sonde légère ; avec la complète de 03:47, une lecture toutes les 6 h (UTC)
     - cron: '47 3 * * *' # sonde complète, 04:47 à Paris (05:47 l'été)
   workflow_dispatch:
     inputs:

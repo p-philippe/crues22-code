@@ -25,10 +25,8 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { composeBulletin } from "../../src/lib/crues/bulletin.mjs";
 import { METEO_ZONES, STATIONS } from "../../src/lib/crues/catalog";
-import { soilAt } from "../../src/lib/crues/soil";
 import {
   attachCoefficients,
-  CALAGE_PERROS,
   recaler,
   type ApiMareeDay,
 } from "../../src/lib/crues/tide-coeff";
@@ -45,6 +43,13 @@ import type {
 import { tideEvents } from "../../src/lib/server/coefficient.server";
 import { buildBricks, composeWithEnjeux } from "../../src/lib/server/situation.server";
 import type { Bulletins } from "../../src/lib/server/vigilance.server";
+
+/**
+ * Avance du modèle de marée dans le jeu enregistré : 39 min. Open-Meteo l'a
+ * corrigée depuis (pleine mer du 10/02/2026 : 10:07 UTC enregistrée, 10:45 relue
+ * le 29/12/2026) ; le recalage du site (`CALAGE_PERROS`) ne vaut plus pour ce jeu.
+ */
+const CALAGE_JEU = { avanceMin: 39, zeroCartesM: 6.0 };
 
 const HOUR = 3_600_000;
 
@@ -81,7 +86,8 @@ type Mer = { minutely_15: { time: string[]; sea_level_height_msl: Array<number |
 export type Sources = {
   heights: Map<string, Pt[]>;
   meteo: OmLoc[] | null;
-  sols: OmLoc[] | null;
+  /** Indice des sols de Météo-France (SIM2) par secteur et par jour. */
+  sols: { jours: string[]; swi: Record<string, number[]> } | null;
   mer: Mer | null;
 };
 
@@ -96,7 +102,7 @@ export function loadSources(dir: string): Sources {
   return {
     heights: loadHeights(dir),
     meteo: lireJson<OmLoc[]>(join(dir, "meteo-previsions.json")),
-    sols: lireJson<OmLoc[]>(join(dir, "sols.json")),
+    sols: lireJson<NonNullable<Sources["sols"]>>(join(dir, "sols.json")),
     mer: lireJson<Mer>(join(dir, "mer-perros.json")),
   };
 }
@@ -224,11 +230,10 @@ function meteoAt(src: Sources, t: number): MeteoPack | null {
       rain24h: 0,
     };
   });
-  const soils = (src.sols ? METEO_ZONES : []).map((z, k) => {
-    const h = src.sols![k]!.hourly as Record<string, unknown>;
-    const idx = Math.max(0, (h.time as string[]).indexOf(nowKey));
-    return { id: z.id, name: z.name, zone: z.zone, rivers: z.rivers, ...soilAt(h, idx) };
-  });
+  // Publié vers 8 h UTC pour la veille : avant, le dernier jour connu est l'avant-veille.
+  const publie = new Date(t - (new Date(t).getUTCHours() >= 8 ? 24 : 48) * HOUR).toISOString().slice(0, 10);
+  const k = src.sols ? src.sols.jours.indexOf(publie) : -1;
+  const soils = METEO_ZONES.flatMap((z) => (k < 0 ? [] : [{ id: z.id, v: src.sols!.swi[z.id]?.[k] ?? null, jour: publie }]));
   return { source: "open-meteo (rejeu)", fetchedAt: new Date(t).toISOString(), meteo, sols: soils };
 }
 
@@ -237,7 +242,7 @@ function tidesAt(src: Sources, t: number, spc: SpcBulletin | null): TidePack | n
   if (!raw) return null;
   const events = recaler(
     tideEvents(raw.minutely_15.time, raw.minutely_15.sea_level_height_msl),
-    CALAGE_PERROS,
+    CALAGE_JEU,
   );
   const highs = attachCoefficients(
     spc?.coefficients ?? [],
@@ -245,6 +250,7 @@ function tidesAt(src: Sources, t: number, spc: SpcBulletin | null): TidePack | n
   );
   return {
     harbor: "Perros-Guirec",
+    source: "Open-Meteo Marine recalé SHOM",
     days: [],
     events: events.filter((e) => Date.parse(e.t) > t - 6 * HOUR),
     nextHigh: null,

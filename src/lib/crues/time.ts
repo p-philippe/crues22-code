@@ -86,24 +86,9 @@ export function hhmm(iso: string) {
   }).format(new Date(iso));
 }
 
-/** Au-delà, une valeur d'humidité des sols n'est plus montrée comme actuelle. */
-export const SOIL_MAX_AGE_H = 3;
-
 /** Écart en heures entre deux heures locales « AAAA-MM-JJTHH:MM » (Paris). */
 export function localHoursBetween(from: string, to: string) {
   return (Date.parse(`${to.slice(0, 16)}:00Z`) - Date.parse(`${from.slice(0, 16)}:00Z`)) / 3600_000;
-}
-
-/** Toutes les zones ont une valeur de moins de 3 h (et pas plus d'1 h en avance). */
-export function soilsCurrent(sols: Array<{ at: string | null }>, nowIso: string) {
-  return (
-    sols.length > 0 &&
-    sols.every((s) => {
-      if (!s.at) return false;
-      const h = localHoursBetween(s.at, nowIso);
-      return Number.isFinite(h) && h <= SOIL_MAX_AGE_H && h >= -1;
-    })
-  );
 }
 
 /**

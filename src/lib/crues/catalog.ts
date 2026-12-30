@@ -1,4 +1,4 @@
-import type { Harbor, MeteoZone, SoilLayer, Station, Webcam } from "./types";
+import type { Harbor, MeteoZone, Station, Webcam } from "./types";
 import stationsData from "./stations.json";
 import catalogueMeta from "./catalogue-meta.json";
 
@@ -332,16 +332,6 @@ export const WEBCAMS: Webcam[] = [
     "lon": -2.247
   },
   {
-    "id": "lancieux",
-    "name": "Lancieux",
-    "place": "Plage · estuaire de l’Arguenon",
-    "zone": "rance",
-    "href": "https://www.mairie-lancieux.fr/webcam-lancieux.html",
-    "host": "mairie-lancieux.fr",
-    "lat": 48.6075,
-    "lon": -2.1508
-  },
-  {
     "id": "dinan",
     "name": "Dinan",
     "place": "Rance",
@@ -353,17 +343,6 @@ export const WEBCAMS: Webcam[] = [
   }
 ];
 
-export const SOIL_LAYERS: SoilLayer[] = [
-  { key: "soil_moisture_0_to_1cm", label: "0–1 cm", weight: 0.1 },
-  { key: "soil_moisture_1_to_3cm", label: "1–3 cm", weight: 0.15 },
-  { key: "soil_moisture_3_to_9cm", label: "3–9 cm", weight: 0.25 },
-  { key: "soil_moisture_9_to_27cm", label: "9–27 cm", weight: 0.3 },
-  { key: "soil_moisture_27_to_81cm", label: "27–81 cm", weight: 0.2 },
-];
-
-export const SOIL_DRY = 0.1;
-export const SOIL_TYPICAL = 0.28;
-export const SOIL_WET = 0.44;
 
 export const MAP_CENTER: [number, number] = [48.44, -2.85];
 export const MAP_ZOOM = 9;

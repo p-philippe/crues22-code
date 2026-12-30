@@ -8,7 +8,7 @@ import type {
   PluieMesureePack,
   PrevisionsPack,
   SecoursMeteo,
-  SoilPackItem,
+  SolSecteur,
   SurcotePack,
   TabId,
   TidePack,
@@ -28,11 +28,10 @@ import {
   journalDiff,
 } from "./client";
 import { RELECTURE_MS } from "./horaires";
-import { parisHourIso, soilsCurrent } from "./time";
 
 const JOURNAL_KEY = "v22-journal";
 /**
- * Dernières valeurs lues (hauteurs, vigilance, météo, sols, marées), gardées
+ * Dernières valeurs lues (hauteurs, vigilance, météo, marées), gardées
  * dans le navigateur : à la visite suivante, elles s'affichent d'emblée, datées,
  * pendant la relecture, au lieu d'une carte vide. Jamais une source : chaque
  * valeur garde sa propre heure, et la relecture la remplace.
@@ -40,19 +39,18 @@ const JOURNAL_KEY = "v22-journal";
 const LAST_KEY = "v22-dernieres-valeurs";
 
 type LastValues = Partial<
-  Pick<AppState, "snapshot" | "vigilance" | "meteo" | "meteoAt" | "sols" | "tides">
+  Pick<AppState, "snapshot" | "vigilance" | "meteo" | "meteoAt" | "tides">
 > & {
   /** false pour Open-Meteo : une valeur nulle ne serait pas enregistrée. */
   meteoSecours?: SecoursMeteo | false;
 };
 
 function saveLast() {
-  const { snapshot, vigilance, meteo, meteoAt, meteoSecours, sols, tides } = useApp.getState();
+  const { snapshot, vigilance, meteo, meteoAt, meteoSecours, tides } = useApp.getState();
   const last: LastValues = { snapshot, vigilance, meteoAt, tides };
   // Une liste vide (lecture en échec) n'écrase pas la dernière bonne.
   // La source va avec : `meteoSecours` vaut null pour Open-Meteo.
   if (meteo?.length) Object.assign(last, { meteo, meteoSecours: meteoSecours ?? false });
-  if (sols?.length) last.sols = sols;
   try {
     const prev = JSON.parse(localStorage.getItem(LAST_KEY) ?? "{}") as LastValues;
     localStorage.setItem(
@@ -100,12 +98,12 @@ type AppState = {
   meteoAt: string | null;
   /** Non nul quand la pluie prévue vient du secours Météo-France (Open-Meteo injoignable). */
   meteoSecours: SecoursMeteo | null;
-  /** Pourquoi la météo ou les sols manquent (Open-Meteo en 429, etc.). */
+  /** Pourquoi la météo manque (Open-Meteo en 429, etc.). */
   meteoError: string | null;
   /** Pluie tombée aux pluviomètres (Météo-France) ; null = pas encore lue. */
   pluieMesuree: PluieMesureePack | null;
-  sols: SoilPackItem[] | null;
-  solsError: string | null;
+  /** Indice des sols Météo-France (SIM2) aux villes des secteurs ; [] = non lu, null = en lecture. */
+  sols: SolSecteur[] | null;
   tides: TidePack | null;
   forecasts: PrevisionsPack | null;
   /** Prévision expérimentale Crues 22 des stations sans prévision Vigicrues. */
@@ -152,7 +150,6 @@ export const useApp = create<AppState>((set, get) => ({
   meteoError: null,
   pluieMesuree: null,
   sols: null,
-  solsError: null,
   tides: null,
   forecasts: null,
   modelForecasts: null,
@@ -183,7 +180,6 @@ export const useApp = create<AppState>((set, get) => ({
   refresh: async () => {
     set({ loading: true, error: null, nextAt: Date.now() + RELECTURE_MS });
     bustMeteo();
-    const now = parisHourIso();
     if (get().forecasts) {
       void fetchPrevisions().then((forecasts) => set({ forecasts }));
     }
@@ -214,16 +210,7 @@ export const useApp = create<AppState>((set, get) => ({
         .catch((e: Error) =>
           set({ meteo: get().meteo?.length ? get().meteo : [], meteoError: e.message }),
         ),
-      fetchSols(now)
-        .then((sols) => {
-          set({ sols, solsError: null });
-          saveLast();
-        })
-        .catch((e: Error) => {
-          // Sols gardés seulement s'ils restent actuels (3 h au plus).
-          const kept = get().sols;
-          set({ sols: kept?.length && soilsCurrent(kept, now) ? kept : [], solsError: e.message });
-        }),
+      fetchSols().then((lus) => set({ sols: lus.length ? lus : (get().sols ?? []) })),
       fetchTides()
         .then((tides) => {
           set({ tides });
@@ -305,9 +292,6 @@ export function hydrateLast() {
     next.meteoAt = last.meteoAt ?? null;
     next.meteoSecours = last.meteoSecours || null;
   }
-  // Sols de plus de 3 h jamais montrés comme actuels (règle de la recette du 1er déc.).
-  if (!cur.sols && last.sols?.length && soilsCurrent(last.sols, parisHourIso()))
-    next.sols = last.sols;
   if (!cur.tides && last.tides) next.tides = last.tides;
   useApp.setState(next);
 }

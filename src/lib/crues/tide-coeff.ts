@@ -7,17 +7,18 @@
  * (`API_MAREE_KEY`). Sans clé, ou si l'API ne répond pas, le coefficient est
  * « non disponible ».
  *
- * Heures et hauteurs (`CALAGE_PERROS`), contrôlées contre l'annuaire SHOM de
- * Perros-Guirec (maree.info, 27 pleines et basses mers du 30 novembre au
- * 6 décembre 2026) : le modèle est en avance de 39 min en moyenne (31 à
- * 48 min) ; ses hauteurs, rapportées au niveau moyen, suivent la cote SHOM à
- * 6,00 m près (pente 0,985, résidu maximal 0,21 m, 0,24 m sur une seconde
- * lecture : marge affichée 0,25 m).
+ * Heures et hauteurs : lues par le connecteur Crues 22 sur api-maree.fr. En
+ * secours, modèle Open-Meteo Marine recalé (`CALAGE_PERROS`) sur l'annuaire SHOM
+ * de Perros-Guirec (maree.info, 26 pleines et basses mers du 29 décembre 2026 au
+ * 4 janvier 2027) : modèle en avance de 3 min (− 4 à + 9 min) ; cote = niveau du
+ * modèle + 6,00 m, à 0,4 m près hors tempête (ce niveau suit aussi la pression et
+ * le vent). Début décembre l'avance était de 39 min : Open-Meteo a changé depuis,
+ * et le site a affiché des heures trop tardives d'environ 40 min.
  */
 import type { CoeffDay, TideEvent } from "./types";
 
 /** Recalage du modèle sur l'annuaire SHOM (voir l'en-tête). */
-export const CALAGE_PERROS = { avanceMin: 39, zeroCartesM: 6.0, margeMin: 10, margeM: 0.25 } as const;
+export const CALAGE_PERROS = { avanceMin: 3, zeroCartesM: 6.0, margeMin: 10, margeM: 0.4 } as const;
 
 /** Heures décalées de l'avance du modèle ; hauteurs passées en cote (zéro des cartes) si `zeroCartesM`. */
 export function recaler(events: TideEvent[], c: { avanceMin: number; zeroCartesM?: number }): TideEvent[] {
@@ -29,6 +30,17 @@ export function recaler(events: TideEvent[], c: { avanceMin: number; zeroCartesM
 }
 
 export type CoeffAtHigh = { t: string; coeff: number };
+
+/** Pleines et basses mers du connecteur → événements, coefficients par pleine mer et par jour (heure de Paris). */
+export function mareeDuConnecteur(
+  extrema: Array<{ type: "pleine_mer" | "basse_mer"; a: string; hauteur_m: number; coefficient?: number }>,
+): { events: TideEvent[]; highs: CoeffAtHigh[]; jours: ApiMareeDay[] } {
+  const events = extrema.map((e) => ({ kind: e.type === "pleine_mer" ? ("PM" as const) : ("BM" as const), t: e.a, h: e.hauteur_m }));
+  const highs = extrema.flatMap((e) => (e.type === "pleine_mer" && isCoeff(e.coefficient) ? [{ t: e.a, coeff: e.coefficient }] : []));
+  const jours = new Map<string, number[]>();
+  for (const h of highs) jours.set(parisDate(h.t), [...(jours.get(parisDate(h.t)) ?? []), h.coeff]);
+  return { events, highs, jours: [...jours].map(([date, coefs]) => ({ date, coefs })) };
+}
 
 export type ApiMareeDay = { date: string; coefs: number[] };
 

@@ -1,13 +1,11 @@
 name: Vérifications
-# À chaque proposition de modification (pull request) et à chaque publication
-# sur main : types, lint, tests (dont le rejeu de la crue de février 2026,
+# À chaque proposition de modification (pull request), une seule fois : la fusion
+# publie le même code, que Vercel construit à son tour. Types, lint, tests (dont le rejeu de la crue de février 2026,
 # comparé heure par heure au bulletin de référence) et construction du site.
 # Un échec bloque la fusion tant qu'il n'est pas corrigé ; si le changement du
 # bulletin est voulu, `npm run rejeu:reference` réécrit la référence.
 on:
   pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

@@ -68,7 +68,7 @@ dire « non disponible », jamais zéro.
 | **Stations** | Voir quelles rivières sont les plus proches d’une crue passée |
 | **Bulletin** | Lire en quelques lignes ce qui mérite l’attention |
 | **Prévision 48 h** | Voir le risque de rivière très haute demain et après-demain (expérimental) |
-| **Météo** | Lire la pluie prévue et la pluie tombée dans 5 zones |
+| **Météo** | Voir la pluie prévue commune par commune sur 4 jours, et le vent |
 | **Sols** | Voir si les sols sont secs ou gorgés d’eau |
 | **Webcams** | Voir le littoral et les rivières en images |
 | **Simulation ↗** | Simuler une inondation en 3D (page à part) |
@@ -104,7 +104,9 @@ Les **boutons en haut de la carte** ajoutent des couches :
 - **Zones PPR** : les zones inondables des plans de prévention officiels.
   Elles montrent la grande crue prise pour référence par le plan, pas la
   situation du jour.
-- **Sols** : de « sec » à « saturé ».
+- **Sols** : l’indice des sols de Météo-France à la ville de chaque secteur,
+  au dernier jour publié, de « sec » à « gorgé d’eau ». Le même que dans le
+  Bulletin et l’onglet Sols.
 - **Pluie** : la pluie prévue pour le jour choisi.
 - **Surcote** : de combien la mer montera au-dessus de la marée normale à
   cause du vent et de la basse pression, d’après le Shom (le service
@@ -174,8 +176,8 @@ un message.
 Points sensibles : station au-dessus de son premier repère ou à moins de
 30 cm, repère atteint sous 12 h au rythme actuel, montée de 5 cm/h ou plus.
 
-À surveiller d’ici 72 h : 15 mm ou plus en un jour sur un sol très humide
-(75 % ou plus) ; 25 mm ou plus en un jour ; 40 mm ou plus en 3 jours ;
+À surveiller d’ici 72 h : 15 mm ou plus en un jour sur un sol plein
+(indice des sols de Météo-France à 1 ou plus) ; 25 mm ou plus en un jour ; 40 mm ou plus en 3 jours ;
 coefficient de 95 ou plus, ou vives-eaux avec surcote ; surcote du Shom au
 plus près du port (à défaut, prévision du Shom à Saint-Quay-Portrieux, puis
 effet de la pression seule) ; vent de mer fort à pleine mer ; pression sous
@@ -432,35 +434,85 @@ Les détails sont publiés avec le connecteur (dossier `ml`, § 8).
 
 ### 3.8 Météo
 
-Le département est découpé en 5 zones : baie de Saint-Brieuc, Trégor
-(Lannion), Argoat (Guingamp), centre (Loudéac), Rance (Dinan). Pour chacune :
-la pluie prévue heure par heure et pour les jours suivants, la température et
-les rafales (Open-Meteo, des estimations).
+Une carte des 344 communes, coloriée selon la pluie prévue, comme la carte
+d’Eau 22. À gauche (en haut sur téléphone), on choisit **aujourd’hui**, l’un
+des trois jours suivants ou le **cumul sur 4 jours** ; chaque case donne la
+moyenne des communes, la commune la plus arrosée et une barre aux couleurs de
+la carte (part des communes dans chaque couleur) : on voit d’un coup d’œil à
+quoi s’attendre chaque jour, sans cliquer.
+
+- Jours de Paris, de 0 h à minuit ; **aujourd’hui** compte la journée entière,
+  heures passées comprises (estimées par le modèle) : même découpage que le
+  bulletin.
+- Deux échelles, et la légende dit laquelle est affichée : **une journée**
+  (cases des jours) : moins de 1 mm, 1 à 5, 5 à 10, 10 à 20, 20 à 40, plus de
+  40 mm ; **cumul sur 4 jours** : moins de 5 mm, 5 à 15, 15 à 30, 30 à 50,
+  plus de 50 mm (celle d’Eau 22, faite pour 4 jours). Une commune **grise** n’a pas de valeur lue : ce
+  n’est pas une absence de pluie.
+- Chaque commune prend le point de prévision le plus proche (un point tous
+  les 8 à 11 km), le même qu’Eau 22 : entre deux points, il peut tomber plus
+  ou moins.
+
+**Un clic sur une commune** (ou son nom tapé dans la case « Commune ») ouvre
+sa fiche : la pluie de chaque jour, la pluie prévue **heure par heure** sur
+les 4 jours, et le **vent** prévu (vent moyen et rafales, en km/h), avec la
+rafale la plus forte de chaque jour, son heure et d’où vient le vent.
+
+Source : **Météo-France (AROME, ARPEGE), via Open-Meteo**, lue une fois par
+heure par le connecteur Crues 22, la même pour tous les sites. AROME couvre
+environ 2 jours, puis ARPEGE jusqu’à 4 jours environ. Au-delà, ce sont des
+modèles plus larges, qui ne sont pas de Météo-France.
 
 **Secours** : si Open-Meteo ne répond pas (ou que sa dernière lecture a plus
-de 3 h), la pluie prévue de l’onglet Météo, de la carte et du bulletin est lue
-directement chez Météo-France (modèles AROME puis ARPEGE, ceux qu’Open-Meteo
-reprend). Un encadré le dit, avec l’heure des calculs ; ce secours ne donne
-que la pluie, sans température ni vent.
+de 3 h), la pluie prévue de la carte Météo, de l’onglet Carte et du bulletin
+est lue directement chez Météo-France (modèles AROME puis ARPEGE, ceux
+qu’Open-Meteo reprend). Un encadré le dit, avec l’heure des calculs ; ce
+secours ne donne que la pluie, sans vent.
 
-En bas, **« Pluie réellement tombée »** donne ce qu’ont mesuré les
+Sous la légende (dans « Sources et pluie tombée » sur téléphone),
+**« Pluie réellement tombée »** donne ce qu’ont mesuré les
 14 pluviomètres de Météo-France, en 1 h, 6 h et 24 h. Une nouvelle mesure
 arrive chaque heure.
 
-- **« au moins »** : des heures manquent, il a pu tomber davantage ;
-- **« aucune mesure reçue »** ne veut pas dire qu’il n’a pas plu ;
+- **« ≥ »** (au moins) : des heures manquent, il a pu tomber davantage ;
+- **« aucune mesure »** ne veut pas dire qu’il n’a pas plu ;
 - sous un orage, il a pu pleuvoir bien plus entre deux pluviomètres.
 
 ### 3.9 Sols
 
-L’onglet dit si les sols sont secs ou gorgés d’eau, zone par zone et par
-profondeur, jusqu’à 81 cm. Un sol gorgé d’eau ne boit plus la pluie : les
-rivières montent plus vite. Ce sont des estimations d’un modèle (Open-Meteo),
-pas des mesures, et ce n’est pas la nappe profonde.
+Une carte des communes, coloriée par l’**indice des sols Météo-France** : de
+« sec » à « gorgé d’eau ». Un sol plein ne boit plus la pluie : elle ruisselle et les
+rivières montent plus vite. Un clic sur une commune montre l’évolution du sol
+sur 30 jours, la pluie tombée et la pluie prévue sur 4 jours.
+
+- **Source** : l’indice d’humidité du sol de Météo-France (modèle SIM2, carrés
+  de 8 km), lu par le connecteur Crues 22. 1 = sol plein ; au-delà, l’eau en
+  trop s’écoule. Il tient compte du type de sol de chaque carré.
+- **Pas une prévision** : Météo-France publie chaque matin, vers 9 h, la
+  journée de la veille, parfois avec plusieurs jours de retard (jours fériés).
+  La date est toujours écrite. Même source qu’Eau 22, qui montre, elle,
+  l’écart à la saison.
+- **Face à la saison** : au clic, « Sols face à la saison » d’Eau 22 dit si
+  le sol des 30 derniers jours est habituel pour la saison (moyenne, normale
+  et rang parmi les années passées), lu par le connecteur Crues 22. C’est
+  une moyenne, pas la valeur du jour. « Sols face aux hivers »
+  (Ruissellement 22, Saint-Brieuc seul) est rappelé sous la carte : autre
+  échelle, à ne pas comparer.
+- **Contour rouge** : forte pluie prévue sur sol plein, c’est-à-dire un sol à
+  1 ou plus et au moins 15 mm prévus en une journée d’ici après-demain : la
+  pluie ruisselle et les rivières peuvent monter vite. Sans contour, le risque
+  n’est pas nul : une très forte pluie suffit, même sur un sol moins humide. De
+  1958 à 2026, 84 % des crues connues des stations du département avaient un
+  sol à 1 ou plus la veille, contre un jour d’hiver sur cinq. C’est un repère
+  de lecture, pas une vigilance.
+- En hiver, la carte est souvent presque toute de la même couleur, et des
+  communes voisines partagent le même carré.
+- **Un seul indice** : le Bulletin et la couche « Sols » de la Carte prennent le
+  même, à la ville de chacun des cinq secteurs.
 
 ### 3.10 Webcams
 
-Une carte d’une vingtaine de webcams publiques, de Trégastel à Lancieux. Un
+Une carte d’une vingtaine de webcams publiques, de Trégastel à Saint-Cast et Dinan. Un
 clic mène à la page de celui qui la diffuse. Le site ne garantit pas qu’elles
 marchent.
 
@@ -495,7 +547,8 @@ hauteur mesurée apparaît en 10 minutes au plus.
 | Bulletin Vigicrues | au moins vers 10 h et 16 h, plus souvent en crue |
 | Prévisions Vigicrues par station | seulement en période de crue |
 | Pluie tombée | chaque heure |
-| Météo et sols | plusieurs fois par jour |
+| Météo | plusieurs fois par jour |
+| Humidité des sols | une fois par jour, vers 9 h, pour la veille |
 | Prévision 48 h | une fois par jour, vers 8 h 15 (9 h 15 l’été) ; avant, c’est celle de la veille, et c’est écrit |
 | Prévision heure par heure des stations sans Vigicrues (expérimentale) | toutes les 15 min, depuis la dernière hauteur mesurée |
 | Repères de crue s1, s2, s3 | chaque lundi |
@@ -536,7 +589,7 @@ les visiteurs :
 | Hauteurs et débits (Hub’Eau) | 1 min 30 environ |
 | Vigilance, alertes pluie et crue soudaine | 3 min (texte du bulletin : 10 min) |
 | Bulletin Crues 22 | 2 min |
-| Pluie prévue, météo, humidité des sols | 1 heure, un peu après l’heure ronde (lecture partagée avec le connecteur Crues 22 et Ruissellement 22) |
+| Pluie prévue, météo | 1 heure, un peu après l’heure ronde (lecture partagée avec le connecteur Crues 22, Eau 22 et Ruissellement 22) ; carte Météo relue toutes les 15 min |
 | Pluie mesurée (Météo-France) | 5 min |
 | Prévisions Vigicrues par station | 5 à 10 min |
 | Prévision heure par heure des stations sans Vigicrues | 15 min (pluie prévue relue chaque heure) |
@@ -588,9 +641,12 @@ de téléphone tapés sont masqués. Les avis sont lus chaque semaine.
 
 - Une station en panne reste en panne sur le site ; les débits du jour sont
   provisoires.
-- **Marées** : recalées sur l’annuaire du Shom, à ± 10 min et ± 0,25 m près.
-  Les coefficients viennent d’api-maree.fr ; s’ils manquent, le site écrit
-  « non disponible » et ne calcule rien à la place.
+- **Marées** : heures, hauteurs et coefficients calculés par api-maree.fr, lus
+  par le connecteur Crues 22. Comparés à l’annuaire du Shom fin décembre 2026
+  à Perros-Guirec : 10 min d’écart au plus, pleines mers à 0,1 m près, basses
+  mers jusqu’à 0,4 m trop basses. En secours, modèle Open-Meteo Marine recalé
+  sur cet annuaire (± 10 min, ± 0,4 m). Si les coefficients manquent, le site
+  écrit « non disponible » et ne calcule rien à la place.
 - **Surcote** : modèle du Shom (un calcul par jour, environ 4 jours d’avance),
   lu en mer au plus près de chaque port ; à défaut, prévision du Shom à
   Saint-Quay-Portrieux, puis effet de la pression seule. Le niveau total du
@@ -657,9 +713,9 @@ site montre sa dernière lecture, datée.
 | [Vigicrues](https://www.vigicrues.gouv.fr) (SCHAPI, SPC Vilaine et côtiers bretons) | Vigilance, [bulletin local](https://www.vigicrues.gouv.fr/bulletin_local/8), prévisions par station, Vigicrues Flash (crues soudaines) |
 | [Hub’Eau](https://hubeau.eaufrance.fr) | Hauteurs et débits des 27 stations |
 | [Hydroportail](https://hydro.eaufrance.fr) | Crues de référence (s1, s2, s3) et fiche de chaque station ; historique des hauteurs depuis 2005, pour apprendre la prévision heure par heure |
-| Météo-France | APIC (pluies intenses) ; pluie mesurée par les pluviomètres (Licence Ouverte 2.0), par le connecteur Crues 22 ; pluie prévue utilisée par la prévision 48 h et la prévision heure par heure, et en secours d’Open-Meteo (« Données PNT ») ; historique horaire des pluviomètres (data.gouv.fr) |
-| [Open-Meteo](https://open-meteo.com) | Météo, humidité des sols, pression, niveau de la mer modélisé |
-| [api-maree.fr](https://api-maree.fr) | Coefficients de marée |
+| Météo-France | APIC (pluies intenses) ; pluie mesurée par les pluviomètres (Licence Ouverte 2.0), par le connecteur Crues 22 ; pluie prévue utilisée par la prévision 48 h et la prévision heure par heure, et en secours d’Open-Meteo (« Données PNT ») ; humidité des sols (modèle SIM2, data.gouv.fr), par le connecteur Crues 22 ; historique horaire des pluviomètres (data.gouv.fr) |
+| [Open-Meteo](https://open-meteo.com) | Transmet les prévisions de Météo-France (AROME, ARPEGE), puis celles de modèles plus larges au-delà de 4 jours environ : pluie et vent par commune, pression ; niveau de la mer modélisé, en secours des marées |
+| [api-maree.fr](https://api-maree.fr) | Heures et hauteurs des marées, coefficients (harmoniques Ifremer / PREVIMER), par le connecteur Crues 22 |
 | [Shom](https://www.data.gouv.fr/datasets/modele-hydrodynamique-2d-de-niveaux-deau-et-surcotes) — modèle de niveaux d’eau et surcotes (Licence Ouverte 2.0), par le connecteur Crues 22 | Surcote et niveau de la mer à chaque pleine mer ; à défaut, surcote prévue à Saint-Quay-Portrieux |
 | [RainViewer](https://www.rainviewer.com) | Radar de pluie |
 | IGN (Géoplateforme) | Fond de carte Plan IGN, relief RGE ALTI, BD TOPO, Admin Express |
@@ -668,12 +724,16 @@ site montre sa dernière lecture, datée.
 | FINESS, Annuaire de l’éducation, Géorisques | Établissements sensibles |
 | Exploitants des webcams | Images en direct, par un lien vers leur page |
 
-**Le connecteur Crues 22.** Une partie des données passe par le connecteur
+**Le connecteur Crues 22.** Presque toutes les données passent par le connecteur
 Crues 22 (`crues22-mcp-git.vercel.app`), un projet à part qui lit et met en
-forme les sources officielles : vigilance et alertes, établissements
+forme les sources : hauteurs et débits, météo, marées, vigilance et alertes,
+établissements
 sensibles, prévision 48 h, prévision heure par heure des stations sans
 Vigicrues et prévisions Vigicrues, surcote du Shom, pluie
-mesurée, repères de crue (recopiés chaque lundi).
+mesurée, humidité des sols par commune, repères de crue (recopiés chaque lundi). S’il ne
+répond pas, le site lit lui-même les hauteurs, la vigilance, le texte du
+bulletin et les prévisions Vigicrues, la météo et les marées. Le radar de
+pluie et les fonds de carte sont lus sans passer par lui.
 
 Ce connecteur peut aussi être ajouté à un assistant conversationnel qui
 accepte les connecteurs MCP (par exemple **Vibe**, de Mistral), à l’adresse
@@ -703,5 +763,8 @@ rester anonyme comme la loi le permet.
 
 Hébergeur : Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723,
 États-Unis.
+
+Ce site mesure sa fréquentation avec Vercel Web Analytics, de façon anonyme et
+sans cookie publicitaire.
 
 Pour toute remarque : bouton « Votre avis ».

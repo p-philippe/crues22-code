@@ -1,19 +1,24 @@
 /**
- * Pluie et sols : UNE lecture d'Open-Meteo par heure, partagée par Crues 22
- * (pages, bulletin, archive), son connecteur et Ruissellement 22
- * (/api/meteo-commun). Relue par la première demande après HH:05, au plus tard
- * par le passage horaire du site (/api/archive, vite.config.ts). Le connecteur
- * et Ruissellement 22 lisent Open-Meteo eux-mêmes si ce site ne répond pas.
+ * Pluie et vent : la lecture horaire du connecteur Crues 22
+ * (/commun/meteo.json), la même pour Crues 22, Ruissellement 22, Eau 22 et les
+ * outils du connecteur. Open-Meteo, choix automatique des modèles : AROME, puis
+ * ARPEGE (Météo-France), puis des modèles plus larges.
+ *
+ * Si le connecteur ne répond pas, ou si sa lecture a plus de 2 h, ce site lit
+ * Open-Meteo lui-même, avec les mêmes réglages.
  *
  * Secours des pages (carte, onglet Météo, bulletin) : si Open-Meteo ne répond
  * pas ou que sa dernière lecture a plus de 3 h, la pluie prévue vient de
  * Météo-France en direct (AROME puis ARPEGE), relevé publié par le connecteur
- * Crues 22 (/pluie-mf.json), avec sa source et l'heure de ses calculs.
- * /api/meteo-commun reste Open-Meteo seul : le connecteur a son propre secours.
+ * (/pluie-mf.json), avec sa source et l'heure de ses calculs.
+ * Sols : l'indice de Météo-France (SIM2) publié par le connecteur, le même que
+ * dans l'onglet Sols ; non lu, il reste vide.
+ * /api/meteo-commun redonne la lecture commune, sans ce secours.
  */
-import { METEO_ZONES, OPEN_METEO, SOIL_LAYERS } from "@/lib/crues/catalog";
+import { METEO_ZONES, OPEN_METEO } from "@/lib/crues/catalog";
 import {
   depuisRelecture,
+  lectureCommuneValable,
   paquetMeteo,
   secoursMeteoFrance,
   type MeteoCommune,
@@ -21,15 +26,21 @@ import {
   type OmUnix,
   type ReleveMf,
 } from "@/lib/crues/meteo-commune";
-import type { MeteoPack } from "@/lib/crues/types";
+import { solsSecteurs, URL_SOLS, type SolsCommunes } from "@/lib/crues/sols-carte";
+import { parisParts } from "@/lib/crues/time";
+import type { MeteoPack, SolSecteur } from "@/lib/crues/types";
 import { cached, fetchJson } from "./http";
 
-/** Point et modèle de Ruissellement 22 (site/lieu.json, site/api/ de ce dépôt). */
-const VILLE = { lat: 48.514, lon: -2.765, modele: "meteofrance_seamless" };
+/** Lecture commune du connecteur Crues 22. */
+const COMMUNE = process.env.CRUES22_METEO ?? "https://crues22-mcp-git.vercel.app/commun/meteo.json";
+/** Au-delà, la lecture du connecteur est tenue pour en panne : ce site lit Open-Meteo. */
+const COMMUNE_AGE_MAX_MS = 2 * 3600_000;
+/** Saint-Brieuc pour Ruissellement 22 : le point du secteur. */
+const VILLE = METEO_ZONES[0];
 /** Relevé du secours Météo-France, publié par le connecteur Crues 22. */
 const RELEVE_MF =
   process.env.CRUES22_PLUIE_MF ?? "https://crues22-mcp-git.vercel.app/pluie-mf.json";
-/** Au-delà, la dernière lecture d'Open-Meteo cède la place au secours (même règle que les sols). */
+/** Au-delà, la dernière lecture d'Open-Meteo cède la place au secours. */
 const SECOURS_APRES_MS = 3 * 3600_000;
 const CALCUL_AROME =
   "https://api.open-meteo.com/data/meteofrance_arome_france0025/static/meta.json";
@@ -64,10 +75,11 @@ async function lireZones(query: string): Promise<OmUnix[]> {
   return x;
 }
 
+const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const JOUR = 24 * 3600_000;
 const luLe = () => new Date().toISOString();
 
-// Trois lectures gardées à part : l'échec de l'une ne fait pas perdre les
+// Secours : deux lectures gardées à part : l'échec de l'une ne fait pas perdre les
 // autres, et elle garde sa dernière valeur (24 h au plus, datée), servie
 // d'emblée pendant la relecture en arrière-plan.
 const lirePrevision = () =>
@@ -80,12 +92,16 @@ const lirePrevision = () =>
     return { lu_le: luLe(), zones };
   }, JOUR);
 
-const lireSols = () =>
-  cached("meteo-commune-sols", depuisRelecture(), async () => {
-    const cles = SOIL_LAYERS.map((l) => l.key).join(",");
-    const zones = await lireZones(`hourly=${cles}&past_days=1&forecast_days=3`);
-    return { lu_le: luLe(), zones };
-  }, JOUR);
+/** Indice des sols de Météo-France, lu par le connecteur : une fois par jour, 10 min de cache suffisent. */
+const lireSols = async (now: number): Promise<SolSecteur[]> => {
+  try {
+    const s = await cached("sols-indice", 10 * 60_000, () => fetchJson<SolsCommunes>(URL_SOLS, 20_000), JOUR);
+    return solsSecteurs(s, parisParts(new Date(now)).date);
+  } catch (e) {
+    console.error("sols : connecteur non lu", message(e));
+    return [];
+  }
+};
 
 const lireVille = () =>
   cached("meteo-commune-ville", depuisRelecture(), async (): Promise<MeteoVille> => {
@@ -94,7 +110,7 @@ const lireVille = () =>
       fetchOm<OmUnix>(
         `${OPEN_METEO}?latitude=${VILLE.lat}&longitude=${VILLE.lon}` +
           "&hourly=rain,showers,precipitation,temperature_2m&past_days=14&forecast_days=4" +
-          `&timezone=Europe/Paris&timeformat=unixtime&models=${VILLE.modele}`,
+          `&timezone=Europe/Paris&timeformat=unixtime`,
       ),
       fetchJson<{ last_run_initialisation_time?: number }>(CALCUL_AROME, 4000).catch(() => null),
     ]);
@@ -106,21 +122,45 @@ const lireVille = () =>
     };
   }, JOUR);
 
+/** Lecture du connecteur, gardée 2 min ; après 5 min, la nouvelle est attendue. */
+const lireConnecteur = () =>
+  cached(
+    "meteo-connecteur",
+    120_000,
+    async (): Promise<MeteoCommune> => {
+      const c = await fetchJson<MeteoCommune>(COMMUNE, 20_000);
+      if (!lectureCommuneValable(c)) throw new Error("connecteur : lecture commune au format inattendu");
+      return c;
+    },
+    JOUR,
+    300_000,
+  );
+
 export async function loadMeteoCommune(): Promise<MeteoCommune> {
+  try {
+    const c = await lireConnecteur();
+    if (Date.now() - Date.parse(c.lu_le) < COMMUNE_AGE_MAX_MS) return { ...c, lecteur: "connecteur" };
+    console.error("météo commune : lecture du connecteur trop ancienne", c.lu_le);
+  } catch (e) {
+    console.error("météo commune : connecteur non lu", message(e));
+  }
+  return lireOpenMeteo();
+}
+
+/** Secours : ce site lit Open-Meteo lui-même. */
+async function lireOpenMeteo(): Promise<MeteoCommune> {
   const nonLue = (quoi: string) => (e: Error) => {
     console.error(`météo commune : ${quoi}`, e.message);
     return null;
   };
-  const [prevision, sols, ville] = await Promise.all([
+  const [prevision, ville] = await Promise.all([
     lirePrevision(),
-    lireSols().catch(nonLue("sols non lus")),
     lireVille().catch(nonLue("Saint-Brieuc non lu")),
   ]);
   return {
+    lecteur: "direct",
     lu_le: prevision.lu_le,
     meteo: prevision.zones,
-    sols: sols?.zones ?? [],
-    sols_lus_le: sols?.lu_le ?? null,
     ville,
   };
 }
@@ -129,31 +169,25 @@ export async function loadMeteoCommune(): Promise<MeteoCommune> {
 const lireReleveMf = () =>
   cached("meteo-secours-mf", 10 * 60_000, () => fetchJson<ReleveMf>(RELEVE_MF, 8000), JOUR);
 
-const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
-
 export async function loadMeteoPack(now = Date.now()): Promise<MeteoPack> {
+  const indices = lireSols(now);
   let commune: MeteoCommune | null = null;
   let pourquoi: string;
   try {
     commune = await loadMeteoCommune();
     const age = now - Date.parse(commune.lu_le);
-    // Sans sols de moins de 3 h, la page les relit elle-même (`fetchSols`).
-    if (age <= SECOURS_APRES_MS) return paquetMeteo(commune, now);
+    if (age <= SECOURS_APRES_MS) return paquetMeteo(commune, now, await indices);
     pourquoi = `dernière lecture d’Open-Meteo il y a ${Math.round(age / 3600_000)} h`;
   } catch (e) {
     pourquoi = `Open-Meteo indisponible (${message(e)})`;
   }
   try {
     const mf = secoursMeteoFrance(await lireReleveMf(), pourquoi, now);
-    const sols = commune ? { zones: commune.sols, lu_le: commune.sols_lus_le } : await lireSols().catch(() => null);
-    return paquetMeteo(
-      { ...mf, sols: sols?.zones ?? [], sols_lus_le: sols?.lu_le ?? null, ville: null },
-      now,
-    );
+    return paquetMeteo({ ...mf, ville: null }, now, await indices);
   } catch (e) {
     console.error("météo : secours Météo-France non lu", message(e));
     // Plutôt une lecture d'Open-Meteo ancienne (datée à l'écran) que rien.
-    if (commune) return paquetMeteo(commune, now);
-    return { source: "open-meteo", meteo: [], sols: [] };
+    if (commune) return paquetMeteo(commune, now, await indices);
+    return { source: "open-meteo", meteo: [], sols: await indices };
   }
 }

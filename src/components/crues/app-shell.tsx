@@ -12,7 +12,8 @@ import { AvisButton } from "./avis";
 import { LevelBadge } from "./badge";
 import { BulletinView } from "./bulletin-view";
 import { MapView } from "./map-view";
-import { MeteoView, SolsView } from "./meteo-view";
+import { MeteoCarteView } from "./meteo-carte-view";
+import { SolsCarteView } from "./sols-carte-view";
 import { MapOverlays } from "./overlays";
 import { PrevisionJ0View } from "./prevision-j0-view";
 import { StationSheet } from "./station-sheet";
@@ -38,7 +39,7 @@ const SNAPSHOT_OLD_MS = 7 * 60_000;
 
 /**
  * Zone défilante d'un onglet : atteignable au clavier (flèches, page suivante)
- * même quand elle ne contient aucun élément focalisable (onglet Sols).
+ * même quand elle ne contient aucun élément focalisable (onglet Notice, par exemple).
  */
 const SCROLL_REGION = {
   role: "region",
@@ -508,13 +509,13 @@ export function AppShell() {
           </div>
         )}
         {tab === "meteo" && (
-          <div {...SCROLL_REGION} aria-label="Météo">
-            <MeteoView />
+          <div className="absolute inset-0" role="region" aria-label="Météo">
+            <MeteoCarteView />
           </div>
         )}
         {tab === "sols" && (
-          <div {...SCROLL_REGION} aria-label="Sols">
-            <SolsView />
+          <div className="absolute inset-0" role="region" aria-label="Sols">
+            <SolsCarteView />
           </div>
         )}
         {tab === "webcams" && (

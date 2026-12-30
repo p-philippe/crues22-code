@@ -44,8 +44,8 @@ montre l’effet heure par heure.
 
 ## Vérifications à chaque modification
 
-`.github/workflows/verifications.yml` tourne sur chaque pull request et chaque
-publication sur `main` : types (`npm run typecheck`), lint (`npm run lint`),
+`.github/workflows/verifications.yml` tourne sur chaque pull request (pas une
+seconde fois après la fusion) : types (`npm run typecheck`), lint (`npm run lint`),
 tests (`npm test`) et construction (`npm run build`). Un échec se voit sur la
 pull request avant la fusion.
 
@@ -73,8 +73,8 @@ niveau de la mer et les bulletins du SPC. Pour le refaire depuis les sources :
 ## Sonde du site
 
 `scripts/sonde.mjs` lit le site en ligne comme un visiteur ; la tâche GitHub
-`.github/workflows/sonde.yml` la lance **toutes les 6 heures** (sonde légère)
-et **une fois par jour** (sonde complète). Règles dans `scripts/sonde-regles.mjs`,
+`.github/workflows/sonde.yml` la lance **toutes les 6 heures** : sonde légère,
+sauf à 03 h 47 UTC, sonde complète (qui comprend la légère). Règles dans `scripts/sonde-regles.mjs`,
 testées par `scripts/sonde.test.mjs`.
 
 - Sonde légère : les API (`hydro`, `vigilance`, `situation`, `prevision-j0`,
@@ -230,15 +230,16 @@ dans le `localStorage` du navigateur (`v22-journal`).
 | --- | --- |
 | `/api/hydro` | Hub’Eau `observations_tr` (H + Q), par paquets de 4 stations ; tracés et niveaux `InfoVigiCru.geojson`. Dernière lecture valide resservie (`stale`) si Hub’Eau ne répond pas ; cache CDN 1 min + 15 min périmé |
 | `/api/vigilance` | Connecteur MCP Crues 22 (`get_summary`) : niveaux officiels, heure du bulletin, APIC, Vigicrues Flash ; phrase du bulletin du SPC (`bulletin_local/8`) |
-| `/api/meteo-pack` | Open-Meteo (Saint-Brieuc, Lannion, Guingamp, Loudéac, Dinan) ; sols par tranche 0–1, 1–3, 3–9, 9–27, 27–81 cm, tranche absente = n.d. |
-| `/api/meteo-commun` | Pluie et sols lus **une fois par heure** (après HH:05) pour Crues 22, le connecteur et Ruissellement 22 : même lecture d’Open-Meteo que `meteo-pack`, brute, plus le point de Saint-Brieuc de Ruissellement 22 (`src/lib/server/meteo.server.ts`). Ces deux services lisent Open-Meteo eux-mêmes si elle manque ou date de plus de 2 h |
+| `/api/meteo-pack` | Open-Meteo (Saint-Brieuc, Lannion, Guingamp, Loudéac, Dinan) ; `sols` : indice de Météo-France (SIM2) à ces villes, par le connecteur, vide si non lu |
+| `/api/meteo-commun` | Lecture commune de la météo, faite **une fois par heure** par le connecteur (`/commun/meteo.json`, dès HH:05) et la même pour Crues 22, Eau 22 et Ruissellement 22 ; `src/lib/server/meteo.server.ts` lit Open-Meteo lui-même si elle manque ou date de plus de 2 h |
+| Carte Météo (navigateur) | Lue par la page chez le connecteur Crues 22, sans passer par le site : `/commun/pluie-communes.json` (pluie de chaque heure aux points des communes, la même lecture qu’Eau 22), `/commun/vent-communes.json` (vent et rafales aux mêmes points) ; secours `/pluie-mf.json` (Météo-France, pluie seule) si la lecture manque ou a plus de 3 h. Contours et point de chaque commune : `public/meteo/communes.json` (`scripts/communes-meteo.py`, IGN ADMIN EXPRESS par geo.api.gouv.fr, points d’Eau 22). Règles : `src/lib/crues/meteo-carte.ts` |
 | `/api/pluie-mesuree` | Connecteur MCP Crues 22 (`get_meteo`, champ `pluie_mesuree`) : pluie tombée en 1 h, 6 h et 24 h aux 14 pluviomètres de Météo-France (API Package Observations). Heures manquantes = cumul minimum, poste muet sans valeur. Cache 5 min, repli daté de 3 h au plus. La clé Météo-France est sur le connecteur, pas sur le site |
 | `/api/previsions` | Vigicrues / SCHAPI (souvent vide hors crue) |
 | `/api/prevision-j0` | Onglet « Prévision 48 h » : connecteur Crues 22 (`get_prevision`, résumé puis les 27 stations), prévision EXPÉRIMENTALE émise chaque matin pour demain et après-demain (probabilité de dépasser le Q99, débit attendu, hauteur attendue à l’échelle située par rapport à s1/s2/s3, facteurs réunis, embouchures, évaluation) et, pour chaque station, la prévision officielle Vigicrues lue par le connecteur. Cache 30 min (3 min le matin, tant que la prévision du jour n’est pas arrivée), resservi jusqu’à 24 h si le connecteur ne répond pas |
-| `/api/coefficient` | Pleines et basses mers à Perros-Guirec, Open-Meteo Marine recalé sur l’annuaire SHOM (heures + 39 min, cote = niveau du modèle + 6,00 m ; ± 10 min, ± 0,25 m). Coefficients lus sur api-maree.fr (port `perros-guirec`, clé gratuite dans la variable d’environnement Vercel `API_MAREE_KEY`), jamais calculés : sans clé ou sans réponse, « non disponible ». Voir `src/lib/crues/tide-coeff.ts` |
+| `/api/coefficient` | Pleines et basses mers à Perros-Guirec et coefficients, lus par le connecteur (`/commun/marees.json`, api-maree.fr) : les mêmes que `get_marees`. Secours : Open-Meteo Marine recalé sur l’annuaire SHOM (heures + 3 min, cote = niveau du modèle + 6,00 m ; ± 10 min, ± 0,4 m) et coefficients lus ici sur api-maree.fr (`API_MAREE_KEY`), jamais calculés. Voir `src/lib/crues/tide-coeff.ts` |
 | `/api/bulletin` | Bulletin (même source que `/api/vigilance`) |
 | `/ppr/zones.json` | Fichier statique : zones d’aléa des 11 PPR inondation (faible à très fort, phénomène), lu par le bouton « Zones PPR » de la carte. Refait par `python3 scripts/ppr-zones.py` (GéoBretagne et Géo-IDE) |
-| `/api/situation` | Bulletin Crues 22 (onglet « Bulletin ») : court, il ne répète pas la carte. Points sensibles maintenant (vigilance au-dessus du vert, APIC, Flash, station au-dessus de S1 ou à moins de 30 cm, S1 atteint sous 12 h au rythme actuel, montée de 5 cm/h, prévision Vigicrues), avec les établissements sensibles en zone inondable du périmètre (connecteur Crues 22, `get_enjeux_sensibles`), évolutions à surveiller d’ici 72 h (pluie journalière sur sol très humide, forte pluie, cumul sur 3 jours, pleine mer avec grande marée, surcote (prévue par le Shom, lue dans `get_marees` du connecteur ; à défaut, estimée par la pression) ou vent de mer, avec les PPR de submersion marine et leurs établissements en zone ; creusement) et ce qui n’est pas vu. Repères dans `SEUILS` (`src/lib/crues/bulletin.mjs`), rien d’écrit qui ne soit lu |
+| `/api/situation` | Bulletin Crues 22 (onglet « Bulletin ») : court, il ne répète pas la carte. Points sensibles maintenant (vigilance au-dessus du vert, APIC, Flash, station au-dessus de S1 ou à moins de 30 cm, S1 atteint sous 12 h au rythme actuel, montée de 5 cm/h, prévision Vigicrues), avec les établissements sensibles en zone inondable du périmètre (connecteur Crues 22, `get_enjeux_sensibles`), évolutions à surveiller d’ici 72 h (pluie journalière sur sol plein, forte pluie, cumul sur 3 jours, pleine mer avec grande marée, surcote (prévue par le Shom, lue dans `get_marees` du connecteur ; à défaut, estimée par la pression) ou vent de mer, avec les PPR de submersion marine et leurs établissements en zone ; creusement) et ce qui n’est pas vu. Repères dans `SEUILS` (`src/lib/crues/bulletin.mjs`), rien d’écrit qui ne soit lu |
 
 Heures prévues : chaque écran dit quand ses données seront relues ou
 renouvelées (`src/lib/crues/horaires.ts`, testé par `horaires.test.mjs`). Le
@@ -285,16 +286,15 @@ des données : [NOTICE.md](NOTICE.md).
 L’annuaire du SHOM n’est pas en accès libre (son service de prédiction demande
 un abonnement payant).
 
-**Heures et hauteurs** : le site lit le modèle Open-Meteo Marine et le recale.
-Contrôle du 30 novembre au 6 décembre 2026, contre l’annuaire SHOM publié par
-maree.info (Perros-Guirec) :
+**Heures et hauteurs** : lues sur api-maree.fr par le connecteur. Contrôle du
+29 décembre 2026 contre l’annuaire SHOM publié par maree.info (Perros-Guirec) :
+10 min d’écart au plus, pleines mers à 0,1 m près, basses mers jusqu’à 0,4 m
+trop basses.
 
-| Grandeur | Écart constaté | Affiché |
-| --- | --- | --- |
-| Heure des pleines et basses mers (27) | modèle en avance de 31 à 48 min (39 en moyenne) | + 39 min, ± 10 min |
-| Cote | niveau du modèle + 6,00 m, résidu ≤ 0,24 m | ≈, ± 0,25 m |
-
-Un recalage refait à une autre saison pourrait changer ces chiffres.
+Secours, modèle Open-Meteo Marine recalé (26 pleines et basses mers du
+29/12/2026 au 04/01/2027) : modèle en avance de 3 min (− 4 à + 9), cote = niveau
+du modèle + 6,00 m, ± 0,4 m hors tempête. Début décembre l’avance était de
+39 min ; Open-Meteo a changé depuis : un recalage est à revérifier avant usage.
 
 **Coefficients** : lus sur api-maree.fr (coefficients du jour, rattachés dans
 l’ordre aux pleines mers affichées), aucun calcul sur le site. Contrôle contre

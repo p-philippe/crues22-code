@@ -2,7 +2,6 @@ import {
   HARBORS,
   METEO_ZONES,
   OPEN_METEO,
-  SOIL_LAYERS,
   STATION_BY_CODE,
 } from "./catalog";
 import type {
@@ -14,15 +13,14 @@ import type {
   ModelPack,
   PluieMesureePack,
   PrevisionsPack,
-  SoilPackItem,
+  SolSecteur,
   Station,
   SurcotePack,
   TidePack,
   VigiLevel,
   Vigilance,
 } from "./types";
-import { soilAt } from "./soil";
-import { parisHourIso, parisParts, soilsCurrent, SOIL_MAX_AGE_H } from "./time";
+import { parisHourIso, parisParts } from "./time";
 
 async function getJson<T>(url: string, timeoutMs = 18000): Promise<T | null> {
   const ctrl = new AbortController();
@@ -261,36 +259,9 @@ async function meteoDirecte(): Promise<MeteoLue> {
   return { meteo, at: new Date().toISOString(), secours: null };
 }
 
-/**
- * Humidité des sols à l'heure `nowIso` (Paris). Le paquet du serveur n'est
- * repris que si ses valeurs ont moins de 3 h ; sinon (cache resservi pendant
- * la nuit, par exemple) on relit Open-Meteo en direct, et en cas d'échec on
- * ne montre rien plutôt qu'une valeur de la veille.
- */
-export async function fetchSols(nowIso: string): Promise<SoilPackItem[]> {
-  const pack = await meteoPack();
-  if (pack?.sols?.length && soilsCurrent(pack.sols, nowIso)) return pack.sols;
-  const rows = await openMeteoZones(
-    `hourly=${SOIL_LAYERS.map((l) => l.key).join(",")}&timezone=Europe/Paris&past_days=1&forecast_days=3`,
-  ).catch((e: Error) => {
-    if (pack?.sols?.length) {
-      throw new Error(`valeurs du serveur de plus de ${SOIL_MAX_AGE_H} h écartées, et ${e.message.charAt(0).toLowerCase()}${e.message.slice(1)}`);
-    }
-    throw e;
-  });
-  return METEO_ZONES.map((z, i) => {
-    const hourly = rows[i]?.hourly ?? { time: [] };
-    const time = (hourly.time as string[]) ?? [];
-    let idx = time.findIndex((t) => t >= nowIso);
-    if (idx < 0) idx = Math.max(0, time.length - 1);
-    return {
-      id: z.id,
-      name: z.name,
-      zone: z.zone,
-      rivers: z.rivers,
-      ...soilAt(hourly, idx),
-    };
-  });
+/** Indice des sols de Météo-France à la ville de chaque secteur ; vide s'il n'a pas été lu. */
+export async function fetchSols(): Promise<SolSecteur[]> {
+  return (await meteoPack())?.sols ?? [];
 }
 
 export async function fetchTides(): Promise<TidePack> {

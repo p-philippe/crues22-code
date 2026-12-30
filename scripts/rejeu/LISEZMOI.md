@@ -40,7 +40,7 @@ pas pu lire.
 | Hauteurs, tendance 3 h | Hydroportail, données brutes | Hub'Eau ne garde qu'un mois ; données brutes, proches du temps réel |
 | Vigilance, phrase du SPC | Bulletins du SPC archivés (`vigilance.json`, transcrits des PDF) | Pas d'archive Vigicrues : hors des créneaux d'un bulletin connu, « vigilance non lue » |
 | Pluie, pression, vent à 72 h | Open-Meteo *previous runs* : J = run du jour, J+1 = run de la veille… | Approchée au jour près, pas à l'heure du run |
-| Humidité du sol | Open-Meteo *historical forecast* à l'heure T | — |
+| Humidité du sol | Indice SIM2 de Météo-France (data.gouv.fr), publié la veille | Suppose une publication chaque jour vers 8 h UTC |
 | Marées | Open-Meteo Marine recalé comme le site | Coefficients : seulement ceux cités par le SPC (pas de clé api-maree.fr ici) |
 | APIC, Vigicrues Flash | aucune archive | « non lues » |
 | Prévisions Vigicrues | aucune archive | lignes « prévision proche de S1 » non testables |

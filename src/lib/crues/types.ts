@@ -53,12 +53,6 @@ export type Webcam = {
   lon: number;
 };
 
-export type SoilLayer = {
-  key: string;
-  label: string;
-  weight: number;
-};
-
 export type Observation = {
   heightMm: number | null;
   heightM: number | null;
@@ -101,6 +95,8 @@ export type HydroSnapshot = {
   troncons: Troncon[];
   connected: number;
   fetchedAt: string;
+  /** Qui a lu Hub'Eau ; contrôlé chaque jour par le connecteur. */
+  lecteur?: LecteurMeteo;
   /** Hub'Eau n'a pas répondu : dernière lecture valide resservie. */
   stale?: boolean;
   /** Ce qui a manqué pendant la lecture (paquets Hub'Eau, InfoVigiCru…). */
@@ -161,27 +157,6 @@ export type MeteoPackItem = {
   rain24h: number;
 };
 
-export type SoilLayerValue = {
-  key: string;
-  label: string;
-  /** Humidité volumique (m³/m³) ; null = non disponible. */
-  theta: number | null;
-  /** Indice de saturation de la tranche (0–100 %) ; null = non disponible. */
-  index: number | null;
-};
-
-export type SoilPackItem = {
-  id: string;
-  name: string;
-  zone: string;
-  rivers: string[];
-  layers: SoilLayerValue[];
-  /** Indice pondéré des 5 tranches ; null si une tranche manque. */
-  composite: number | null;
-  /** Heure de la valeur (Paris). */
-  at: string | null;
-};
-
 /** Pluie prévue prise chez Météo-France en direct parce qu'Open-Meteo ne répond pas. */
 export type SecoursMeteo = {
   source: string;
@@ -194,13 +169,22 @@ export type SecoursMeteo = {
   pourquoi: string;
 };
 
+/** Qui a lu la source : le connecteur Crues 22, ou ce site lui-même (secours). */
+export type LecteurMeteo = "connecteur" | "direct";
+
+/** Dernier indice des sols de Météo-France (SIM2) à la ville d'un secteur ; `jour` : AAAA-MM-JJ. */
+export type SolSecteur = { id: string; v: number | null; jour: string | null };
+
 export type MeteoPack = {
   /** "open-meteo", ou "meteo-france-secours" (pluie seule, voir `secours`). */
   source: string;
   /** Heure de lecture de la prévision (ISO) : la même lecture sert la carte, l'onglet Météo et le bulletin. */
   fetchedAt?: string;
+  /** Absent quand la pluie vient du secours Météo-France. Lu par le contrôle quotidien du connecteur. */
+  lecteur?: LecteurMeteo;
   meteo: MeteoPackItem[];
-  sols: SoilPackItem[];
+  /** Indice des sols Météo-France à la ville de chaque secteur ; vide s'il n'a pas été lu. */
+  sols: SolSecteur[];
   secours?: SecoursMeteo;
 };
 
@@ -224,6 +208,8 @@ export type PrevisionsPack = {
   /** Stations habituellement prévues du 22 (interrogées) et stations lues. */
   attendues?: number;
   lues?: number;
+  /** Qui a lu Vigicrues ; contrôlé chaque jour par le connecteur. */
+  lecteur?: LecteurMeteo;
   stations: Record<string, StationForecast>;
 };
 
