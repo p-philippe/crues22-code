@@ -5,6 +5,8 @@ import {
   carteSecours,
   couleur,
   directionTexte,
+  fleches,
+  rafaleDuPoint,
   rafalesParJour,
   resume,
   valeur,
@@ -61,7 +63,7 @@ test("jours de Paris : aujourd'hui d'abord, heures de 0 h à 23 h, cumul et cumu
   assert.equal(valeur(c, "22278", 1), 48);
   const r = resume(c, communes, 0)!;
   assert.equal(r.moyenne, 25.2);
-  assert.deepEqual(r.max, { n: "Saint-Brieuc", mm: 48 });
+  assert.deepEqual(r.max, { n: "Saint-Brieuc", v: 48 });
   // Une commune entre 1 et 5 mm, une au-delà de 40 mm : la case du jour le montre.
   assert.deepEqual(r.parTranche, [0, 1, 0, 0, 0, 1]);
   assert.equal(r.sansValeur, 0);
@@ -133,4 +135,36 @@ test("secours Météo-France : pluie seule, jours complets seulement, refus sans
     /sans les points des communes/,
   );
   assert.throws(() => carteSecours(releve, communes, "x", NOW + 20 * 3600000), /trop ancien/);
+});
+
+test("carte du vent : rafale la plus forte du jour, tranches de 20 km/h, pas de cumul, flèches", () => {
+  const c = carteOpenMeteo(lecture(), vent(), communes, NOW);
+  assert.equal(valeur(c, "22001", 0, "vent"), 40);
+  assert.equal(valeur(c, "22001", 1, "vent"), 95);
+  assert.equal(valeur(c, "22001", "4j", "vent"), null, "le vent ne s'additionne pas");
+  const r = resume(c, communes, 1, "vent")!;
+  assert.deepEqual(r.max, { n: "Allineuc", v: 95 });
+  // 95 km/h : tranche « 80 à 100 » (rang 3) pour les deux communes.
+  assert.deepEqual(r.parTranche, [0, 0, 0, 2, 0, 0]);
+  assert.equal(couleur(39, 0, "vent"), "#eef3f1");
+  assert.equal(couleur(40, 0, "vent"), "#c6e6da", "une borne va dans la tranche du dessus");
+  assert.equal(couleur(125, 0, "vent"), "#3d0b4f");
+  assert.equal(couleur(null, 0, "vent"), "#b9c0c7");
+  // Une flèche par point utilisé (Saint-Brieuc prend le point 2) ; vent d'ouest → vers l'est.
+  const f = fleches(c, 1);
+  assert.equal(f.length, 2);
+  assert.deepEqual(f[0], { p: [48.3, -2.9], vers: 90, kmh: 95 });
+});
+
+test("carte du vent : heure manquante = jour sans valeur ; secours sans vent = rien", () => {
+  const trou = vent();
+  trou.rafales[0][24 + 3] = null;
+  const c = carteOpenMeteo(lecture(), trou, communes, NOW);
+  assert.equal(rafaleDuPoint(c, 0, 1), null, "la rafale manquante a pu être la plus forte");
+  assert.equal(valeur(c, "22001", 1, "vent"), null);
+  assert.equal(valeur(c, "22001", 0, "vent"), 40);
+  const sans = carteOpenMeteo(lecture(), null, communes, NOW);
+  assert.equal(valeur(sans, "22001", 0, "vent"), null);
+  assert.deepEqual(fleches(sans, 0), []);
+  assert.equal(resume(sans, communes, 0, "vent"), null);
 });

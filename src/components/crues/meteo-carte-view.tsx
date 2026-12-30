@@ -1,7 +1,9 @@
 /**
  * Onglet Météo : carte des communes coloriée par la pluie prévue (un jour au
- * choix ou le cumul des 4 jours), comme la carte d'Eau 22. Un clic sur une
- * commune ouvre la pluie de chaque heure et le vent prévus à cet endroit.
+ * choix ou le cumul des 4 jours), comme la carte d'Eau 22, ou, au bouton
+ * « Vent », par la rafale la plus forte du jour, avec des flèches pour le sens
+ * du vent. Un clic sur une commune ouvre la pluie de chaque heure et le vent
+ * prévus à cet endroit.
  * Données et règles : src/lib/crues/meteo-carte.ts.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -13,8 +15,11 @@ import {
   classes,
   couleur,
   directionTexte,
+  fleches,
+  rafaleDuPoint,
   rafalesParJour,
   resume,
+  texteClair,
   valeur,
   JOURS,
   SANS_VALEUR,
@@ -22,6 +27,7 @@ import {
   type CarteMeteo,
   type Choix,
   type CommuneMeteo,
+  type Mesure,
 } from "@/lib/crues/meteo-carte";
 import { json, lireCarte } from "@/lib/crues/meteo-lecture";
 import { derniereMesure, pluieAncienne } from "@/lib/crues/pluie-mesuree";
@@ -51,6 +57,15 @@ const jourCourt = (date: string) =>
 
 const heureTexte = (h: string) => `${Number(h.slice(11, 13))} h`;
 
+const kmh = (v: number | null) => (v == null ? "n.d." : `${Math.round(v)} km/h`);
+const unite = (m: Mesure) => (m === "vent" ? "km/h" : "mm");
+const texte = (v: number | null, m: Mesure) => (m === "vent" ? kmh(v) : mm(v));
+
+/** Flèche du vent (pointe vers le haut = vers le nord), tournée dans le sens où va le vent. */
+const svgFleche = (vers: number, taille = 18) =>
+  `<svg width="${taille}" height="${taille}" viewBox="0 0 20 20" style="transform:rotate(${vers}deg)" aria-hidden="true">` +
+  `<path d="M10 1.5 L15.5 10 L11.6 9.2 L11.6 18.5 L8.4 18.5 L8.4 9.2 L4.5 10 Z" fill="#0d1b2a" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+
 /**
  * Part des communes dans chaque tranche de couleur, de la moins à la plus
  * arrosée : la case d'un jour dit d'un coup d'œil à quoi s'attendre.
@@ -58,17 +73,19 @@ const heureTexte = (h: string) => `${Number(h.slice(11, 13))} h`;
 function Repartition({
   r,
   choix,
+  mesure,
 }: {
   r: { parTranche: number[]; sansValeur: number };
   choix: Choix;
+  mesure: Mesure;
 }) {
   const total = r.parTranche.reduce((a, x) => a + x, 0) + r.sansValeur;
-  const t = classes(choix);
+  const t = classes(choix, mesure);
   const parts = [
     ...r.parTranche.map((n, i) => ({ n, hex: t[i].hex, label: t[i].label })),
     { n: r.sansValeur, hex: SANS_VALEUR, label: "non lue" },
   ].filter((x) => x.n > 0);
-  const texte = parts.map((x) => `${x.n} commune${x.n > 1 ? "s" : ""} ${x.label === "non lue" ? "sans valeur" : `à ${x.label} mm`}`).join(", ");
+  const texte = parts.map((x) => `${x.n} commune${x.n > 1 ? "s" : ""} ${x.label === "non lue" ? "sans valeur" : `à ${x.label} ${unite(mesure)}`}`).join(", ");
   return (
     <span className="mt-1 flex h-2.5 w-full min-w-24 overflow-hidden rounded-full ring-1 ring-black/15" role="img" aria-label={texte} title={texte}>
       {parts.map((x) => (
@@ -78,16 +95,18 @@ function Repartition({
   );
 }
 
-function Legende({ choix }: { choix: Choix }) {
+function Legende({ choix, mesure }: { choix: Choix; mesure: Mesure }) {
   return (
     <div>
       <div className="text-xs text-muted">
-        {choix === "4j"
-          ? "Échelle du cumul sur 4 jours (celle d’Eau 22), en mm"
-          : "Échelle d’une journée, en mm"}
+        {mesure === "vent"
+          ? "Rafale la plus forte du jour, en km/h"
+          : choix === "4j"
+            ? "Échelle du cumul sur 4 jours (celle d’Eau 22), en mm"
+            : "Échelle d’une journée, en mm"}
       </div>
       <ul className="mt-1 flex flex-wrap gap-x-2.5 gap-y-1 text-xs text-fg">
-        {classes(choix).map((c) => (
+        {classes(choix, mesure).map((c) => (
           <li key={c.label} className="flex items-center gap-1">
             <span className="inline-block size-3 rounded-[3px] border border-black/15" style={{ background: c.hex }} />
             {c.label}
@@ -98,6 +117,15 @@ function Legende({ choix }: { choix: Choix }) {
           non lue
         </li>
       </ul>
+      {mesure === "vent" && (
+        <>
+          <p className="mt-1 flex items-center gap-1 text-xs text-fg">
+            <span className="inline-flex size-4 items-center justify-center" dangerouslySetInnerHTML={{ __html: svgFleche(90, 14) }} />
+            sens du vent à l’heure de cette rafale (ici, vent d’ouest)
+          </p>
+          <p className="mt-0.5 text-xs text-muted">Pas une vigilance : pour le vent, celle de Météo-France fait foi.</p>
+        </>
+      )}
     </div>
   );
 }
@@ -173,11 +201,13 @@ function FicheCommune({
   commune,
   carte,
   choix,
+  mesure,
   fermer,
 }: {
   commune: CommuneMeteo;
   carte: CarteMeteo;
   choix: Choix;
+  mesure: Mesure;
   fermer: () => void;
 }) {
   const n = carte.pointDe[commune.c];
@@ -206,6 +236,64 @@ function FicheCommune({
     : [];
   const ventMax = Math.max(20, ...vent.map((x) => x.hi ?? x.y));
   const ventTrous = v ? v.vent.filter((x) => x == null).length : 0;
+  const rafaleChoisie = mesure === "vent" && choix !== "4j" ? rafaleDuPoint(carte, n, choix) : null;
+  const pluieBloc = (
+    <>
+      <h3 className="mt-3 text-xs font-medium text-muted">Pluie prévue, heure par heure (mm)</h3>
+      <BarChart
+        height={96}
+        data={barres}
+        format={(y) => `${fr(y, 1)} mm`}
+        label={`Pluie prévue heure par heure à ${commune.n}, sur 4 jours`}
+      />
+      <p className="text-xs text-muted">
+        En pâle : heures déjà passées.
+        {trous ? ` ${trous} heure(s) non lue(s) : comptées comme inconnues, pas comme sèches.` : ""}
+      </p>
+    </>
+  );
+  const ventBloc = (
+    <>
+      <h3 className="mt-3 text-xs font-medium text-muted">Vent prévu (km/h) : vent moyen (trait) et rafales (aire)</h3>
+      {v ? (
+        <>
+          <LineChart
+            height={120}
+            data={vent}
+            yMax={Math.ceil(ventMax / 20) * 20}
+            format={(y) => `${Math.round(y)}`}
+            color="#17324d"
+            bandFill="rgb(31 106 165 / 0.18)"
+            label={`Vent prévu à ${commune.n}, sur 4 jours`}
+          />
+          {ventTrous > 0 && (
+            <p className="text-xs text-warn">{ventTrous} heure(s) sans vent lu, tracées à zéro : valeur inconnue, pas un calme.</p>
+          )}
+          <ul className="mt-1 space-y-0.5 text-xs text-fg">
+            {rafales?.map((r, k) =>
+              r ? (
+                <li key={carte.jours[k]}>
+                  <span className="text-muted">{nomJour(carte.jours[k], k, true)} :</span> rafales jusqu’à{" "}
+                  <strong className="tabular-nums">{r.kmh} km/h</strong> vers {heureTexte(r.heure)}
+                  {directionTexte(r.dir) ? `, vent ${directionTexte(r.dir)}` : ""}
+                </li>
+              ) : (
+                <li key={carte.jours[k]} className="text-muted">
+                  {nomJour(carte.jours[k], k, true)} : vent non lu
+                </li>
+              ),
+            )}
+          </ul>
+        </>
+      ) : (
+        <p className="text-xs text-muted">
+          {carte.source === "meteo-france-secours"
+            ? "Vent non disponible : le secours Météo-France ne donne que la pluie."
+            : "Vent non lu pour l’instant."}
+        </p>
+      )}
+    </>
+  );
   return (
     <section
       aria-label={`Prévision à ${commune.n}`}
@@ -214,10 +302,25 @@ function FicheCommune({
       <header className="flex items-start justify-between gap-2 border-b border-border px-4 py-2.5">
         <div>
           <h2 className="text-base font-semibold text-fg">{commune.n}</h2>
-          <p className="text-xs text-muted">
-            {choix === "4j" ? "Sur 4 jours" : nomJour(carte.jours[choix], choix, true)} :{" "}
-            <strong className="text-fg">{mm(valeur(carte, commune.c, choix))}</strong> de pluie prévue
-          </p>
+          {mesure === "vent" && choix !== "4j" ? (
+            <p className="text-xs text-muted">
+              {nomJour(carte.jours[choix], choix, true)} :{" "}
+              {rafaleChoisie ? (
+                <>
+                  rafales jusqu’à <strong className="text-fg">{kmh(rafaleChoisie.kmh)}</strong> vers{" "}
+                  {heureTexte(rafaleChoisie.heure)}
+                  {directionTexte(rafaleChoisie.dir) ? `, vent ${directionTexte(rafaleChoisie.dir)}` : ""}
+                </>
+              ) : (
+                "vent non lu"
+              )}
+            </p>
+          ) : (
+            <p className="text-xs text-muted">
+              {choix === "4j" ? "Sur 4 jours" : nomJour(carte.jours[choix], choix, true)} :{" "}
+              <strong className="text-fg">{mm(valeur(carte, commune.c, choix))}</strong> de pluie prévue
+            </p>
+          )}
         </div>
         <button
           type="button"
@@ -231,70 +334,26 @@ function FicheCommune({
       <div className="overflow-auto px-4 pb-3 pt-2">
         <ul className="flex flex-wrap gap-1.5 text-xs">
           {carte.jours.map((j, k) => {
-            const x = valeur(carte, commune.c, k);
+            const x = valeur(carte, commune.c, k, mesure);
             return (
               <li
                 key={j}
                 className="rounded-full border border-black/10 px-2 py-0.5 tabular-nums"
-                style={{ background: couleur(x, k), color: x != null && x >= 10 ? "#fff" : undefined }}
+                style={{ background: couleur(x, k, mesure), color: texteClair(x, k, mesure) ? "#fff" : undefined }}
               >
-                {jourCourt(j)} · {mm(x)}
+                {jourCourt(j)} · {texte(x, mesure)}
               </li>
             );
           })}
-          <li className="rounded-full border border-border px-2 py-0.5 font-medium tabular-nums text-fg">
-            4 jours · {mm(valeur(carte, commune.c, "4j"))}
-          </li>
+          {mesure === "pluie" && (
+            <li className="rounded-full border border-border px-2 py-0.5 font-medium tabular-nums text-fg">
+              4 jours · {mm(valeur(carte, commune.c, "4j"))}
+            </li>
+          )}
         </ul>
-        <h3 className="mt-3 text-xs font-medium text-muted">Pluie prévue, heure par heure (mm)</h3>
-        <BarChart
-          height={96}
-          data={barres}
-          format={(y) => `${fr(y, 1)} mm`}
-          label={`Pluie prévue heure par heure à ${commune.n}, sur 4 jours`}
-        />
-        <p className="text-xs text-muted">
-          En pâle : heures déjà passées.
-          {trous ? ` ${trous} heure(s) non lue(s) : comptées comme inconnues, pas comme sèches.` : ""}
-        </p>
-        <h3 className="mt-3 text-xs font-medium text-muted">Vent prévu (km/h) : vent moyen (trait) et rafales (aire)</h3>
-        {v ? (
-          <>
-            <LineChart
-              height={120}
-              data={vent}
-              yMax={Math.ceil(ventMax / 20) * 20}
-              format={(y) => `${Math.round(y)}`}
-              color="#17324d"
-              bandFill="rgb(31 106 165 / 0.18)"
-              label={`Vent prévu à ${commune.n}, sur 4 jours`}
-            />
-            {ventTrous > 0 && (
-              <p className="text-xs text-warn">{ventTrous} heure(s) sans vent lu, tracées à zéro : valeur inconnue, pas un calme.</p>
-            )}
-            <ul className="mt-1 space-y-0.5 text-xs text-fg">
-              {rafales?.map((r, k) =>
-                r ? (
-                  <li key={carte.jours[k]}>
-                    <span className="text-muted">{nomJour(carte.jours[k], k, true)} :</span> rafales jusqu’à{" "}
-                    <strong className="tabular-nums">{r.kmh} km/h</strong> vers {heureTexte(r.heure)}
-                    {directionTexte(r.dir) ? `, vent ${directionTexte(r.dir)}` : ""}
-                  </li>
-                ) : (
-                  <li key={carte.jours[k]} className="text-muted">
-                    {nomJour(carte.jours[k], k, true)} : vent non lu
-                  </li>
-                ),
-              )}
-            </ul>
-          </>
-        ) : (
-          <p className="text-xs text-muted">
-            {carte.source === "meteo-france-secours"
-              ? "Vent non disponible : le secours Météo-France ne donne que la pluie."
-              : "Vent non lu pour l’instant."}
-          </p>
-        )}
+        {mesure === "vent" && ventBloc}
+        {pluieBloc}
+        {mesure === "pluie" && ventBloc}
       </div>
     </section>
   );
@@ -306,14 +365,18 @@ export function MeteoCarteView() {
   const [carte, setCarte] = useState<CarteMeteo | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [choix, setChoix] = useState<Choix>(0);
+  // La carte s'ouvre toujours sur la pluie ; le vent est un complément.
+  const [mesure, setMesure] = useState<Mesure>("pluie");
   const [sel, setSel] = useState<string | null>(null);
   const [recherche, setRecherche] = useState("");
   const host = useRef<HTMLDivElement>(null);
   const mapRef = useRef<import("leaflet").Map | null>(null);
   const couche = useRef<import("leaflet").GeoJSON | null>(null);
+  const coucheFleches = useRef<import("leaflet").LayerGroup | null>(null);
+  const leaflet = useRef<typeof import("leaflet") | null>(null);
   const cadrage = useRef<(() => void) | null>(null);
-  const etat = useRef({ carte, choix, sel });
-  etat.current = { carte, choix, sel };
+  const etat = useRef({ carte, choix, sel, mesure });
+  etat.current = { carte, choix, sel, mesure };
 
   const liste = useMemo(() => communes?.features.map((f) => f.properties) ?? [], [communes]);
   const parCode = useMemo(() => new Map(liste.map((c) => [c.c, c])), [liste]);
@@ -371,12 +434,20 @@ export function MeteoCarteView() {
           const c = f.properties as CommuneMeteo;
           layer.on("click", () => setSel(c.c));
           layer.bindTooltip(() => {
-            const { carte, choix } = etat.current;
-            const v = carte ? valeur(carte, c.c, choix) : null;
-            return `<strong>${c.n}</strong><br>${carte ? mm(v) : "lecture…"}`;
+            const { carte, choix, mesure } = etat.current;
+            if (!carte) return `<strong>${c.n}</strong><br>lecture…`;
+            if (mesure === "vent" && choix !== "4j") {
+              const r = rafaleDuPoint(carte, carte.pointDe[c.c], choix);
+              const d = r ? directionTexte(r.dir) : null;
+              return `<strong>${c.n}</strong><br>${r ? `rafales jusqu’à ${kmh(r.kmh)} vers ${heureTexte(r.heure)}${d ? `, vent ${d}` : ""}` : "vent non lu"}`;
+            }
+            return `<strong>${c.n}</strong><br>${mm(valeur(carte, c.c, choix))}`;
           }, { sticky: true, direction: "top", offset: [0, -6] });
         },
       }).addTo(map);
+      // Flèches au-dessus des communes, sans prendre les clics.
+      coucheFleches.current = L.layerGroup().addTo(map);
+      leaflet.current = L;
       const cadrer = () => map.fitBounds(g.getBounds(), { padding: [12, 12] });
       map.invalidateSize();
       cadrer();
@@ -394,18 +465,19 @@ export function MeteoCarteView() {
       mapRef.current?.remove();
       mapRef.current = null;
       couche.current = null;
+      coucheFleches.current = null;
     };
   }, [communes]);
 
   function peindre() {
     const g = couche.current;
     if (!g) return;
-    const { carte, choix, sel } = etat.current;
+    const { carte, choix, sel, mesure } = etat.current;
     g.setStyle((f) => {
       const c = f?.properties as CommuneMeteo;
       const choisie = c.c === sel;
       return {
-        fillColor: carte ? couleur(valeur(carte, c.c, choix), choix) : SANS_VALEUR,
+        fillColor: carte ? couleur(valeur(carte, c.c, choix, mesure), choix, mesure) : SANS_VALEUR,
         weight: choisie ? 3 : 0.6,
         color: choisie ? "#0d1b2a" : "#5d6b78",
       };
@@ -417,8 +489,22 @@ export function MeteoCarteView() {
         }
       });
     }
+    const fl = coucheFleches.current;
+    const L = leaflet.current;
+    if (fl && L) {
+      fl.clearLayers();
+      if (carte && mesure === "vent" && choix !== "4j") {
+        for (const f of fleches(carte, choix)) {
+          L.marker(f.p, {
+            interactive: false,
+            keyboard: false,
+            icon: L.divIcon({ className: "", html: svgFleche(f.vers), iconSize: [18, 18], iconAnchor: [9, 9] }),
+          }).addTo(fl);
+        }
+      }
+    }
   }
-  useEffect(peindre, [carte, choix, sel]);
+  useEffect(peindre, [carte, choix, sel, mesure]);
 
   // La carte change de taille quand la fiche s'ouvre sur téléphone : Leaflet doit le savoir.
   useEffect(() => {
@@ -446,20 +532,48 @@ export function MeteoCarteView() {
   }
 
   const choisie = sel ? parCode.get(sel) : undefined;
-  const options: Choix[] = [...Array.from({ length: JOURS }, (_, k) => k), "4j"];
+  const options: Choix[] = [...Array.from({ length: JOURS }, (_, k) => k), ...(mesure === "pluie" ? ["4j" as const] : [])];
+  const ventIndisponible = mesure === "vent" && carte && !carte.vent;
+  function choisirMesure(m: Mesure) {
+    setMesure(m);
+    // Le vent ne s'additionne pas : pas de cumul sur 4 jours.
+    if (m === "vent" && choix === "4j") setChoix(0);
+  }
 
   return (
     <div className="absolute inset-0 flex flex-col md:flex-row">
       <aside className="shrink-0 border-b border-border bg-surface md:w-80 md:overflow-auto md:border-b-0 md:border-r">
         <div className="px-3 pt-2 md:px-4 md:pt-4">
-          <h2 className="hidden text-base font-semibold text-fg md:block">Pluie prévue par commune</h2>
+          <h2 className="hidden text-base font-semibold text-fg md:block">
+            {mesure === "vent" ? "Rafales prévues par commune" : "Pluie prévue par commune"}
+          </h2>
           <div
             role="radiogroup"
-            aria-label="Jour de pluie affiché"
+            aria-label="Carte affichée"
+            className="mb-2 inline-flex rounded-lg border border-border bg-surface-2 p-0.5 text-sm md:mt-2"
+          >
+            {(["pluie", "vent"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="radio"
+                aria-checked={mesure === m}
+                onClick={() => choisirMesure(m)}
+                className={`rounded-md px-3 py-1 font-medium ${
+                  mesure === m ? "bg-navy text-white shadow-sm" : "text-fg hover:bg-surface"
+                }`}
+              >
+                {m === "pluie" ? "Pluie" : "Vent"}
+              </button>
+            ))}
+          </div>
+          <div
+            role="radiogroup"
+            aria-label={mesure === "vent" ? "Jour de vent affiché" : "Jour de pluie affiché"}
             className="-mx-3 flex gap-1.5 overflow-x-auto px-3 pb-2 md:mx-0 md:mt-2 md:flex-col md:gap-1 md:overflow-visible md:px-0"
           >
             {options.map((o) => {
-              const r = carte && liste.length ? resume(carte, liste, o) : null;
+              const r = carte && liste.length ? resume(carte, liste, o, mesure) : null;
               const actif = o === choix;
               return (
                 <button
@@ -477,15 +591,21 @@ export function MeteoCarteView() {
                       {o === "4j" ? "Cumul 4 jours" : carte ? nomJour(carte.jours[o], o) : o === 0 ? "Aujourd’hui" : `J+${o}`}
                     </span>
                     <span className={`whitespace-nowrap text-xs tabular-nums ${actif ? "text-white/85" : "text-muted"}`}>
-                      {r ? `moy. ${mm(r.moyenne)}` : carte ? "n.d." : "…"}
+                      {r
+                        ? mesure === "vent"
+                          ? `jusqu’à ${kmh(r.max?.v ?? null)}`
+                          : `moy. ${mm(r.moyenne)}`
+                        : carte
+                          ? "n.d."
+                          : "…"}
                     </span>
                   </span>
                   {r?.max && (
                     <span className={`hidden truncate text-xs md:block ${actif ? "text-white/85" : "text-muted"}`}>
-                      jusqu’à {mm(r.max.mm)} à {r.max.n}
+                      {mesure === "vent" ? `rafales les plus fortes à ${r.max.n}` : `jusqu’à ${mm(r.max.v)} à ${r.max.n}`}
                     </span>
                   )}
-                  {r && <Repartition r={r} choix={o} />}
+                  {r && <Repartition r={r} choix={o} mesure={mesure} />}
                 </button>
               );
             })}
@@ -493,17 +613,17 @@ export function MeteoCarteView() {
         </div>
         {/* Téléphone : la légende reste visible sous les cases, elle change avec le choix. */}
         <div className="px-3 pb-2 md:hidden">
-          <Legende choix={choix} />
+          <Legende choix={choix} mesure={mesure} />
         </div>
         <div className="hidden space-y-3 px-4 pb-4 md:block">
-          <Legende choix={choix} />
-          <Explications carte={carte} erreur={erreur} />
+          <Legende choix={choix} mesure={mesure} />
+          <Explications carte={carte} erreur={erreur} mesure={mesure} />
           <PluieTombee pack={pluieMesuree} />
         </div>
       </aside>
 
       <div className="relative min-h-0 flex-1">
-        <div ref={host} className="absolute inset-0 z-0 bg-surface-2" aria-label="Carte de la pluie prévue par commune" />
+        <div ref={host} className="absolute inset-0 z-0 bg-surface-2" aria-label={mesure === "vent" ? "Carte des rafales prévues par commune" : "Carte de la pluie prévue par commune"} />
         <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex gap-2 p-2 md:p-3">
           <label className="pointer-events-auto">
             <span className="sr-only">Commune</span>
@@ -528,10 +648,20 @@ export function MeteoCarteView() {
             </p>
           </div>
         )}
+        {ventIndisponible && (
+          <div className="pointer-events-none absolute left-0 top-12 z-[500] p-2 md:top-14 md:px-3">
+            <p className="max-w-xs rounded-lg border border-dashed border-warn bg-surface/95 px-3 py-1.5 text-left text-sm text-fg shadow">
+              <strong className="text-warn">Carte du vent indisponible.</strong>{" "}
+              {carte?.source === "meteo-france-secours"
+                ? "Open-Meteo ne répond pas, et le secours Météo-France ne donne que la pluie."
+                : "Le vent n’a pas été lu pour l’instant."}
+            </p>
+          </div>
+        )}
         {choisie && carte && (
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[600] flex max-h-[62%] md:inset-x-auto md:bottom-auto md:right-3 md:top-3 md:max-h-[calc(100%-1.5rem)] md:w-[24rem]">
             <div className="flex w-full flex-col">
-              <FicheCommune commune={choisie} carte={carte} choix={choix} fermer={() => setSel(null)} />
+              <FicheCommune commune={choisie} carte={carte} choix={choix} mesure={mesure} fermer={() => setSel(null)} />
             </div>
           </div>
         )}
@@ -539,7 +669,7 @@ export function MeteoCarteView() {
         <details className="absolute bottom-2 left-2 z-[500] max-w-[calc(100%-4.5rem)] rounded-lg border border-border bg-surface/95 px-2.5 py-1.5 shadow-sm md:hidden">
           <summary className="cursor-pointer text-xs font-medium text-fg">Sources et pluie tombée</summary>
           <div className="mt-1 max-h-[45vh] space-y-2 overflow-auto">
-            <Explications carte={carte} erreur={erreur} />
+            <Explications carte={carte} erreur={erreur} mesure={mesure} />
             <PluieTombee pack={pluieMesuree} />
           </div>
         </details>
@@ -548,7 +678,7 @@ export function MeteoCarteView() {
   );
 }
 
-function Explications({ carte, erreur }: { carte: CarteMeteo | null; erreur: string | null }) {
+function Explications({ carte, erreur, mesure }: { carte: CarteMeteo | null; erreur: string | null; mesure: Mesure }) {
   if (!carte) return null;
   const heure = (iso: string) => `${Number(parisHourIso(new Date(iso)).slice(11, 13))} h`;
   return (
@@ -566,7 +696,7 @@ function Explications({ carte, erreur }: { carte: CarteMeteo | null; erreur: str
       )}
       {erreur && carte && <p className="text-warn">Dernière relecture en échec : {erreur}.</p>}
       <p>
-        Commune grise : valeur non lue, pas une absence de pluie. <a className="underline" href="/notice#meteo">Détails dans la notice</a>.
+        Commune grise : valeur non lue, pas une absence {mesure === "vent" ? "de vent" : "de pluie"}. <a className="underline" href="/notice#meteo">Détails dans la notice</a>.
       </p>
     </div>
   );

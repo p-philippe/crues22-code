@@ -11,6 +11,11 @@
  * - secours, si Open-Meteo manque ou date de plus de 3 h : /pluie-mf.json,
  *   pluie des modèles de Météo-France lue en direct (pluie seule).
  *
+ * Deux cartes, au choix (bouton « Pluie / Vent ») : la pluie de chaque jour
+ * ou de 4 jours, et la rafale la plus forte de chaque jour (km/h), avec la
+ * direction du vent à l'heure de cette rafale. Le vent ne s'additionne pas :
+ * pas de « cumul » pour lui.
+ *
  * Les valeurs de pluie sont datées à la fin de l'heure ; une heure appartient au
  * jour de Paris de son étiquette (0 h à 23 h), comme le cumul journalier
  * d'Open-Meteo et le Bulletin. Une heure sans valeur n'est jamais une heure
@@ -68,8 +73,10 @@ export type CarteMeteo = {
   jours: string[];
   /** Étiquette de Paris de chaque heure des 4 jours (« AAAA-MM-JJTHH:00 », fin de l'heure). */
   heures: string[];
-  /** Commune (code INSEE) → rang du point dans `pluie`, `parJour` et `vent`. */
+  /** Commune (code INSEE) → rang du point dans `points`, `pluie`, `parJour` et `vent`. */
   pointDe: Record<string, number>;
+  /** Points de prévision [lat, lon], dans l'ordre de la lecture. */
+  points: Array<[number, number]>;
   /** Pluie de chaque heure (mm), par point. */
   pluie: Array<Array<number | null>>;
   /** Cumul de chaque jour (mm), par point ; null si le jour n'est pas complet. */
@@ -119,13 +126,20 @@ function fenetre(time: number[], now: number) {
   return { jours, rang, heures: rang.map((i) => etiquettes[i]) };
 }
 
+/** Rangs des heures d'un jour, de 0 h à 23 h ; null si le jour n'est pas entier à la lecture. */
+function heuresDuJour(heures: string[], j: string) {
+  const k = heures.map((h, i) => (h.startsWith(j) ? i : -1)).filter((i) => i >= 0);
+  if (!k.length || heures[k[0]].slice(11, 13) !== "00" || heures[k[k.length - 1]].slice(11, 13) !== "23") return null;
+  // Une heure sautée (hors changement d'heure, où 2 h n'existe pas) : jour incomplet.
+  if (k.length < 23) return null;
+  return k;
+}
+
 /** Cumul de chaque jour : toutes les heures de 0 h à 23 h présentes et lues, sinon null. */
 function cumuls(heures: string[], pluie: Array<number | null>, jours: string[]) {
   return jours.map((j) => {
-    const k = heures.map((h, i) => (h.startsWith(j) ? i : -1)).filter((i) => i >= 0);
-    if (!k.length || heures[k[0]].slice(11, 13) !== "00" || heures[k[k.length - 1]].slice(11, 13) !== "23") return null;
-    // Une heure sautée (hors changement d'heure, où 2 h n'existe pas) : jour incomplet.
-    if (k.length < 23) return null;
+    const k = heuresDuJour(heures, j);
+    if (!k) return null;
     let s = 0;
     for (const i of k) {
       const v = pluie[i];
@@ -184,6 +198,7 @@ export function carteOpenMeteo(
     jours,
     heures,
     pointDe,
+    points: p.points,
     pluie,
     parJour: pluie.map((s) => cumuls(heures, s, jours)),
     vent,
@@ -214,17 +229,50 @@ export function carteSecours(r: ReleveMf, communes: CommuneMeteo[], pourquoi: st
     jours,
     heures,
     pointDe,
+    points: r.points,
     pluie,
     parJour: pluie.map((s) => cumuls(heures, s, jours)),
     vent: null,
   };
 }
 
-/** Choix de la colonne : un jour (0 à 3) ou le cumul des 4 jours. */
+/** Choix de la colonne : un jour (0 à 3) ou le cumul des 4 jours (pluie seulement). */
 export type Choix = number | "4j";
 
-/** Valeur d'une commune pour le choix ; null si un des jours n'est pas complet. */
-export function valeur(carte: CarteMeteo, code: string, choix: Choix): number | null {
+/** Carte affichée : la pluie (mm) ou la rafale la plus forte du jour (km/h). */
+export type Mesure = "pluie" | "vent";
+
+export type Rafale = { kmh: number; heure: string; dir: number | null };
+
+/**
+ * Rafale la plus forte du jour k au point n, avec son heure (de Paris) et la
+ * direction du vent à cette heure ; null si le vent n'est pas lu ou si une
+ * heure du jour manque (la rafale manquante a pu être la plus forte).
+ */
+export function rafaleDuPoint(carte: CarteMeteo, n: number, k: number): Rafale | null {
+  const v = carte.vent?.[n];
+  const j = carte.jours[k];
+  if (!v || !j) return null;
+  const idx = heuresDuJour(carte.heures, j);
+  if (!idx) return null;
+  let best: Rafale | null = null;
+  for (const i of idx) {
+    const r = v.rafales[i];
+    if (r == null) return null;
+    if (!best || r > best.kmh) best = { kmh: r, heure: carte.heures[i], dir: v.direction[i] };
+  }
+  return best;
+}
+
+/**
+ * Valeur d'une commune : pluie du jour ou des 4 jours (mm), ou rafale la plus
+ * forte du jour (km/h) ; null si elle n'est pas lue en entier.
+ */
+export function valeur(carte: CarteMeteo, code: string, choix: Choix, mesure: Mesure = "pluie"): number | null {
+  if (mesure === "vent") {
+    const n = carte.pointDe[code];
+    return choix === "4j" || n == null ? null : (rafaleDuPoint(carte, n, choix)?.kmh ?? null);
+  }
   const j = carte.parJour[carte.pointDe[code]];
   if (!j) return null;
   if (choix !== "4j") return j[choix] ?? null;
@@ -234,27 +282,27 @@ export function valeur(carte: CarteMeteo, code: string, choix: Choix): number | 
 
 /**
  * Moyenne des communes (chacune compte une fois, comme Eau 22), commune la plus
- * arrosée, et nombre de communes dans chaque tranche de couleur (`parTranche`,
- * dans l'ordre de `classes(choix)` ; `sansValeur` à part) : la case du jour
- * montre d'un coup d'œil à quoi s'attendre.
+ * arrosée (ou ventée), et nombre de communes dans chaque tranche de couleur
+ * (`parTranche`, dans l'ordre de `classes(choix, mesure)` ; `sansValeur` à
+ * part) : la case du jour montre d'un coup d'œil à quoi s'attendre.
  */
-export function resume(carte: CarteMeteo, communes: CommuneMeteo[], choix: Choix) {
+export function resume(carte: CarteMeteo, communes: CommuneMeteo[], choix: Choix, mesure: Mesure = "pluie") {
   let somme = 0;
   let n = 0;
-  let max: { n: string; mm: number } | null = null;
-  const tranches = classes(choix);
+  let max: { n: string; v: number } | null = null;
+  const tranches = classes(choix, mesure);
   const parTranche = tranches.map(() => 0);
   let sansValeur = 0;
   for (const c of communes) {
-    const v = valeur(carte, c.c, choix);
+    const v = valeur(carte, c.c, choix, mesure);
     if (v == null) {
       sansValeur++;
       continue;
     }
     somme += v;
     n++;
-    parTranche[rangTranche(v, choix)]++;
-    if (!max || v > max.mm) max = { n: c.n, mm: v };
+    parTranche[rangTranche(v, choix, mesure)]++;
+    if (!max || v > max.v) max = { n: c.n, v };
   }
   return n ? { moyenne: Math.round((somme / n) * 10) / 10, max, communes: n, parTranche, sansValeur } : null;
 }
@@ -281,22 +329,59 @@ export const CLASSES_JOUR: Classe[] = [
   { max: 40, label: "20 à 40", hex: "#1b3f86" },
   { max: Infinity, label: "plus de 40", hex: "#4b1c8c" },
 ];
+/**
+ * Rafale la plus forte du jour, en km/h, par pas de 20 km/h, calés sur
+ * l'échelle de Beaufort : 40 ≈ vent frais (force 6), 60 ≈ coup de vent
+ * (force 8, des branches cassent), 80 à 100 ≈ fort coup de vent à tempête
+ * (forces 9 et 10, des arbres tombent), 120 ≈ ouragan (force 12). Teintes
+ * vertes puis violettes : ni le jaune, ni l'orange, ni le rouge de la
+ * vigilance, que cette carte n'est pas.
+ */
+export const CLASSES_VENT: Classe[] = [
+  { max: 40, label: "moins de 40", hex: "#eef3f1" },
+  { max: 60, label: "40 à 60", hex: "#c6e6da" },
+  { max: 80, label: "60 à 80", hex: "#7cc4b0" },
+  { max: 100, label: "80 à 100", hex: "#2f8f86" },
+  { max: 120, label: "100 à 120", hex: "#6a3d9a" },
+  { max: Infinity, label: "plus de 120", hex: "#3d0b4f" },
+];
 export const SANS_VALEUR = "#b9c0c7";
 
-export function classes(choix: Choix) {
+export function classes(choix: Choix, mesure: Mesure = "pluie") {
+  if (mesure === "vent") return CLASSES_VENT;
   return choix === "4j" ? CLASSES_4J : CLASSES_JOUR;
 }
 
 /** Rang de la tranche d'une valeur ; une valeur sur une borne va dans la tranche du dessus (5 mm → « 5 à 15 »). */
-export function rangTranche(mm: number, choix: Choix) {
-  const t = classes(choix);
-  const i = t.findIndex((c) => mm < c.max);
+export function rangTranche(v: number, choix: Choix, mesure: Mesure = "pluie") {
+  const t = classes(choix, mesure);
+  const i = t.findIndex((c) => v < c.max);
   return i < 0 ? t.length - 1 : i;
 }
 
 /** Couleur d'une valeur ; gris si elle n'est pas lue. */
-export function couleur(mm: number | null, choix: Choix) {
-  return mm == null ? SANS_VALEUR : classes(choix)[rangTranche(mm, choix)].hex;
+export function couleur(v: number | null, choix: Choix, mesure: Mesure = "pluie") {
+  return v == null ? SANS_VALEUR : classes(choix, mesure)[rangTranche(v, choix, mesure)].hex;
+}
+
+/** Texte sombre ou clair sur une couleur de tranche (à partir de la 4e tranche, fond foncé). */
+export function texteClair(v: number | null, choix: Choix, mesure: Mesure = "pluie") {
+  return v != null && rangTranche(v, choix, mesure) >= 3;
+}
+
+/**
+ * Flèches du vent : une par point de prévision utilisé par au moins une
+ * commune, dans le sens où va le vent à l'heure de la rafale la plus forte du
+ * jour k. Rien si le vent n'est pas lu.
+ */
+export function fleches(carte: CarteMeteo, k: number) {
+  const out: Array<{ p: [number, number]; vers: number; kmh: number }> = [];
+  for (const n of new Set(Object.values(carte.pointDe))) {
+    const r = rafaleDuPoint(carte, n, k);
+    if (!r || r.dir == null || !carte.points[n]) continue;
+    out.push({ p: carte.points[n], vers: (((r.dir + 180) % 360) + 360) % 360, kmh: r.kmh });
+  }
+  return out;
 }
 
 const POINTS_CARDINAUX = ["nord", "nord-est", "est", "sud-est", "sud", "sud-ouest", "ouest", "nord-ouest"];

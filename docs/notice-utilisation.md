@@ -453,6 +453,29 @@ quoi s’attendre chaque jour, sans cliquer.
   les 8 à 11 km), le même qu’Eau 22 : entre deux points, il peut tomber plus
   ou moins.
 
+**Bouton « Pluie / Vent »** : la carte s’ouvre toujours sur la pluie ;
+« Vent » la colorie selon la **rafale la plus forte du jour** dans chaque
+commune, en km/h, pour aujourd’hui ou l’un des trois jours suivants (pas de
+cumul : le vent ne s’additionne pas). Les cases des jours donnent la rafale la
+plus forte du département, la commune où elle est prévue et la barre aux
+couleurs de la carte.
+
+- Tranches de 20 km/h, calées sur l’échelle de Beaufort : moins de 40 km/h,
+  40 à 60, 60 à 80 (coup de vent : des branches cassent), 80 à 100 et 100 à
+  120 (fort coup de vent à tempête : des arbres peuvent tomber), plus de
+  120 km/h (force 12, ouragan).
+  Teintes vertes puis violettes, pour ne pas ressembler aux couleurs de la
+  vigilance.
+- Les **flèches** montrent où va le vent à l’heure de cette rafale, une par
+  point de prévision (un tous les 8 à 11 km) : une pointe, une crête ou une
+  côte exposée peut être plus ventée que la carte ne le montre.
+- Le vent compte surtout sur la côte (il peut faire monter la mer) et pour les
+  chutes d’arbres ; il ne fait pas monter les rivières. Ce n’est **pas une
+  vigilance** : pour le vent, celle de Météo-France fait foi.
+- Une heure sans vent lu laisse la commune grise ce jour-là (la rafale
+  manquante a pu être la plus forte). Si Open-Meteo ne répond pas, la carte du
+  vent est indisponible, et un encadré le dit.
+
 **Un clic sur une commune** (ou son nom tapé dans la case « Commune ») ouvre
 sa fiche : la pluie de chaque jour, la pluie prévue **heure par heure** sur
 les 4 jours, et le **vent** prévu (vent moyen et rafales, en km/h), avec la
