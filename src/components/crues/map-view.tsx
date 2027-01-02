@@ -30,7 +30,11 @@ import type { MapOverlay, MeteoPackItem, SecoursMeteo } from "@/lib/crues/types"
 import { calculsSecours } from "@/lib/crues/meteo-commune";
 import { CONNECTEUR } from "@/lib/crues/meteo-carte";
 import { activateOnKeys } from "@/lib/crues/keyboard";
-import { courbeDisponible, previsionExperimentale } from "@/lib/crues/prevision-experimentale";
+import {
+  etatPrevision,
+  previsionExperimentale,
+  type EtatPrevision,
+} from "@/lib/crues/prevision-experimentale";
 
 /**
  * Fond de carte : Plan IGN v2 de la Géoplateforme (IGN), licence ouverte, sans
@@ -129,14 +133,9 @@ function overlayLegend(
     depression: ReturnType<typeof depression>;
     /** Surcote du Shom : null = pas encore lue ; sinon lue ou non, avec la raison. */
     shom: { lu: boolean; error?: string } | null;
-    published: number | null;
     /** Stations prévues lues / interrogées. */
-    lues: number | null;
-    attendues: number | null;
     /** false : service des simulations non lu. */
-    lu: boolean;
     /** Prévision expérimentale Crues 22 : null = pas encore lue. */
-    modele: { lu: boolean; stations: number } | null;
     solsReady: boolean;
     rainReady: boolean;
     /** Pluie du secours Météo-France ; null = Open-Meteo. */
@@ -194,30 +193,53 @@ function overlayLegend(
       scale: null,
     };
   }
-  if (overlay === "previsions") {
-    return {
-      title: "Prévisions Vigicrues · essai Crues 22",
-      body:
-        (t.published == null
-          ? "Interrogation du SCHAPI…"
-          : !t.lu
-            ? "Simulations Vigicrues non lues (service muet) : on ne peut pas dire si des prévisions sont publiées. Anneau violet : stations habituellement prévues."
-            : t.published > 0
-            ? `${t.published} station${t.published > 1 ? "s" : ""} du 22 avec simulation publiée (anneau orange). Clic pour la courbe.`
-            : `Aucune simulation publiée sur le 22${
-                t.attendues ? ` (${t.lues ?? 0} des ${t.attendues} stations habituellement prévues lues)` : ""
-              }. Anneau violet : stations habituellement prévues.`) +
-        (t.modele == null
-          ? " Prévision expérimentale Crues 22 en lecture…"
-          : !t.modele.lu
-            ? " Prévision expérimentale Crues 22 non lue."
-            : t.modele.stations > 0
-              ? ` Anneau bleu en pointillés : prévision EXPÉRIMENTALE du site Crues 22 (pas Vigicrues) pour ${t.modele.stations} station${t.modele.stations > 1 ? "s" : ""} que Vigicrues ne prévoit pas.`
-              : " Prévision expérimentale Crues 22 indisponible pour l’instant."),
-      scale: null,
-    };
-  }
   return null;
+}
+
+/** Anneau d'une pastille selon qui prévoit la station ; rien tant que ce n'est pas lu. */
+const ANNEAU: Record<EtatPrevision, string> = {
+  vigicrues: "0 0 0 3px #ee7d1f",
+  site: "0 0 0 3px #7c3aed",
+  aucune: "",
+  non_lue: "",
+  lecture: "",
+};
+
+/** Légende des anneaux, toujours sur la carte. */
+function LegendePrevisions() {
+  const forecasts = useApp((s) => s.forecasts);
+  const modele = useApp((s) => s.modelForecasts);
+  const now = Date.now();
+  const etats = STATIONS.map((st) => etatPrevision(st, forecasts, modele, now));
+  const n = (e: EtatPrevision) => etats.filter((x) => x === e).length;
+  const rond = "inline-block size-2.5 shrink-0 rounded-full bg-[#8a97a3]";
+  return (
+    <div
+      role="group"
+      aria-label="Prévisions sur la carte"
+      className="rounded-[10px] border border-border bg-surface/95 px-3 py-2 text-xs text-fg shadow-sm"
+    >
+      <div className="font-semibold">Prévisions (anneaux)</div>
+      <ul className="mt-1 space-y-1.5">
+        <li className="flex items-center gap-2.5">
+          <span aria-hidden className={`${rond} ring-2 ring-[#ee7d1f]`} />
+          Vigicrues : {n("vigicrues") || "aucune en ce moment"}
+        </li>
+        <li className="flex items-center gap-2.5">
+          <span aria-hidden className={`${rond} ring-2 ring-[#7c3aed]`} />
+          Calcul du site, pas Vigicrues : {n("site")}
+        </li>
+        <li className="flex items-center gap-2.5">
+          <span aria-hidden className={`${rond} outline-2 outline-offset-1 outline-dashed outline-[#52606d]`} />
+          Aucune prévision à jour : {n("aucune")}
+        </li>
+      </ul>
+      {n("lecture") > 0 && <p className="mt-1 text-muted">Lecture des prévisions…</p>}
+      {n("non_lue") > 0 && (
+        <p className="mt-1 font-semibold text-warn">Prévision non lue : {n("non_lue")} station(s)</p>
+      )}
+    </div>
+  );
 }
 
 /** Aléa des PPR : du plus faible au plus fort, puis zone d'expansion des crues. */
@@ -303,7 +325,8 @@ export function MapView({ apercu = false }: { apercu?: boolean }) {
       // Cadrage sur les 27 stations, sous le bouton « Couches ».
       map.fitBounds(L.latLngBounds(STATIONS.map((s) => [s.lat, s.lon] as [number, number])), {
         paddingTopLeft: [16, apercu ? 16 : 72],
-        paddingBottomRight: [16, 24],
+        // En bas, la légende des prévisions.
+        paddingBottomRight: [16, apercu ? 24 : 110],
         maxZoom: 10,
       });
       // Étiquettes des couches sous les stations : elles ne masquent jamais une pastille.
@@ -343,20 +366,19 @@ export function MapView({ apercu = false }: { apercu?: boolean }) {
         const age = obsAgeMs(o?.date, now);
         const isSel = selected === st.code;
         const hasFc = !!forecasts?.stations[st.code];
-        const predRing = mapOverlay === "previsions" && (st.predicted || hasFc);
         // Prévision expérimentale Crues 22 : seulement là où Vigicrues ne prévoit pas.
         const mf = previsionExperimentale(st, hasFc, modelForecasts);
-        const hasModel = mapOverlay === "previsions" && courbeDisponible(mf);
-        const dot = isSel ? 22 : hasFc || predRing || hasModel ? 18 : 16;
-        const ring = hasFc
-          ? "box-shadow:0 0 0 3px #ee7d1f"
-          : predRing
-            ? "box-shadow:0 0 0 3px #7c3aed"
-            : hasModel
-              ? "outline:3px dashed #1d4ed8;outline-offset:1px"
-              : isSel
-                ? "box-shadow:0 0 0 4px rgb(23 50 77 / 0.35)"
-                : "";
+        const prev = apercu ? "lecture" : etatPrevision(st, forecasts, modelForecasts, now);
+        const dot = isSel ? 22 : prev === "vigicrues" || prev === "site" ? 18 : 16;
+        // Station choisie : un halo de plus, sans effacer la couleur de l'anneau.
+        const halo = isSel ? `0 0 0 ${ANNEAU[prev] ? 7 : 4}px rgb(23 50 77 / 0.35)` : "";
+        const ombres = [ANNEAU[prev], halo].filter(Boolean).join(",");
+        const ring = [
+          ombres ? `box-shadow:${ombres}` : "",
+          prev === "aucune" ? "outline:2px dashed #52606d;outline-offset:2px" : "",
+        ]
+          .filter(Boolean)
+          .join(";");
         // Couleur = niveau du tronçon ; hors tronçon (Binic) : gris cerclé de bleu
         // marine, la mesure reste affichée. Mesure de 2 à 24 h : couleur gardée,
         // contour en tirets (ancienne, datée). Absente ou de plus de 24 h : anneau gris.
@@ -401,13 +423,15 @@ export function MapView({ apercu = false }: { apercu?: boolean }) {
           `<strong>${esc(st.name)}</strong><br/>${esc(st.river)}${stateLine}${
             st.troncon ? "" : "<br/>Sans niveau de vigilance"
           }${
-            hasFc && vmax != null && Number.isFinite(vmax)
-              ? `<br/>Prévision max ${fmtM(vmax)}`
-              : st.predicted && mapOverlay === "previsions"
-                ? "<br/>Station à prévision Vigicrues"
-                : hasModel && mf?.plusHaute
-                  ? `<br/>Prévision expérimentale Crues 22 (pas Vigicrues) : jusqu’à ${fmtM(mf.plusHaute.centrale.m)}, haute ${fmtM(mf.plusHaute.haute.m)}`
-                  : ""
+            prev === "vigicrues" && vmax != null && Number.isFinite(vmax)
+              ? `<br/>Prévision Vigicrues : jusqu’à ${fmtM(vmax)}`
+              : prev === "site" && mf?.plusHaute
+                ? `<br/>Calcul du site (pas Vigicrues) : jusqu’à ${fmtM(mf.plusHaute.centrale.m)}, haute ${fmtM(mf.plusHaute.haute.m)}`
+                : prev === "aucune"
+                  ? "<br/>Aucune prévision à jour"
+                  : prev === "non_lue"
+                    ? "<br/>Prévision non lue"
+                    : ""
           }`,
           { direction: "top", offset: [0, -10], opacity: 1 },
         );
@@ -419,7 +443,7 @@ export function MapView({ apercu = false }: { apercu?: boolean }) {
           );
       }
     });
-  }, [snapshot, vigilance, selected, setSelected, ready, mapOverlay, forecasts, modelForecasts, apercu]);
+  }, [snapshot, vigilance, selected, setSelected, ready, forecasts, modelForecasts, apercu]);
 
   useEffect(() => {
     const layer = tronconLayer.current;
@@ -680,17 +704,6 @@ export function MapView({ apercu = false }: { apercu?: boolean }) {
     rainDate: activeRain,
     depression: dep,
     shom: surcote ? { lu: surcote.lu, error: surcote.error } : null,
-    published: forecasts?.published ?? null,
-    lues: forecasts?.lues ?? null,
-    attendues: forecasts?.attendues ?? null,
-    lu: forecasts?.lu !== false,
-    modele: modelForecasts
-      ? {
-          lu: modelForecasts.lu,
-          stations: Object.values(modelForecasts.stations).filter((m) => m.etat === "prevision")
-            .length,
-        }
-      : null,
     solsReady: !!sols?.some((s) => s.v != null),
     rainReady: !!meteo?.length,
     secours: meteoSecours,
@@ -707,8 +720,9 @@ export function MapView({ apercu = false }: { apercu?: boolean }) {
           Chargement de la carte…
         </div>
       )}
-      {!apercu && (legend || (radar && (radarTime != null || radarErreur)) || showPpr) && (
+      {!apercu && (
         <div className="pointer-events-none absolute bottom-6 left-3 z-20 flex max-w-[260px] flex-col gap-2">
+          <LegendePrevisions />
           {showPpr && (
             <div className="rounded-[10px] border border-border bg-surface/95 px-3 py-2 text-xs text-muted shadow-sm">
               <div className="font-semibold text-fg">Zones inondables (plans de prévention)</div>

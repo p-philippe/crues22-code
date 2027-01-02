@@ -61,6 +61,7 @@ async function duConnecteurParStation(): Promise<LireStation> {
 export async function loadPrevisions(): Promise<PrevisionsPack> {
   const codes = STATIONS.filter((s) => s.predicted).map((s) => s.code);
   const errors: string[] = [];
+  const nonLues: string[] = [];
   let lues = 0;
   const stations: Record<string, StationForecast> = {};
   const lecteur: LecteurMeteo = "connecteur";
@@ -77,6 +78,7 @@ export async function loadPrevisions(): Promise<PrevisionsPack> {
       if (f.points.some((p) => Math.abs(p.max) > 15)) throw new Error("valeurs hors échelle");
       if (f.points.length) stations[code] = f;
     } catch (e) {
+      nonLues.push(code);
       errors.push(`${code} : ${e instanceof Error ? e.message : "échec"}`);
     }
   };
@@ -92,5 +94,6 @@ export async function loadPrevisions(): Promise<PrevisionsPack> {
     lues,
     lecteur,
     stations,
+    nonLues,
   };
 }
