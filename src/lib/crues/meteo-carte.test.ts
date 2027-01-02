@@ -5,8 +5,13 @@ import {
   carteSecours,
   couleur,
   directionTexte,
+  beaufortCourt,
+  beaufortTexte,
   fleches,
   rafaleDuPoint,
+  rafaleMax,
+  ventDuPoint,
+  CLASSES_VENT,
   rafalesParJour,
   resume,
   valeur,
@@ -137,34 +142,58 @@ test("secours Météo-France : pluie seule, jours complets seulement, refus sans
   assert.throws(() => carteSecours(releve, communes, "x", NOW + 20 * 3600000), /trop ancien/);
 });
 
-test("carte du vent : rafale la plus forte du jour, tranches de 20 km/h, pas de cumul, flèches", () => {
-  const c = carteOpenMeteo(lecture(), vent(), communes, NOW);
-  assert.equal(valeur(c, "22001", 0, "vent"), 40);
-  assert.equal(valeur(c, "22001", 1, "vent"), 95);
+/** Vent moyen de 20 km/h, sauf 58 km/h (force 7) le 30 à 14 h, à l'heure de la rafale de 95 km/h. */
+function ventFort(): VentCommunes {
+  const v = vent();
+  v.vent = points.map(() => time.map((_, k) => (k === 24 + 14 ? 58 : 20)));
+  return v;
+}
+
+test("carte du vent : vent moyen le plus fort du jour selon Beaufort, rafales à côté, pas de cumul, flèches", () => {
+  const c = carteOpenMeteo(lecture(), ventFort(), communes, NOW);
+  assert.equal(valeur(c, "22001", 0, "vent"), 20);
+  assert.equal(valeur(c, "22001", 1, "vent"), 58, "le vent moyen colorie la carte, pas la rafale");
   assert.equal(valeur(c, "22001", "4j", "vent"), null, "le vent ne s'additionne pas");
   const r = resume(c, communes, 1, "vent")!;
-  assert.deepEqual(r.max, { n: "Allineuc", v: 95 });
-  // 95 km/h : tranche « 80 à 100 » (rang 3) pour les deux communes.
-  assert.deepEqual(r.parTranche, [0, 0, 0, 2, 0, 0]);
-  assert.equal(couleur(39, 0, "vent"), "#eef3f1");
-  assert.equal(couleur(40, 0, "vent"), "#c6e6da", "une borne va dans la tranche du dessus");
-  assert.equal(couleur(125, 0, "vent"), "#3d0b4f");
+  assert.deepEqual(r.max, { n: "Allineuc", v: 58 });
+  // 58 km/h : force 7 (rang 4 des 10 tranches) pour les deux communes.
+  assert.deepEqual(r.parTranche, [0, 0, 0, 0, 2, 0, 0, 0, 0, 0]);
+  assert.deepEqual(rafaleMax(c, communes, 1), { n: "Allineuc", v: 95 });
+  assert.equal(ventDuPoint(c, 0, 1)?.heure, "2026-12-30T14:00");
+  // Bornes de Beaufort (km/h) : une borne va dans la force du dessus.
+  assert.equal(CLASSES_VENT.length, 10);
+  assert.equal(couleur(19, 0, "vent"), "#f2f5f3");
+  assert.equal(couleur(20, 0, "vent"), "#dcefe6");
+  assert.equal(couleur(61, 0, "vent"), "#5fb39c");
+  assert.equal(couleur(62, 0, "vent"), "#2f8f86");
+  assert.equal(couleur(117, 0, "vent"), "#6a2f8e");
+  assert.equal(couleur(118, 0, "vent"), "#3d0b4f");
   assert.equal(couleur(null, 0, "vent"), "#b9c0c7");
+  assert.equal(beaufortTexte(58), "force 7 (grand frais)");
+  assert.equal(beaufortTexte(10), "force 3 ou moins (calme à petite brise)");
+  assert.equal(beaufortCourt(120), "force 12");
+  assert.equal(beaufortCourt(null), null);
   // Une flèche par point utilisé (Saint-Brieuc prend le point 2) ; vent d'ouest → vers l'est.
   const f = fleches(c, 1);
   assert.equal(f.length, 2);
-  assert.deepEqual(f[0], { p: [48.3, -2.9], vers: 90, kmh: 95 });
+  assert.deepEqual(f[0], { p: [48.3, -2.9], vers: 90, kmh: 58 });
 });
 
 test("carte du vent : heure manquante = jour sans valeur ; secours sans vent = rien", () => {
-  const trou = vent();
-  trou.rafales[0][24 + 3] = null;
+  const trou = ventFort();
+  trou.vent[0][24 + 3] = null;
   const c = carteOpenMeteo(lecture(), trou, communes, NOW);
-  assert.equal(rafaleDuPoint(c, 0, 1), null, "la rafale manquante a pu être la plus forte");
+  assert.equal(ventDuPoint(c, 0, 1), null, "le vent manquant a pu être le plus fort");
   assert.equal(valeur(c, "22001", 1, "vent"), null);
-  assert.equal(valeur(c, "22001", 0, "vent"), 40);
+  assert.equal(valeur(c, "22001", 0, "vent"), 20);
+  const sansRafale = ventFort();
+  sansRafale.rafales[0][24 + 3] = null;
+  const c2 = carteOpenMeteo(lecture(), sansRafale, communes, NOW);
+  assert.equal(rafaleDuPoint(c2, 0, 1), null, "la rafale manquante a pu être la plus forte");
+  assert.equal(valeur(c2, "22001", 1, "vent"), 58);
   const sans = carteOpenMeteo(lecture(), null, communes, NOW);
   assert.equal(valeur(sans, "22001", 0, "vent"), null);
   assert.deepEqual(fleches(sans, 0), []);
   assert.equal(resume(sans, communes, 0, "vent"), null);
+  assert.equal(rafaleMax(sans, communes, 0), null);
 });

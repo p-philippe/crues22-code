@@ -454,26 +454,30 @@ quoi s’attendre chaque jour, sans cliquer.
   ou moins.
 
 **Bouton « Pluie / Vent / Sols »** : la carte s’ouvre toujours sur la pluie ;
-« Vent » la colorie selon la **rafale la plus forte du jour** dans chaque
-commune, en km/h, pour aujourd’hui ou l’un des trois jours suivants (pas de
-cumul : le vent ne s’additionne pas). Les cases des jours donnent la rafale la
-plus forte du département, la commune où elle est prévue et la barre aux
-couleurs de la carte.
+« Vent » la colorie selon le **vent moyen le plus fort du jour** dans chaque
+commune, classé selon l’**échelle de Beaufort**, pour aujourd’hui ou l’un des
+trois jours suivants (pas de cumul : le vent ne s’additionne pas). Les cases
+des jours donnent la force la plus haute du département, la **rafale la plus
+forte** (en km/h) et sa commune, et la barre aux couleurs de la carte.
 
-- Tranches de 20 km/h, calées sur l’échelle de Beaufort : moins de 40 km/h,
-  40 à 60, 60 à 80 (coup de vent : des branches cassent), 80 à 100 et 100 à
-  120 (fort coup de vent à tempête : des arbres peuvent tomber), plus de
-  120 km/h (force 12, ouragan).
-  Teintes vertes puis violettes, pour ne pas ressembler aux couleurs de la
-  vigilance.
-- Les **flèches** montrent où va le vent à l’heure de cette rafale, une par
-  point de prévision (un tous les 8 à 11 km) : une pointe, une crête ou une
-  côte exposée peut être plus ventée que la carte ne le montre.
+- L’échelle de Beaufort se lit sur le **vent moyen**, pas sur les rafales, qui
+  sont souvent une fois et demie plus fortes : c’est pourquoi la couleur suit
+  le vent moyen, et la rafale est écrite à côté (cases, bulle, fiche).
+- Forces et vitesses (km/h, celles de l’Organisation météorologique
+  mondiale) : **3 ou moins** (calme à petite brise), moins de 20 ; **4** jolie
+  brise, 20 à 28 ; **5** bonne brise, 29 à 38 ; **6** vent frais, 39 à 49 ;
+  **7** grand frais, 50 à 61 ; **8** coup de vent, 62 à 74 ; **9** fort coup
+  de vent, 75 à 88 ; **10** tempête, 89 à 102 ; **11** violente tempête, 103
+  à 117 ; **12** ouragan, 118 et plus. Teintes vertes puis violettes, pour ne
+  pas ressembler aux couleurs de la vigilance.
+- Les **flèches** montrent où va le vent à l’heure de ce vent le plus fort,
+  une par point de prévision (un tous les 8 à 11 km) : une pointe, une crête
+  ou une côte exposée peut être plus ventée que la carte ne le montre.
 - Le vent compte surtout sur la côte (il peut faire monter la mer) et pour les
   chutes d’arbres ; il ne fait pas monter les rivières. Ce n’est **pas une
   vigilance** : pour le vent, celle de Météo-France fait foi.
-- Une heure sans vent lu laisse la commune grise ce jour-là (la rafale
-  manquante a pu être la plus forte). Si Open-Meteo ne répond pas, la carte du
+- Une heure sans vent lu laisse la commune grise ce jour-là (le vent
+  manquant a pu être le plus fort). Si Open-Meteo ne répond pas, la carte du
   vent est indisponible, et un encadré le dit.
 
 **Un clic sur une commune** (ou son nom tapé dans la case « Commune ») ouvre
