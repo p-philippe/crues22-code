@@ -33,12 +33,15 @@ import { activateOnKeys } from "@/lib/crues/keyboard";
 import { courbeDisponible, previsionExperimentale } from "@/lib/crues/prevision-experimentale";
 
 /**
- * Fond de carte : Plan IGN v2 de la Géoplateforme (IGN), licence ouverte,
- * repris par le connecteur Crues 22. Couleurs atténuées en CSS (`.basemap`) pour laisser ressortir tronçons
- * et stations.
+ * Fond de carte : Plan IGN v2 de la Géoplateforme (IGN), licence ouverte, sans
+ * clé. Lu en direct : un décor, pas une donnée du connecteur. Couleurs atténuées
+ * en CSS (`.basemap`) pour laisser ressortir tronçons et stations.
  */
 export const BASEMAP = {
-  url: `${CONNECTEUR}/tuiles/fond/{z}/{x}/{y}.png`,
+  url:
+    "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0" +
+    "&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM" +
+    "&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}",
   options: {
     attribution: '&copy; <a href="https://www.ign.fr/">IGN</a> – Géoplateforme',
     maxZoom: 18,
