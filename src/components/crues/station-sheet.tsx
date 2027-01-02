@@ -116,8 +116,8 @@ export function StationSheet() {
     .map((f, i, arr) => ({ ...f, color: FLOOD_COLORS[i + 3 - arr.length] ?? "#d62828", short: shortFlood(f.label) }));
   const yMax = Math.max(0.8, ...floods.map((f) => f.height), heightM ?? 0, ...hist.map((h) => h.h)) * 1.08;
   const fc = forecasts?.stations[selected];
-  // Prévision expérimentale Crues 22 : seulement là où Vigicrues ne prévoit pas.
-  const mf = previsionExperimentale(station, !!fc, modelForecasts);
+  // Prévision expérimentale Crues 22 : seulement quand Vigicrues ne publie rien.
+  const mf = previsionExperimentale(station, forecasts, modelForecasts, Date.now());
   const premier = firstRef(station);
   const gap = heightM == null ? null : heightM - premier;
   const lowest = floods[0];
@@ -313,10 +313,13 @@ export function StationSheet() {
           </Section>
         )}
         {mf && (
-          <Section title="Prévision calculée par le site (anneau violet)">
+          <Section title="Prévision calculée par le site (pas Vigicrues)">
             <p className="mb-2 rounded-[8px] border border-[#7c3aed] px-2 py-1.5 text-xs leading-snug text-fg">
-              <strong>Ce n’est pas une prévision Vigicrues.</strong> Vigicrues ne prévoit pas cette
-              station : courbe calculée par le site Crues 22 (apprentissage automatique), en essai.
+              <strong>Ce n’est pas une prévision Vigicrues.</strong>{" "}
+              {station.predicted
+                ? "Vigicrues n’a rien en cours pour cette station ; sa prévision remplacera ce calcul dès qu’elle paraîtra"
+                : "Vigicrues ne prévoit pas cette station"}
+              {" "}: courbe calculée par le site Crues 22 (apprentissage automatique), en essai.
               La hauteur peut monter plus haut que la bande, surtout quand l’eau monte vite.{" "}
               <a
                 className="underline"
@@ -370,7 +373,7 @@ export function StationSheet() {
             )}
           </Section>
         )}
-        {(station.predicted || fc) && !encoreValable(fc?.points, Date.now()) && (
+        {(station.predicted || fc) && !encoreValable(fc?.points, Date.now()) && !courbeDisponible(mf) && (
           <p className="text-xs text-muted">
             {forecasts == null
               ? "Lecture de la prévision Vigicrues…"

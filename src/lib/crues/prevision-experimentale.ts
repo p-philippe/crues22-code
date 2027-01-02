@@ -1,7 +1,7 @@
 /**
  * Prévision EXPÉRIMENTALE heure par heure du site Crues 22 (connecteur,
- * `get_prevision_horaire`), pour les stations où Vigicrues ne publie aucune
- * prévision. Fonctions pures : lecture de la réponse du connecteur, et règle
+ * `get_prevision_horaire`), là où Vigicrues ne publie aucune prévision.
+ * Fonctions pures : lecture de la réponse du connecteur, et règle
  * d'affichage (jamais à la place d'une prévision Vigicrues).
  */
 import type { ModelPack, ModelStation, PrevisionsPack } from "./types";
@@ -52,19 +52,6 @@ export function parseModel(r: Brut): ModelPack {
   };
 }
 
-/**
- * Prévision expérimentale à montrer pour une station, ou rien : jamais quand
- * Vigicrues prévoit la station (habituellement ou en ce moment).
- */
-export function previsionExperimentale(
-  station: { code: string; predicted: boolean },
-  prevueParVigicrues: boolean,
-  pack: ModelPack | null | undefined,
-): ModelStation | undefined {
-  if (station.predicted || prevueParVigicrues) return undefined;
-  return pack?.stations[station.code];
-}
-
 /** Courbe à tracer : prévision calculée avec au moins un point. */
 export const courbeDisponible = (m: ModelStation | undefined): boolean =>
   m?.etat === "prevision" && m.points.length > 0;
@@ -76,6 +63,27 @@ export type EtatPrevision = "vigicrues" | "site" | "aucune" | "non_lue" | "lectu
 export const encoreValable = (points: { t: string }[] | undefined, now: number): boolean =>
   !!points?.some((p) => Date.parse(p.t) > now);
 
+/** Vigicrues a-t-il été lu pour cette station ? */
+const vigicruesLu = (code: string, v: PrevisionsPack | null | undefined): boolean =>
+  !!v?.lu && !v.nonLues?.includes(code);
+
+/**
+ * Prévision expérimentale à montrer pour une station, ou rien : jamais quand
+ * Vigicrues a une prévision en cours ; pour une station qu'il suit, pas non plus
+ * tant que sa publication n'a pas été lue.
+ */
+export function previsionExperimentale(
+  station: { code: string; predicted: boolean },
+  vigicrues: PrevisionsPack | null | undefined,
+  site: ModelPack | null | undefined,
+  now: number,
+): ModelStation | undefined {
+  const publiee = vigicrues?.stations[station.code];
+  if (encoreValable(publiee?.points, now)) return undefined;
+  if ((station.predicted || publiee?.points.length) && !vigicruesLu(station.code, vigicrues)) return undefined;
+  return site?.stations[station.code];
+}
+
 export function etatPrevision(
   station: { code: string; predicted: boolean },
   vigicrues: PrevisionsPack | null | undefined,
@@ -86,7 +94,7 @@ export function etatPrevision(
   if (encoreValable(publiee?.points, now)) return "vigicrues";
   if (station.predicted || publiee?.points.length) {
     if (!vigicrues) return "lecture";
-    return !vigicrues.lu || vigicrues.nonLues?.includes(station.code) ? "non_lue" : "aucune";
+    if (!vigicruesLu(station.code, vigicrues)) return "non_lue";
   }
   if (!site) return "lecture";
   if (!site.lu) return "non_lue";
