@@ -15,7 +15,7 @@ import { twMerge } from "tailwind-merge";
 import { Button } from "@/components/ui/button";
 import { HARBORS, WEBCAMS } from "@/lib/crues/catalog";
 import { dailyRain, harborMeteo, nextShom, rainDays } from "@/lib/crues/client";
-import { rainHex, readableOn, vigiHex, VIGI_LABEL } from "@/lib/crues/colors";
+import { rainHex, readableOn, vigiHex, VIGI_DETAIL } from "@/lib/crues/colors";
 import { fr } from "@/lib/crues/format";
 import { coeffNear } from "@/lib/crues/tide-coeff";
 import { mot as motSol } from "@/lib/crues/sols-carte";
@@ -205,15 +205,16 @@ function Ligne({
   );
 }
 
-/** Ce que disent les pastilles de la carte (l'ancienne barre du bas). */
+/** Ce que disent les pastilles de la carte. */
 export function LegendePastilles() {
   const rond = "inline-block size-2.5 shrink-0 rounded-full";
   return (
-    <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
+    <ul className="space-y-1 text-xs text-muted">
+      <li className="font-semibold text-fg">Couleur = vigilance Vigicrues</li>
       {([0, 1, 2, 3] as const).map((l) => (
         <li key={l} className="flex items-center gap-1.5">
           <span aria-hidden className={rond} style={{ background: vigiHex(l) }} />
-          vigilance {VIGI_LABEL[l].toLowerCase()}
+          {VIGI_DETAIL[l]}
         </li>
       ))}
       <li className="flex items-center gap-1.5">
@@ -346,9 +347,6 @@ export function MapOverlays() {
             <span className="flex-1">Webcams ({WEBCAMS.length})</span>
             <ChevronRight className="size-4 text-muted" aria-hidden />
           </button>
-          <div className="px-3 py-2.5">
-            <LegendePastilles />
-          </div>
         </div>
       )}
       {showTides && (
