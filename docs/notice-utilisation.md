@@ -754,13 +754,14 @@ site montre sa dernière lecture, datée.
 Crues 22 (`crues22-mcp-git.vercel.app`), un projet à part qui lit et met en
 forme les sources : hauteurs et débits, météo, marées, vigilance et alertes,
 établissements sensibles, prévisions, surcote du Shom, pluie mesurée, humidité
-des sols, radar de pluie, fond de carte, zones inondables, contours des
+des sols, radar de pluie, zones inondables, contours des
 communes, secteurs de la simulation, liste des webcams et repères de crue
 (recopiés chaque lundi). Le site ne va pas les chercher ailleurs : s’il ne
 répond pas, la donnée reste affichée avec son heure, ou bien le site dit qu’elle
 n’est pas lue. **Une donnée absente ne veut jamais dire qu’il n’y a pas de
-risque.** Restent dans le site la visite racontée (des valeurs figées) et les
-polices de la page de simulation, fournies par Google Fonts.
+risque.** Restent hors du connecteur le fond de carte, que le navigateur lit
+directement à la Géoplateforme de l’IGN, la visite racontée (des valeurs
+figées) et les polices de la page de simulation, fournies par Google Fonts.
 
 Ce connecteur peut aussi être ajouté à un assistant conversationnel qui
 accepte les connecteurs MCP (par exemple **Vibe**, de Mistral), à l’adresse

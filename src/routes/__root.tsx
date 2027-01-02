@@ -37,6 +37,9 @@ export const Route = createRootRoute({
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "stylesheet", href: appCss },
       // Tuiles du fond de carte (Plan IGN) : connexion ouverte dès le HTML.
+      { rel: "preconnect", href: "https://data.geopf.fr", crossOrigin: "anonymous" },
+      { rel: "dns-prefetch", href: "https://data.geopf.fr" },
+      // Données et fichiers de carte : le connecteur Crues 22.
       { rel: "preconnect", href: "https://crues22-mcp-git.vercel.app" },
     ],
     // Compteur de visites : commun aux pages statiques de `public/`.
