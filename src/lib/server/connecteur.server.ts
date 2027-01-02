@@ -1,8 +1,8 @@
 /**
  * Lectures communes du connecteur Crues 22 (/commun/*.json) : une seule lecture
  * des sources pour les sites et pour les outils du connecteur, donc les mêmes
- * chiffres partout. Si une lecture manque ou est trop ancienne, l'appelant
- * interroge la source lui-même.
+ * chiffres partout. Le connecteur est la seule source du site : une lecture
+ * manquante ou trop ancienne est dite à l'écran, jamais relue ailleurs.
  */
 import { fetchJson } from "./http";
 
@@ -14,16 +14,6 @@ async function lire<T extends Datee>(quoi: string, ageMaxMs: number, timeoutMs =
   const r = await fetchJson<T>(`${COMMUN}/${quoi}.json`, timeoutMs);
   if (!(Date.now() - Date.parse(r?.lu_le) < ageMaxMs)) throw new Error(`connecteur : lecture « ${quoi} » trop ancienne`);
   return r;
-}
-
-/** Lecture du connecteur, sinon lecture directe de la source. */
-export async function duConnecteur<T>(quoi: string, lireConnecteur: () => Promise<T>, direct: () => Promise<T>): Promise<T> {
-  try {
-    return await lireConnecteur();
-  } catch (e) {
-    console.error(`connecteur : ${quoi} non repris, lecture directe`, e instanceof Error ? e.message : e);
-    return direct();
-  }
 }
 
 /** [secondes Unix, mm ou l/s], ordre chronologique. */
@@ -39,7 +29,7 @@ export type RivieresCommunes = Datee & {
 };
 
 export async function rivieresConnecteur(): Promise<RivieresCommunes> {
-  const r = await lire<RivieresCommunes>("rivieres", 15 * 60_000);
+  const r = await lire<RivieresCommunes>("rivieres", 24 * 3600_000);
   if (!r.hauteurs || !r.debits || !Object.keys(r.hauteurs).length) throw new Error("connecteur : rivières au format inattendu");
   return r;
 }
@@ -49,7 +39,7 @@ export type VigilanceCommune = Datee & {
 };
 
 export async function vigilanceConnecteur(): Promise<VigilanceCommune> {
-  const r = await lire<VigilanceCommune>("vigilance", 15 * 60_000);
+  const r = await lire<VigilanceCommune>("vigilance", 3600_000);
   if (!r.features?.length) throw new Error("connecteur : vigilance sans tronçon");
   return r;
 }
@@ -83,10 +73,10 @@ export type MareesCommunes = Datee & {
   >;
 };
 
-/** Marées lues sur api-maree.fr par le connecteur (son secours, le modèle recalé, n'est pas repris : ce site a le même). */
+/** Marées du connecteur : api-maree.fr, sinon son secours (`modele_recale`, Perros-Guirec seul, sans coefficient). */
 export async function mareesConnecteur(): Promise<MareesCommunes> {
   const r = await lire<MareesCommunes>("marees", 40 * 3600_000);
-  if (r.source !== "api-maree.fr" || !Object.keys(r.ports ?? {}).length) throw new Error("connecteur : marées d’api-maree.fr non lues");
+  if (!Object.keys(r.ports ?? {}).length) throw new Error("connecteur : marées non lues");
   return r;
 }
 
@@ -99,7 +89,7 @@ export type BulletinCommun = {
   troncons?: Array<{ troncon: string; libelle: string; commentaire: string }>;
 };
 
-/** Texte d'un bulletin Vigicrues (local ou national) lu par le connecteur, au format de `parseBulletinPage`. */
+/** Texte d'un bulletin Vigicrues (local ou national) lu par le connecteur, au format du bulletin du site. */
 export async function bulletinConnecteur(lequel: "local" | "national") {
   const b = (await lire<Datee & Record<"local" | "national", BulletinCommun>>("bulletins", 30 * 60_000))[lequel];
   if (!b?.commentaire || !b.publie_le_texte) throw new Error(`connecteur : bulletin ${lequel} non lu${b?.erreur ? ` (${b.erreur})` : ""}`);

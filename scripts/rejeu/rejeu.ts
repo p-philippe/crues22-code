@@ -40,7 +40,7 @@ import type {
   Vigilance,
   VigiLevel,
 } from "../../src/lib/crues/types";
-import { tideEvents } from "../../src/lib/server/coefficient.server";
+import { tideEvents } from "../../src/lib/crues/tide-events";
 import { buildBricks, composeWithEnjeux } from "../../src/lib/server/situation.server";
 import type { Bulletins } from "../../src/lib/server/vigilance.server";
 

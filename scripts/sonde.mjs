@@ -122,14 +122,14 @@ async function pages() {
     ["Notice", "/notice", "text/html"],
     ["Licence", "/licence/", "text/html"],
     ["Carte 3D : page", "/relief/", "text/html"],
-    ["Carte 3D : programme", "/relief/app.js?v=6", "javascript"],
+    ["Carte 3D : programme", "/relief/app.js?v=8", "javascript"],
     ["Visite guidée", "/explication/", "text/html"],
-    ["Zones PPR", "/ppr/zones.json", "json"],
+    ["Zones PPR", "https://crues22-mcp-git.vercel.app/carte/zones-ppr.json", "json"],
   ];
   return (
     await Promise.all(
       liste.map(([nom, chemin, type]) =>
-        lire(SITE + chemin)
+        lire(new URL(chemin, SITE).href)
           .then((r) => verifPage(nom, r, type))
           .catch((e) => [erreur(nom, String(e.message || e))]),
       ),

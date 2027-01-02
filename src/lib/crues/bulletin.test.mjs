@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { composeBulletin, enjeuxRequests, etaS1, finFenetre } from "./bulletin.mjs";
+import { composeBulletin, signalerInconnu, enjeuxRequests, etaS1, finFenetre } from "./bulletin.mjs";
 
 const AT = "2026-11-30T15:30:00Z"; // 16:30 à Paris
 
@@ -251,4 +251,12 @@ test("fenêtre de 72 h : date et heure de fin en clair, heure de Paris", () => {
   assert.equal(finFenetre("2026-12-28T09:00:00Z"), "jeudi 31 décembre à 10 h");
   // Passage à l'heure d'été le 29/03 : 22 h 30 UTC le 30/03 = 0 h 30 à Paris le 31.
   assert.equal(finFenetre("2026-03-27T22:30:00Z"), "mardi 31 mars à 0 h 30");
+});
+
+test("bulletin : sans vigilance, hauteurs ni pluie, jamais « calme »", () => {
+  const briques = { at: "2027-01-02T11:00:00Z", stations: [], vigilance: null, apic: null, flash: null, zones: [], coast: null, pressure: null };
+  const b = signalerInconnu(composeBulletin(briques), briques);
+  assert.equal(b.etat, "inconnu");
+  assert.match(b.titre, /^Situation inconnue : la vigilance/);
+  assert.doesNotMatch(b.text, /Situation calme/);
 });

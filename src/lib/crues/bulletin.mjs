@@ -450,6 +450,23 @@ function calmLine(b) {
   return parts.length ? `${parts[0][0].toUpperCase()}${parts.join(" ; ").slice(1)}.` : "";
 }
 
+/**
+ * Pour le site en direct : sans la vigilance, les hauteurs ou la pluie prévue,
+ * « calme » ne veut rien dire ; le bulletin devient « inconnu ». Le rejeu d'une
+ * archive à trous ne passe pas par ici.
+ */
+export function signalerInconnu(bulletin, b) {
+  const manquent = [
+    ...(b.vigilance?.troncons?.length ? [] : ["la vigilance"]),
+    ...((b.stations ?? []).some((s) => s.heightM != null) ? [] : ["les hauteurs des rivières"]),
+    ...(b.zones?.length ? [] : ["la pluie prévue"]),
+  ];
+  if (bulletin.etat !== "calme" || !manquent.length) return bulletin;
+  const pluriel = manquent.length > 1 || manquent[0].startsWith("les");
+  const titre = `Situation inconnue : ${list(manquent)} ${pluriel ? "n’ont pas été lues" : "n’a pas été lue"}. Ne pas en conclure au calme.`;
+  return { ...bulletin, etat: "inconnu", titre, calme: null, text: bulletin.text.replace(bulletin.titre, titre).replace(bulletin.calme ? `\n${bulletin.calme}` : "", "") };
+}
+
 function blindSpots(b) {
   const out = [];
   const mute = (b.stations ?? []).filter((s) => s.heightM == null);

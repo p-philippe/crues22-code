@@ -13,7 +13,7 @@
  */
 import { METEO_ZONES, STATIONS } from "@/lib/crues/catalog";
 import { firstRef, formatAge, inverseBarometerCm, isFresh, obsAgeMs, onshore } from "@/lib/crues/client";
-import { COMMUNES_SUBMERSION, PPR_SUBMERSION, composeBulletin, enjeuxRequests } from "@/lib/crues/bulletin.mjs";
+import { COMMUNES_SUBMERSION, PPR_SUBMERSION, composeBulletin, enjeuxRequests, signalerInconnu } from "@/lib/crues/bulletin.mjs";
 import { shomSurges, surgeNear, type SurgeAtHigh } from "@/lib/crues/surge";
 import { coeffNear } from "@/lib/crues/tide-coeff";
 import { parisParts } from "@/lib/crues/time";
@@ -294,7 +294,7 @@ async function loadSituationUncached() {
   ]);
   const bricks = buildBricks({ snap, vigilance, bulletins, tides, meteo, prev, surges }, nowMs);
   return {
-    ...(await composeWithEnjeux(bricks)),
+    ...signalerInconnu(await composeWithEnjeux(bricks), bricks),
     sources: {
       hauteurs: snap?.fetchedAt ?? null,
       vigilance: vigilance?.lu ?? null,

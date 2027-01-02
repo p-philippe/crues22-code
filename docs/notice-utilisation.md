@@ -494,11 +494,11 @@ heure par le connecteur Crues 22, la même pour tous les sites. AROME couvre
 environ 2 jours, puis ARPEGE jusqu’à 4 jours environ. Au-delà, ce sont des
 modèles plus larges, qui ne sont pas de Météo-France.
 
-**Secours** : si Open-Meteo ne répond pas (ou que sa dernière lecture a plus
-de 3 h), la pluie prévue de la carte Météo, de l’onglet Carte et du bulletin
-est lue directement chez Météo-France (modèles AROME puis ARPEGE, ceux
-qu’Open-Meteo reprend). Un encadré le dit, avec l’heure des calculs ; ce
-secours ne donne que la pluie, sans vent.
+**Secours** : si Open-Meteo ne répond pas au connecteur (ou que sa dernière
+lecture a plus de 3 h), la pluie prévue de la carte Météo, de l’onglet Carte et
+du bulletin vient de Météo-France (modèles AROME puis ARPEGE, ceux
+qu’Open-Meteo reprend), relue par le connecteur. Un encadré le dit, avec l’heure
+des calculs ; ce secours ne donne que la pluie, sans vent.
 
 Sous la légende (dans « Sources et pluie tombée » sur téléphone),
 **« Pluie réellement tombée »** donne ce qu’ont mesuré les
@@ -758,16 +758,17 @@ site montre sa dernière lecture, datée.
 | FINESS, Annuaire de l’éducation, Géorisques | Établissements sensibles |
 | Exploitants des webcams | Images en direct, par un lien vers leur page |
 
-**Le connecteur Crues 22.** Presque toutes les données passent par le connecteur
+**Le connecteur Crues 22.** Les données du site passent par le connecteur
 Crues 22 (`crues22-mcp-git.vercel.app`), un projet à part qui lit et met en
 forme les sources : hauteurs et débits, météo, marées, vigilance et alertes,
-établissements
-sensibles, prévision 48 h, prévision heure par heure des stations sans
-Vigicrues et prévisions Vigicrues, surcote du Shom, pluie
-mesurée, humidité des sols par commune, repères de crue (recopiés chaque lundi). S’il ne
-répond pas, le site lit lui-même les hauteurs, la vigilance, le texte du
-bulletin et les prévisions Vigicrues, la météo et les marées. Le radar de
-pluie et les fonds de carte sont lus sans passer par lui.
+établissements sensibles, prévisions, surcote du Shom, pluie mesurée, humidité
+des sols, radar de pluie, fond de carte, zones inondables, contours des
+communes, secteurs de la simulation, liste des webcams et repères de crue
+(recopiés chaque lundi). Le site ne va pas les chercher ailleurs : s’il ne
+répond pas, la donnée reste affichée avec son heure, ou bien le site dit qu’elle
+n’est pas lue. **Une donnée absente ne veut jamais dire qu’il n’y a pas de
+risque.** Restent dans le site la visite racontée (des valeurs figées) et les
+polices de la page de simulation, fournies par Google Fonts.
 
 Ce connecteur peut aussi être ajouté à un assistant conversationnel qui
 accepte les connecteurs MCP (par exemple **Vibe**, de Mistral), à l’adresse

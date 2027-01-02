@@ -169,7 +169,7 @@ retirée, ses informations étant dans les onglets du site.
   d’inondation par station et les secteurs PPR, précalculés.
 - 11 secteurs PPR : les 9 PPRi publiés sur GéoBretagne, et 2 PPR submersion
   marine publiés sur Géo-IDE (standard COVADIS), Perros-Guirec
-  et Erquy–Pléneuf-Val-André, construits par `scripts/relief-ppr.py`
+  et Erquy–Pléneuf-Val-André, construits par `scripts/relief-ppr.py` du connecteur
   (Python 3, numpy, Pillow) au même format :
   - relief RGE ALTI (service d’altimétrie de la Géoplateforme) ;
   - mer = absence de donnée reliée au bord, plus l’estran de la BD TOPO ;
@@ -186,8 +186,8 @@ retirée, ses informations étant dans les onglets du site.
   | Perros-Guirec | mer 6,55 m NGF, montée 0,16 m | 0,35 | 74 % |
   | Erquy–Pléneuf-Val-André | mer 7,5 m NGF, montée 1,28 m | 0,54 | 82 % |
 
-  `python3 scripts/relief-ppr.py CHEMIN/crues22-mcp-code/data/enjeux.json` refait
-  les deux secteurs et imprime leurs entrées pour la liste `PPRI` de `app.js`.
+  Les secteurs sont des fichiers du connecteur (`public/carte/simulation/`),
+  refaits par son `scripts/relief-ppr.py`.
 
 ## Développer
 
@@ -201,7 +201,10 @@ npm test         # tests, dont le rejeu de février 2026
 Node 22 ou 24. Pile : TanStack Start (React 19), Vite, Tailwind 4, Leaflet,
 Zustand ; graphiques SVG écrits à la main (`src/components/crues/charts.tsx`).
 Thème clair, polices du système (rien à télécharger), fond de carte Plan IGN v2
-de la Géoplateforme (licence ouverte, sans clé).
+de la Géoplateforme (licence ouverte), repris par le connecteur.
+
+**Une seule source, le connecteur** : ni le serveur ni le navigateur ne lisent les sources
+eux-mêmes. Une lecture qui manque est datée ou dite non lue à l’écran.
 
 ## Cache des API
 
@@ -228,17 +231,17 @@ dans le `localStorage` du navigateur (`v22-journal`).
 
 | API | Origine |
 | --- | --- |
-| `/api/hydro` | Hub’Eau `observations_tr` (H + Q), par paquets de 4 stations ; tracés et niveaux `InfoVigiCru.geojson`. Dernière lecture valide resservie (`stale`) si Hub’Eau ne répond pas ; cache CDN 1 min + 15 min périmé |
+| `/api/hydro` | Connecteur : `/commun/rivieres.json` (Hub’Eau, hauteurs et débits) et `/commun/vigilance.json` (tracés et niveaux). Dernière lecture resservie, datée et marquée `stale`, si la suivante manque |
 | `/api/vigilance` | Connecteur MCP Crues 22 (`get_summary`) : niveaux officiels, heure du bulletin, APIC, Vigicrues Flash ; phrase du bulletin du SPC (`bulletin_local/8`) |
-| `/api/meteo-pack` | Open-Meteo (Saint-Brieuc, Lannion, Guingamp, Loudéac, Dinan) ; `sols` : indice de Météo-France (SIM2) à ces villes, par le connecteur, vide si non lu |
-| `/api/meteo-commun` | Lecture commune de la météo, faite **une fois par heure** par le connecteur (`/commun/meteo.json`, dès HH:05) et la même pour Crues 22, Eau 22 et Ruissellement 22 ; `src/lib/server/meteo.server.ts` lit Open-Meteo lui-même si elle manque ou date de plus de 2 h |
-| Carte Météo (navigateur) | Lue par la page chez le connecteur Crues 22, sans passer par le site : `/commun/pluie-communes.json` (pluie de chaque heure aux points des communes, la même lecture qu’Eau 22), `/commun/vent-communes.json` (vent et rafales aux mêmes points) ; secours `/pluie-mf.json` (Météo-France, pluie seule) si la lecture manque ou a plus de 3 h. Contours et point de chaque commune : `public/meteo/communes.json` (`scripts/communes-meteo.py`, IGN ADMIN EXPRESS par geo.api.gouv.fr, points d’Eau 22). Règles : `src/lib/crues/meteo-carte.ts` |
+| `/api/meteo-pack` | Connecteur : `/commun/meteo.json` (Open-Meteo aux cinq villes des secteurs), secours `/pluie-mf.json` (Météo-France) ; `sols` : indice de Météo-France (SIM2), vide si non lu |
+| `/api/meteo-commun` | Lecture commune de la météo, faite **une fois par heure** par le connecteur (`/commun/meteo.json`, dès HH:05), redonnée telle quelle |
+| Carte Météo (navigateur) | Lue par la page chez le connecteur Crues 22, sans passer par le site : `/commun/pluie-communes.json` (pluie de chaque heure aux points des communes, la même lecture qu’Eau 22), `/commun/vent-communes.json` (vent et rafales aux mêmes points) ; secours `/pluie-mf.json` (Météo-France, pluie seule) si la lecture manque ou a plus de 3 h. Contours et point de chaque commune : `/carte/communes.json` du connecteur (IGN ADMIN EXPRESS par geo.api.gouv.fr, points d’Eau 22). Règles : `src/lib/crues/meteo-carte.ts` |
 | `/api/pluie-mesuree` | Connecteur MCP Crues 22 (`get_meteo`, champ `pluie_mesuree`) : pluie tombée en 1 h, 6 h et 24 h aux 14 pluviomètres de Météo-France (API Package Observations). Heures manquantes = cumul minimum, poste muet sans valeur. Cache 5 min, repli daté de 3 h au plus. La clé Météo-France est sur le connecteur, pas sur le site |
 | `/api/previsions` | Vigicrues / SCHAPI (souvent vide hors crue) |
 | `/api/prevision-j0` | Onglet « Prévision 48 h » : connecteur Crues 22 (`get_prevision`, résumé puis les 27 stations), prévision EXPÉRIMENTALE émise chaque matin pour demain et après-demain (probabilité de dépasser le Q99, débit attendu, hauteur attendue à l’échelle située par rapport à s1/s2/s3, facteurs réunis, embouchures, évaluation) et, pour chaque station, la prévision officielle Vigicrues lue par le connecteur. Cache 30 min (3 min le matin, tant que la prévision du jour n’est pas arrivée), resservi jusqu’à 24 h si le connecteur ne répond pas |
-| `/api/coefficient` | Pleines et basses mers à Perros-Guirec et coefficients, lus par le connecteur (`/commun/marees.json`, api-maree.fr) : les mêmes que `get_marees`. Secours : Open-Meteo Marine recalé sur l’annuaire SHOM (heures + 3 min, cote = niveau du modèle + 6,00 m ; ± 10 min, ± 0,4 m) et coefficients lus ici sur api-maree.fr (`API_MAREE_KEY`), jamais calculés. Voir `src/lib/crues/tide-coeff.ts` |
+| `/api/coefficient` | Pleines et basses mers à Perros-Guirec et coefficients, lus par le connecteur (`/commun/marees.json`, api-maree.fr) : les mêmes que `get_marees`. Secours du connecteur : Open-Meteo Marine recalé sur l’annuaire SHOM, Perros-Guirec seul, sans coefficient. Voir `src/lib/crues/tide-coeff.ts` |
 | `/api/bulletin` | Bulletin (même source que `/api/vigilance`) |
-| `/ppr/zones.json` | Fichier statique : zones d’aléa des 11 PPR inondation (faible à très fort, phénomène), lu par le bouton « Zones PPR » de la carte. Refait par `python3 scripts/ppr-zones.py` (GéoBretagne et Géo-IDE) |
+| Fichiers et images de carte (navigateur) | Lus chez le connecteur : fond Plan IGN (`/tuiles/fond/`), radar (`/commun/radar.json`, `/tuiles/radar/`), zones des PPR (`/carte/zones-ppr.json`), contours des communes, secteurs de la simulation (`/carte/simulation/`) |
 | `/api/situation` | Bulletin Crues 22 (page « Aujourd’hui ») : court, il ne répète pas la carte. Points sensibles maintenant (vigilance au-dessus du vert, APIC, Flash, station au-dessus de S1 ou à moins de 30 cm, S1 atteint sous 12 h au rythme actuel, montée de 5 cm/h, prévision Vigicrues), avec les établissements sensibles en zone inondable du périmètre (connecteur Crues 22, `get_enjeux_sensibles`), évolutions à surveiller d’ici 72 h (pluie journalière sur sol plein, forte pluie, cumul sur 3 jours, pleine mer avec grande marée, surcote (prévue par le Shom, lue dans `get_marees` du connecteur ; à défaut, estimée par la pression) ou vent de mer, avec les PPR de submersion marine et leurs établissements en zone ; creusement) et ce qui n’est pas vu. Repères dans `SEUILS` (`src/lib/crues/bulletin.mjs`), rien d’écrit qui ne soit lu |
 
 Heures prévues : chaque écran dit quand ses données seront relues ou
@@ -296,13 +299,11 @@ Secours, modèle Open-Meteo Marine recalé (26 pleines et basses mers du
 du modèle + 6,00 m, ± 0,4 m hors tempête. Début décembre l’avance était de
 39 min ; Open-Meteo a changé depuis : un recalage est à revérifier avant usage.
 
-**Coefficients** : lus sur api-maree.fr (coefficients du jour, rattachés dans
+**Coefficients** : lus sur api-maree.fr par le connecteur (coefficients du jour, rattachés dans
 l’ordre aux pleines mers affichées), aucun calcul sur le site. Contrôle contre
 l’annuaire SHOM de Brest, 13 pleines mers du 30/11 au 06/12/2026 : 11
 identiques, 2 à 1 point (61 au lieu de 62, 57 au lieu de 58). La clé
-(gratuite, compte sur api-maree.fr) se met dans Vercel, projet `crues22`,
-Settings → Environment Variables, nom `API_MAREE_KEY`, environnements
-Production et Preview, puis un redéploiement. Sans clé : « non disponible ».
+(gratuite, compte sur api-maree.fr) est sur le connecteur.
 
 ## Aperçus Vercel
 

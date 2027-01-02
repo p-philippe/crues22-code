@@ -3,13 +3,12 @@
  * mers d'hier à demain (UTC), en hauteur au-dessus du zéro hydrographique et
  * en m NGF. Voir `@/lib/crues/maree-ngf` pour les sources et la conversion.
  *
- * Lues par le connecteur Crues 22, les mêmes que ses réponses ; secours direct :
- * une requête par port, mise en cache une heure : 5 requêtes par heure au plus
- * sur le quota d'api-maree.fr (360 par heure), partagé avec l'accueil.
+ * Lues par le connecteur Crues 22, les mêmes que ses réponses. Son secours
+ * (modèle recalé) ne couvre que Perros-Guirec.
  */
-import { parseExtrema, portDeduit, PORTS_DEDUITS, PORTS_MAREE, type PortMaree } from "@/lib/crues/maree-ngf";
-import { duConnecteur, mareesConnecteur } from "./connecteur.server";
-import { cached, fetchJson } from "./http";
+import { PORTS_DEDUITS, PORTS_MAREE, type PortMaree } from "@/lib/crues/maree-ngf";
+import { mareesConnecteur } from "./connecteur.server";
+import { cached } from "./http";
 
 export type MareeRelief = {
   ports: Record<string, PortMaree>;
@@ -46,40 +45,19 @@ async function loadConnecteur(): Promise<MareeRelief> {
     };
   }
   if (!Object.values(ports).some((p) => p.ext.length)) throw new Error("connecteur : aucune marée du jour");
-  return { ports, source: NOTE, erreurs: (m.erreurs ?? []).map((e) => `marée indisponible (${e})`) };
-}
-
-async function loadDirect(): Promise<MareeRelief> {
-  const key = process.env.API_MAREE_KEY;
-  if (!key) return { ports: {}, source: NOTE, erreurs: ["clé api-maree.fr non configurée"] };
-  const now = new Date();
-  const erreurs: string[] = [];
-  const ports: Record<string, PortMaree> = {};
-  let attribution = "";
-  await Promise.all(
-    PORTS_MAREE.map(async (p) => {
-      const url = `https://api-maree.fr/tide-extrema?site=${p.site}&from=${jour(now, -1)}&to=${jour(now, 1)}&tz=UTC`;
-      try {
-        const json = await fetchJson<{ source?: { attribution?: unknown } }>(url, 15_000, { Authorization: `Bearer ${key}` });
-        const ext = parseExtrema(json, p.zh);
-        if (!ext.length) throw new Error("réponse sans pleine ni basse mer lisible");
-        ports[p.id] = { nom: p.nom, zh: p.zh, ext };
-        if (!attribution && typeof json?.source?.attribution === "string")
-          attribution = json.source.attribution.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
-      } catch (e) {
-        erreurs.push(`marée de ${p.nom} indisponible (${(e as Error).message})`);
-      }
-    }),
-  );
-  for (const d of PORTS_DEDUITS) {
-    const de = PORTS_MAREE.find((p) => p.id === d.depuis)!;
-    const src = ports[d.depuis];
-    if (src) ports[d.id] = { nom: d.nom, zh: d.zh, ext: portDeduit(src.ext, de, d), deduit: de.nom };
-  }
-  if (!Object.keys(ports).length) throw new Error(erreurs.join(" ; ") || "aucun port lu");
-  return { ports, source: NOTE + (attribution ? ` Attribution : ${attribution}.` : ""), erreurs };
+  const modele = m.source !== "api-maree.fr";
+  return {
+    ports,
+    source: modele
+      ? "api-maree.fr ne répond pas : Perros-Guirec seul, par le modèle Open-Meteo Marine recalé sur l’annuaire du Shom. Marée astronomique seule."
+      : NOTE,
+    erreurs: [
+      ...(m.erreurs ?? []).map((e) => `marée indisponible (${e})`),
+      ...(modele ? ["marée : api-maree.fr ne répond pas, seul Perros-Guirec est donné (modèle recalé)"] : []),
+    ],
+  };
 }
 
 export function loadMareeRelief(): Promise<MareeRelief> {
-  return cached("relief-maree", 3600_000, () => duConnecteur("marées", loadConnecteur, loadDirect), 36 * 3600_000);
+  return cached("relief-maree", 3600_000, loadConnecteur, 36 * 3600_000);
 }

@@ -2,8 +2,8 @@
  * Vigilance de l'accueil : jamais déduite des hauteurs.
  *
  *   - niveaux des tronçons et heure du bulletin : connecteur Crues 22
- *     (`get_summary`, bulletin Vigicrues officiel), repli sur le flux InfoVigiCru
- *     (niveaux seuls, heure du bulletin alors « non lue ») ;
+ *     (`get_summary`, bulletin Vigicrues officiel), repli sur sa lecture du flux
+ *     InfoVigiCru (niveaux seuls, heure du bulletin alors « non lue ») ;
  *   - phrase affichée : celle du bulletin local du SPC Vilaine-Côtiers Bretons
  *     (vigicrues.gouv.fr/bulletin_local/8), reprise telle quelle
  *     par le connecteur ; à défaut, un
@@ -11,14 +11,11 @@
  *   - APIC et Vigicrues Flash : connecteur, deux cartes séparées.
  */
 import { bulletinText } from "@/lib/crues/figures";
-import { parseBulletinPage } from "@/lib/crues/bulletin-page.mjs";
 import type { AlertCard, Vigilance, VigiLevel } from "@/lib/crues/types";
-import { bulletinConnecteur, duConnecteur } from "./connecteur.server";
-import { cached, fetchText } from "./http";
+import { bulletinConnecteur } from "./connecteur.server";
+import { cached } from "./http";
 import { vigiTroncons } from "./hydro.server";
 import { mcpSummary, type McpResult } from "./mcp.server";
-
-const SPC_PAGE = "https://www.vigicrues.gouv.fr/bulletin_local/8";
 
 function level(n: unknown): VigiLevel {
   const v = Number(n);
@@ -73,26 +70,13 @@ function spcDate(s: string | null | undefined): string | null {
   return null;
 }
 
-async function spcBulletinUncached() {
-  let html: string;
-  try {
-    html = await fetchText(SPC_PAGE, 15000);
-  } catch {
-    html = await fetchText(SPC_PAGE, 20000); // une seconde tentative
-  }
-  const page = parseBulletinPage(html);
-  if (page.error) throw new Error(page.error);
-  if (!/Vilaine-Côtiers Bretons/.test(html)) throw new Error("page locale inattendue");
-  return page;
-}
-
-type SpcPage = Awaited<ReturnType<typeof spcBulletinUncached>>;
+type SpcPage = Awaited<ReturnType<typeof bulletinConnecteur>>;
 let lastSpc: SpcPage | null = null;
 
-/** Bulletin publié deux fois par jour, lu par le connecteur (à défaut, page de Vigicrues) : 5 min de cache, dernier bulletin lu gardé si la page ne répond pas. */
+/** Bulletin publié deux fois par jour, lu par le connecteur : 5 min de cache, dernier bulletin lu gardé s'il ne répond pas. */
 async function spcBulletin(): Promise<SpcPage> {
   try {
-    lastSpc = await cached("spc-bulletin", 300_000, () => duConnecteur("bulletin local", () => bulletinConnecteur("local"), spcBulletinUncached));
+    lastSpc = await cached("spc-bulletin", 300_000, () => bulletinConnecteur("local"));
     return lastSpc;
   } catch (err) {
     if (lastSpc) return lastSpc;
@@ -162,8 +146,6 @@ async function loadVigilanceUncached(): Promise<Vigilance> {
   };
 }
 
-const NATIONAL_PAGE = "https://www.vigicrues.gouv.fr/bulletin_national";
-
 export type Bulletins = {
   error: string | null;
   local: {
@@ -177,26 +159,13 @@ export type Bulletins = {
   national: { published?: string; comment?: string; maxLabel?: string | null; error?: string };
 };
 
-async function nationalUncached() {
-  let html: string;
-  try {
-    html = await fetchText(NATIONAL_PAGE, 15000);
-  } catch {
-    html = await fetchText(NATIONAL_PAGE, 20000); // une seconde tentative, comme pour le SPC
-  }
-  const page = parseBulletinPage(html);
-  if (page.error) throw new Error(page.error);
-  if (!/Service central Vigicrues/.test(html)) throw new Error("page nationale inattendue");
-  return page;
-}
-
-let lastNational: Awaited<ReturnType<typeof nationalUncached>> | null = null;
+let lastNational: SpcPage | null = null;
 
 /** Bulletins local (SPC Vilaine-Côtiers Bretons) et national, textes repris tels quels, pour le journal. */
 export async function loadBulletins(): Promise<Bulletins> {
   const [local, national] = await Promise.all([
     spcBulletin().catch((e: Error) => ({ error: e.message }) as const),
-    cached("national-bulletin", 300_000, () => duConnecteur("bulletin national", () => bulletinConnecteur("national"), nationalUncached))
+    cached("national-bulletin", 300_000, () => bulletinConnecteur("national"))
       .then((p) => (lastNational = p))
       .catch((e: Error) => lastNational ?? ({ error: e.message } as const)),
   ]);

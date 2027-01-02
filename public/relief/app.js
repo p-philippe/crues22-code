@@ -42,7 +42,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Repères : les trois plus hautes crues de référence publiées par le SPC Vilaine et côtiers bretons dans Hydroportail,
 // lues dans le catalogue public du MCP Crues 22 (/stations.json). s1 est absent (null) quand la station a moins de trois crues de référence.
-// La copie intégrée ci-dessus sert de secours ; stations.json, livré avec la page, est relu au chargement.
+// La copie intégrée ci-dessus sert de secours ; le catalogue du connecteur est relu au chargement.
 let CATD=CAT0;
 const lbl=e=>String(e||'').replace(/^crues? (du|des) /i,'').replace(/\s+-\s+tempête\s+/i,' — ');
 const bas=s=>s.s[0]!=null?s.s[0]:s.s[1];
@@ -101,7 +101,7 @@ function stamp(){const rq=LIVE&&window.__REL&&window.__REL.state!=='attente'&&RE
     +(rq?`<br><b>Relevé incomplet</b> :<ul class="lim">${rq.map(r=>`<li>${escS(r)}</li>`).join('')}</ul>${RELEVE.retards&&RELEVE.retards.length?"Une station transmet parfois en retard ou tombe en panne : le site garde sa dernière hauteur, avec son heure, et la remplace dès que Hub'Eau en publie une nouvelle.":''}`:'')}
 stamp();
 
-fetch('/relief/stations.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{
+fetch('https://crues22-mcp-git.vercel.app/stations.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{
   if(!c||c.schema!=='crues22-catalogue/1'||!(c.releve_le>=CAT0))return;
   if(applyCatalogue(c)){stamp();if(window.jugRefresh)window.jugRefresh()}
 }).catch(()=>{});
@@ -377,7 +377,7 @@ async function load(code,scroll){try{sessionStorage.setItem('relief-station',cod
   if(cur&&cur.code===code){if(scroll)$j('jugon').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});return}
   const S=isP(code)?null:ST.find(s=>s.code===code),my=++token;$j('jsel').value=code;msg.hidden=false;msg.textContent=S?'Chargement du relief autour de '+S.nom+'…':'Chargement du relief du '+(PNAME[code]?PNAME[code].nom:'PPRi')+'…';
   if(scroll)$j('jugon').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
-  try{const r=await fetch('/relief/sim/'+code+'.json');if(!r.ok)throw new Error(r.status);const J=await r.json();if(my!==token)return;build(J,S);setup();theme();msg.hidden=true}
+  try{const r=await fetch('https://crues22-mcp-git.vercel.app/carte/simulation/'+code+'.json');if(!r.ok)throw new Error(r.status);const J=await r.json();if(my!==token)return;build(J,S);setup();theme();msg.hidden=true}
   catch(e){if(my===token){dispose();msg.textContent=S?'La simulation de cette station n\'a pas pu être chargée. Rechargez la page pour réessayer.':'Ce secteur PPRi n\'a pas pu être chargé. Rechargez la page pour réessayer.'}}
 }
 window.pilotLoad=load;window.jugRefresh=()=>{if(cur)setup()};
