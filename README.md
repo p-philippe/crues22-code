@@ -138,7 +138,7 @@ prochain épisode et noter la prévision expérimentale après coup.
 ## Simulation : `/relief/`
 
 Page statique (three.js r128), servie depuis `public/relief/`, ouverte par « Simuler une
-inondation » (carte, fiche de station, onglet Rivières). Depuis le 26/12/2026, elle s’ouvre directement sur la
+inondation » (carte, fiche de station). Depuis le 26/12/2026, elle s’ouvre directement sur la
 simulation des inondations : la carte 3D du département (synthèse, colonnes
 des stations, densité de population, barrages, curseur des 48 h) a été
 retirée, ses informations étant dans les onglets du site.

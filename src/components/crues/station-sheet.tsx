@@ -11,6 +11,7 @@ import { stampParis } from "@/lib/crues/time";
 import { courbeDisponible, previsionExperimentale } from "@/lib/crues/prevision-experimentale";
 import { LevelBadge } from "./badge";
 import { LineChart } from "./charts";
+import { StationDeuxJours } from "./station-deux-jours";
 
 // Crues de référence, de la plus basse à la plus haute (lisibles sur fond blanc).
 const FLOOD_COLORS = ["#c99a00", "#ee7d1f", "#d62828"];
@@ -274,6 +275,8 @@ export function StationSheet() {
             rythme des 3 dernières heures : ce n’est pas une prévision Vigicrues.
           </p>
         </Section>
+
+        <StationDeuxJours key={selected} code={selected} />
 
         {fc && fc.points.length > 0 && (
           <Section title="Prévision Vigicrues">

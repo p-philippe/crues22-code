@@ -12,7 +12,6 @@ import { MapView } from "./map-view";
 import { MeteoCarteView } from "./meteo-carte-view";
 import { SolsCarteView } from "./sols-carte-view";
 import { MapOverlays } from "./overlays";
-import { RivieresView } from "./rivieres-view";
 import { StationSheet } from "./station-sheet";
 import { useRelecture } from "./use-relecture";
 import { WebcamsView } from "./webcams-view";
@@ -20,7 +19,6 @@ import { WebcamsView } from "./webcams-view";
 const TABS: { id: TabId; label: string }[] = [
   { id: "accueil", label: "Aujourd’hui" },
   { id: "carte", label: "Carte" },
-  { id: "rivieres", label: "Rivières" },
   { id: "meteo", label: "Pluie et sols" },
 ];
 
@@ -387,17 +385,12 @@ export function AppShell() {
               </div>
             </div>
           ))}
-        {tab === "rivieres" && (
-          <div {...SCROLL_REGION} aria-label="Rivières">
-            <RivieresView />
-          </div>
-        )}
         {tab === "meteo" && (
           <div className="absolute inset-0" role="region" aria-label="Pluie et sols">
             {carteCommunes === "sols" ? <SolsCarteView /> : <MeteoCarteView />}
           </div>
         )}
-        {(tab === "carte" || tab === "rivieres") && <StationSheet />}
+        {(tab === "carte" || tab === "accueil") && <StationSheet />}
       </main>
 
       {retour && (
