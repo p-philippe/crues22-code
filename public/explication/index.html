@@ -525,7 +525,7 @@ dialog::backdrop{background:#020a11be;backdrop-filter:blur(7px)}
     <p>Cette visite reprend les données du fichier de démonstration vers 9 h, heure de Paris. Les valeurs sont figées. Pour connaître la vigilance en cours, consultez <a href="https://www.vigicrues.gouv.fr/" target="_blank" rel="noopener">Vigicrues</a>.</p>
     <h3>Mesures et vigilance</h3>
     <p>Les hauteurs proviennent de Hub’Eau. La tendance porte sur trois heures. Le bulletin Vigicrues du 18 décembre à 15 h 55 classait les six tronçons en vert. Le passage au jaune à l’étape 3 est fictif. La station de Binic n’est associée à aucun tronçon dans ce fichier.</p>
-    <p>Les anneaux indiquent trois crues historiques, de la moins haute (s1) à la plus haute (s3). À Jugon-les-Lacs, s1 manque. Les repères ne déterminent pas la vigilance officielle.</p>
+    <p>Les anneaux indiquent les hauteurs de trois crues passées (deux à Jugon-les-Lacs). Elles ne déterminent pas la vigilance officielle.</p>
     <h3>Pluie, sols et mer</h3>
     <p>Open-Meteo fournit pluie, humidité et pression. Les couleurs du sol interpolent l’indice de cinq zones. Les critères du bulletin incluent 15 mm en une journée sur un sol à 75 % ou plus, 25 mm en une journée ou 40 mm en trois jours.</p>
     <p>Les hauteurs de marée à Perros-Guirec se rapportent au zéro des cartes marines. La courbe relie les extrêmes d’Open-Meteo Marine recalés sur les données du SHOM. Une grande marée commence au coefficient 95. Pour le 25 décembre, le fichier indique 98 et une pleine mer à 9,69 m.</p>
@@ -768,7 +768,7 @@ function setLevel(k,instant=false){
  selected=k;
  document.querySelectorAll('[data-k]').forEach((b,j)=>b.setAttribute('aria-pressed',j===k));
  if(index===2){
-  $('event').textContent=['Le 19 décembre à 9 h 10, le niveau du Léguer était stable.','Au repère de février 2010, la colonne devient jaune. La pastille reste verte.','Dans cet exemple fictif, le tronçon BT13 passe en vigilance jaune et la hauteur reste à 2,18 m.'][k];
+  $('event').textContent=['Le 19 décembre à 9 h 10, le niveau du Léguer était stable.','Au repère de février 2010, la colonne devient jaune. La pastille reste verte.','Dans cet exemple fictif, le secteur de la station passe en vigilance jaune et la hauteur reste à 2,18 m.'][k];
   $('gauge').textContent=k?'2,18 m':'0,72 m';$('gauge').style.color=k?colors[0]:'#6fdcff';
   $('alert').textContent=k===2?'Jaune':'Verte';$('alert').style.color=k===2?colors[0]:'#75e9ac';
  }else{
