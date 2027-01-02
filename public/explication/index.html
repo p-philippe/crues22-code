@@ -527,7 +527,7 @@ dialog::backdrop{background:#020a11be;backdrop-filter:blur(7px)}
     <p>Les hauteurs proviennent de Hub’Eau. La tendance porte sur trois heures. Le bulletin Vigicrues du 18 décembre à 15 h 55 classait les six tronçons en vert. Le passage au jaune à l’étape 3 est fictif. La station de Binic n’est associée à aucun tronçon dans ce fichier.</p>
     <p>Les anneaux indiquent les hauteurs de trois crues passées (deux à Jugon-les-Lacs). Elles ne déterminent pas la vigilance officielle.</p>
     <h3>Pluie, sols et mer</h3>
-    <p>Open-Meteo fournit pluie, humidité et pression. Les couleurs du sol interpolent l’indice de cinq zones. Les critères du bulletin incluent 15 mm en une journée sur un sol à 75 % ou plus, 25 mm en une journée ou 40 mm en trois jours.</p>
+    <p>Open-Meteo fournit la pluie et la pression. L’indice des sols vient de Météo-France (modèle SIM2, par le connecteur Crues 22) : valeur du 18 décembre 2026 à la ville de chacune des cinq zones, où 1 veut dire sol plein. Les couleurs du sol interpolent ces cinq valeurs. Les critères du bulletin incluent 15 mm en une journée sur un sol plein (1 ou plus), 25 mm en une journée ou 40 mm en trois jours.</p>
     <p>Les hauteurs de marée à Perros-Guirec se rapportent au zéro des cartes marines. La courbe relie les extrêmes d’Open-Meteo Marine recalés sur les données du SHOM. Une grande marée commence au coefficient 95. Pour le 25 décembre, le fichier indique 98 et une pleine mer à 9,69 m.</p>
     <h3>Prévision expérimentale</h3>
     <p>Chaque matin vers 10 h, un modèle d’apprentissage automatique estime le risque de forte crue à un et deux jours. Au test, le modèle a annoncé la veille 49 % des débuts de crue. Les cinq valeurs affichées concernent le 20 décembre, d’après le calcul du 18. Le fichier ne comportait alors aucune prévision officielle.</p>
@@ -536,10 +536,10 @@ dialog::backdrop{background:#020a11be;backdrop-filter:blur(7px)}
     <p>À Belle-Isle-en-Terre, Crues 22 recense 1 534 bâtiments dans le secteur de 3,3 km de côté. Les totaux affichés reprennent les résultats du fichier source. Le relief et les contours simplifiés des bâtiments donnent une vue indicative des zones touchées. La simulation ignore la vitesse du courant, les ponts et les digues. Le plan de prévention du risque inondation (PPRi) fait foi.</p>
     <h3>Commandes</h3>
     <p>La visite démarre à 1,25×. Réglez la vitesse à côté du bouton de lecture. Le haut-parleur coupe ou réactive la voix. Pour écouter une étape, sélectionnez-la et appuyez sur lecture. Les flèches gauche et droite changent d’étape. La barre d’espace commande la lecture. La touche F active le plein écran si le navigateur le permet. Sur la carte 3D, faites glisser pour tourner et utilisez la molette ou deux doigts pour zoomer. Sélectionnez une station à la première étape pour lire sa mesure. Quand les repères sont très proches, la fiche regroupe plusieurs stations.</p>
-    <details><summary>Transcription de la narration</summary><h3>Le projet</h3><p>Crues 22 est un démonstrateur développé sous licence libre. Il utilise des données en libre accès sur les crues en Côtes-d’Armor pour favoriser le développement de projets et de services innovants.</p><h3>Sources</h3><p>D’où viennent ces données ? Hub’Eau fournit les hauteurs et les débits. Vigicrues publie la vigilance officielle. Pensez à vérifier l’heure de la mesure.</p><h3>Stations</h3><p>À Belle-Isle-en-Terre, la colonne indique la hauteur du Léguer. Les anneaux marquent les crues passées. Dans cet exemple fictif, seule la vigilance change. La pastille devient jaune.</p><h3>Pluie et sols</h3><p>Quand le sol est déjà gorgé d’eau, la pluie ruisselle plus vite. Ici, l’Argoat et le Centre attendent près de vingt millimètres de pluie.</p><h3>Marées</h3><p>À marée haute, la mer freine l’écoulement des rivières. À Perros-Guirec, la pleine mer atteint huit mètres seize à treize heures trente-six.</p><h3>Prévisions</h3><p>À Pluzunet, le modèle estime à soixante-huit pour cent le risque de forte crue à deux jours. Cette prévision reste expérimentale.</p><h3>Simulation</h3><p>Observons la vallée de Belle-Isle-en-Terre. Au niveau de la crue de deux mille dix, l’eau toucherait cent soixante et onze bâtiments. Au niveau de deux mille treize, ce serait cent quatre-vingt-neuf. Et pour la crue de l’an deux mille, deux cent trente.</p><h3>Sécurité</h3><p>En cas de crue, consultez Vigicrues et suivez les consignes des autorités locales. En cas de danger immédiat, appelez le cent douze.</p></details><small>Voix de synthèse française produite avec Piper et le modèle SIWIS. <a href="https://datashare.is.ed.ac.uk/handle/10283/2353" target="_blank" rel="noopener">Corpus SIWIS</a> sous licence <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</small><div class="links"><a href="/notice">Notice du site</a><a href="/relief/">Simulation des inondations <svg class="ico" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+    <details><summary>Transcription de la narration</summary><h3>Le projet</h3><p>Crues 22 est un démonstrateur développé sous licence libre. Il utilise des données en libre accès sur les crues en Côtes-d’Armor pour favoriser le développement de projets et de services innovants.</p><h3>Sources</h3><p>D’où viennent ces données ? Hub’Eau fournit les hauteurs et les débits. Vigicrues publie la vigilance officielle. Pensez à vérifier l’heure de la mesure.</p><h3>Stations</h3><p>À Belle-Isle-en-Terre, la colonne indique la hauteur du Léguer. Les anneaux marquent les crues passées. Dans cet exemple fictif, seule la vigilance change. La pastille devient jaune.</p><h3>Pluie et sols</h3><p>Quand le sol est déjà gorgé d’eau, la pluie ruisselle plus vite. Ici, le Trégor, l’Argoat et le Centre attendent une vingtaine de millimètres de pluie, mais leur sol n’est pas encore plein.</p><h3>Marées</h3><p>À marée haute, la mer freine l’écoulement des rivières. À Perros-Guirec, la pleine mer atteint huit mètres seize à treize heures trente-six.</p><h3>Prévisions</h3><p>À Pluzunet, le modèle estime à soixante-huit pour cent le risque de forte crue à deux jours. Cette prévision reste expérimentale.</p><h3>Simulation</h3><p>Observons la vallée de Belle-Isle-en-Terre. Au niveau de la crue de deux mille dix, l’eau toucherait cent soixante et onze bâtiments. Au niveau de deux mille treize, ce serait cent quatre-vingt-neuf. Et pour la crue de l’an deux mille, deux cent trente.</p><h3>Sécurité</h3><p>En cas de crue, consultez Vigicrues et suivez les consignes des autorités locales. En cas de danger immédiat, appelez le cent douze.</p></details><small>Voix de synthèse française produite avec Piper et le modèle SIWIS. <a href="https://datashare.is.ed.ac.uk/handle/10283/2353" target="_blank" rel="noopener">Corpus SIWIS</a> sous licence <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</small><div class="links"><a href="/notice">Notice du site</a><a href="/relief/">Simulation des inondations <svg class="ico" aria-hidden="true"><use href="#i-external"/></svg></a></div>
   </div>
 </dialog>
-<audio id="reader" preload="auto" src="visite.mp3"></audio>
+<audio id="reader" preload="auto" src="visite.mp3?v=2"></audio>
 <noscript>Activez JavaScript pour parcourir la carte interactive de Crues 22.</noscript>
 <!--
 The MIT License
@@ -660,7 +660,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 -->
 <script src="three.min.js"></script>
-<script src="donnees.js"></script>
+<script src="donnees.js?v=2"></script>
 <script>
 (()=>{
 'use strict';
@@ -668,7 +668,7 @@ const D=window.CRUES22_VISITE;
 const stills=["0","1","2","3","4","5","6-0","6-1","6-2","6-3","7"];
 const $=id=>document.getElementById(id);
 const voice=$('reader'),speak=$('speak');
-const offsets=[0, 10.10408, 18.15224, 28.64802, 36.58244, 44.46353, 51.82099, 64.93813, 72.86117],cues=[[0.08], [0.09, 1.387, 3.38], [0.09, 3.635, 5.443], [0.09, 3.466], [0.09, 3.298], [0.09, 4.871], [0.09, 2.234, 6.737, 9.93], [0.09, 4.601]];
+const offsets=[0, 10.10408, 18.15224, 28.64802, 39.06265, 46.94374, 54.30120, 67.41834, 75.34138],cues=[[0.08], [0.09, 1.387, 3.38], [0.09, 3.635, 5.443], [0.09, 3.466], [0.09, 3.298], [0.09, 4.871], [0.09, 2.234, 6.737, 9.93], [0.09, 4.601]];
 let rate=Number($('speed').value),fallbackClock=false;
 function speed(){rate=Number($('speed').value);voice.playbackRate=rate;voice.preservesPitch=true}
 speed();$('speed').onchange=speed;
@@ -712,7 +712,7 @@ const steps=[
  ['map','Le projet','Les crues en <br>Côtes-d’Armor','Crues 22 est un <strong>démonstrateur développé sous licence libre</strong>. Il utilise des <strong>données en libre accès</strong> pour favoriser le développement de projets et de services innovants.',15],
  ['data','Sources','D’où viennent les données ?','Crues 22 rassemble les données de plusieurs services. L’heure de chaque mesure permet de savoir si elle est récente.',19],
  ['station','Stations','Lire une station','La colonne indique la hauteur du Léguer à <strong>Belle-Isle-en-Terre</strong>. Les anneaux marquent trois crues passées. Vigicrues détermine la couleur de la pastille au sol.',23],
- ['rain','Pluie et sols','Pluie et ruissellement','Sur un sol très humide, la pluie rejoint plus vite la rivière. Le bulletin signale les zones qui attendent au moins <strong>15 mm</strong> de pluie sur un sol à <strong>75 %</strong> ou plus.',20],
+ ['rain','Pluie et sols','Pluie et ruissellement','Sur un sol très humide, la pluie rejoint plus vite la rivière. Le bulletin signale les zones qui attendent au moins <strong>15 mm</strong> de pluie sur un sol <strong>plein</strong> (indice de 1 ou plus).',20],
  ['waves','Marées','L’effet des marées','À marée haute, le Léguer s’écoule moins vite. Le 19 décembre, malgré un coefficient de 47, la basse pression surélève la mer d’environ <strong>40 cm</strong>.',20],
  ['trend','Prévisions','Prévoir à 48 heures','Le 18 décembre, le modèle expérimental estimait à <strong>68 %</strong> le risque de forte crue à Pluzunet le 20. Les prévisions de Vigicrues restent prioritaires.',20],
  ['cube','Simulation','Simuler une crue','Choisissez une hauteur du Léguer à <strong>Belle-Isle-en-Terre</strong> pour voir quels bâtiments l’eau pourrait atteindre dans la vallée.',25],
@@ -746,17 +746,17 @@ function updateHour(){
  $('tvalue').textContent=value;$('time').value=Math.round(hour*60);$('time').setAttribute('aria-valuetext',value);
  if($('tsea'))$('tsea').textContent=value;if($('tmeter'))$('tmeter').style.height=v/11*100+'%';
 }
-const sourceItems=[['Hub’Eau','Hauteurs et débits'],['Vigicrues','Vigilance et prévisions'],['Météo-France','Pluies intenses (APIC)'],['Open-Meteo','Pluie, sols et pression'],['Open-Meteo Marine<br>et api-maree.fr','Marées']];
+const sourceItems=[['Hub’Eau','Hauteurs et débits'],['Vigicrues','Vigilance et prévisions'],['Météo-France','Pluies intenses et humidité des sols'],['Open-Meteo','Pluie et pression'],['Open-Meteo Marine<br>et api-maree.fr','Marées']];
 const modes=['Mesure','Crue de 2010','Vigilance fictive'];
 const ranges=['Faible','Possible','Élevé','Très élevé'];
 const category=p=>p>=.5?3:p>=.3?2:p>=.1?1:0;
-const zoneHit=z=>z.pl>=15&&z.sol>=75;
+const zoneHit=z=>z.pl>=15&&z.sol>=100;
 function content(){
  switch(index){
  case 0:return '<div class="stats"><div><b>27</b>stations de mesure</div><div><b>6</b>tronçons surveillés</div></div>';
  case 1:return `<div class="table">${sourceItems.map(([a,b])=>`<div class="source"><b>${a}</b><span>${b}</span></div>`).join('')}</div><p class="note">Le site actualise la page toutes les 5 minutes et signale les mesures de plus de 2 heures.</p>`;
  case 2:return `<div class="switch">${modes.map((m,i)=>`<button data-k="${i}">${m}</button>`).join('')}</div><div id="event"></div><div class="levels"><span>Hauteur à la station<b id="gauge"></b></span><span>Vigilance du tronçon<b id="alert"></b></span></div><p class="note">Crues de référence sur le Léguer</p><div class="keys">${scenario.slice(1).map(([a,h],i)=>`<span><i class="spot" style="--c:${colors[i]}"></i>${a} · ${fr(h)} m</span>`).join('')}</div>`;
- case 3:return `<div class="table zones"><div class="tablehead"><span>Zone</span><span>Pluie prévue</span><span>Indice du sol</span></div>${ZN.map((z,i)=>`<button class="choice" data-zone="${i}"><strong>${z.z}</strong><span>${fr(z.pl,1)} mm</span><b class="${zoneHit(z)?'wet':''}">${fr(z.sol,0)} %</b></button>`).join('')}</div><p class="note">Le 19 décembre, l’Argoat et le Centre remplissent ces critères.</p>`;
+ case 3:return `<div class="table zones"><div class="tablehead"><span>Zone</span><span>Pluie prévue</span><span>Indice du sol</span></div>${ZN.map((z,i)=>`<button class="choice" data-zone="${i}"><strong>${z.z}</strong><span>${fr(z.pl,1)} mm</span><b class="${zoneHit(z)?'wet':''}">${fr(z.sol/100,2)}</b></button>`).join('')}</div><p class="note">Indice Météo-France du 18 décembre : 1 = sol plein. Ce jour-là, aucune zone ne remplit ces critères.</p>`;
  case 4:return tideChart();
  case 5:return `<div class="table risks"><div class="tablehead"><span>Station et rivière</span><span>Risque le 20 déc.</span></div>${top5.map((s,i)=>`<button class="choice" data-p="${i}"><span><strong>${s.n}</strong> · ${short(s)}</span><b>${pct(s.p)}</b><i style="--w:${s.p*100}%;--c:${['#aea7d9','#c9bcff','#b093ff','#9971ff'][category(s.p)]}"></i></button>`).join('')}</div><p class="note">Lors des tests, le modèle a annoncé la veille 49 % des débuts de crue.</p>`;
  case 6:return `<div class="switch scen">${scenario.map(([a,h],i)=>`<button data-k="${i}">${a}<b>${fr(h)} m</b></button>`).join('')}</div><div id="event"></div><div class="impact" aria-live="polite"></div><p class="note">La simulation ignore le courant, les ponts et les digues. Le PPRi fait foi.</p>`;
@@ -1075,7 +1075,7 @@ const legends=[
  legendItem('<i class="light"></i>','Station de mesure')+stream,
  key('#69eed5','Flux de données'),
  key('#6fdcff','Hauteur d’eau')+key('#75e9ac','Vigilance du tronçon'),
- key('#ecbf4d','Sol humide')+key('#f26935','Sol très humide'),
+ key('#ecbf4d','Sol assez sec')+key('#f26935','Sol humide'),
  key('#6fdcff','Marée du 19 décembre')+key('#ff9067','Pleine mer de Noël'),
  key('#bc9afa','Risque de forte crue · Modèle expérimental'),
  key('#ffad38','Bâtiment touché')+key('#ff6253','Au moins 0,5 m d’eau'),
@@ -1301,7 +1301,7 @@ function weather(){
   const [x,y]=merc(coordinates(s.lon,s.lat));
   const n=mobile?['Baie de St-Brieuc','Trégor','Argoat','Centre','Rance'][i]:s.z;
   const hot=zoneHit(s),dx=diffs[i][0],dy=diffs[i][1];
-  const el=tag(`${n}<small>${fr(s.pl,1)} mm · <b>${fr(s.sol,0)} %</b></small>`,x,y,dx,dy-(mobile?20:38),'tag zone'+(hot?' hit':''),hot?'#ffbf78':'#95edff',true);
+  const el=tag(`${n}<small>${fr(s.pl,1)} mm · <b>sol ${fr(s.sol/100,2)}</b></small>`,x,y,dx,dy-(mobile?20:38),'tag zone'+(hot?' hit':''),hot?'#ffbf78':'#95edff',true);
   el.onclick=()=>{pause();emphasize(i)};el.classList.toggle('emph',focusZone===i);el.classList.toggle('subdued',focusZone>=0&&i!==focusZone)
  });
  for(let i=0;i<80;i++){
