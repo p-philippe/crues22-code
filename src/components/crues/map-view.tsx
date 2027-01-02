@@ -28,19 +28,17 @@ import { useApp } from "@/lib/crues/store";
 import { clockParis, parisHourIso, parisParts, whenParis } from "@/lib/crues/time";
 import type { MapOverlay, MeteoPackItem, SecoursMeteo } from "@/lib/crues/types";
 import { calculsSecours } from "@/lib/crues/meteo-commune";
+import { CONNECTEUR } from "@/lib/crues/meteo-carte";
 import { activateOnKeys } from "@/lib/crues/keyboard";
 import { courbeDisponible, previsionExperimentale } from "@/lib/crues/prevision-experimentale";
 
 /**
- * Fond de carte : Plan IGN v2 de la Géoplateforme (IGN), licence ouverte, sans
- * clé. Couleurs atténuées en CSS (`.basemap`) pour laisser ressortir tronçons
+ * Fond de carte : Plan IGN v2 de la Géoplateforme (IGN), licence ouverte,
+ * repris par le connecteur Crues 22. Couleurs atténuées en CSS (`.basemap`) pour laisser ressortir tronçons
  * et stations.
  */
 export const BASEMAP = {
-  url:
-    "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0" +
-    "&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM" +
-    "&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}",
+  url: `${CONNECTEUR}/tuiles/fond/{z}/{x}/{y}.png`,
   options: {
     attribution: '&copy; <a href="https://www.ign.fr/">IGN</a> – Géoplateforme',
     maxZoom: 18,
@@ -253,6 +251,7 @@ export function MapView({ apercu = false }: { apercu?: boolean }) {
   const pprLayer = useRef<import("leaflet").LayerGroup | null>(null);
   const [ready, setReady] = useState(false);
   const [radarTime, setRadarTime] = useState<number | null>(null);
+  const [radarErreur, setRadarErreur] = useState(false);
 
   const snapshot = useApp((s) => s.snapshot);
   const vigilance = useApp((s) => s.vigilance);
@@ -451,30 +450,31 @@ export function MapView({ apercu = false }: { apercu?: boolean }) {
     if (!ready || !layer) return;
     layer.clearLayers();
     setRadarTime(null);
+    setRadarErreur(false);
     if (!radar) return;
     let stop = false;
     let timer: number | undefined;
     void (async () => {
       const L = (await import("leaflet")).default;
       try {
-        const json = await fetch("https://api.rainviewer.com/public/weather-maps.json").then((r) =>
-          r.json(),
-        );
+        const res = await fetch(`${CONNECTEUR}/commun/radar.json`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = (await res.json()) as { tuiles: string; zoom_max: number; images: Array<{ time: number; id: string }> };
         if (stop) return;
-        const frames = [...(json.radar?.past ?? []), ...(json.radar?.nowcast ?? [])];
-        if (!frames.length) return;
-        const host = String(json.host || "https://tilecache.rainviewer.com").replace(/\/$/, "");
-        const url = (f: { path: string }) => `${host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`;
-        const tile = L.tileLayer(url(frames[0]), {
+        const frames = json.images ?? [];
+        if (!frames.length) throw new Error("radar sans image");
+        const url = (f: { id: string }) => `${CONNECTEUR}${json.tuiles.replace("{id}", f.id)}`;
+        const tile = L.tileLayer(url(frames[0]!), {
           opacity: 0.6,
           zIndex: 400,
-          maxNativeZoom: 7,
+          maxNativeZoom: json.zoom_max,
           maxZoom: 19,
+          attribution: 'Radar : <a href="https://www.rainviewer.com/">RainViewer</a>',
         });
         tile.addTo(layer);
         let i = 0;
         const tick = () => {
-          const f = frames[i];
+          const f = frames[i]!;
           tile.setUrl(url(f));
           setRadarTime(f.time);
           i = (i + 1) % frames.length;
@@ -482,7 +482,7 @@ export function MapView({ apercu = false }: { apercu?: boolean }) {
         tick();
         timer = window.setInterval(tick, 600);
       } catch {
-        /* radar optionnel */
+        if (!stop) setRadarErreur(true);
       }
     })();
     return () => {
@@ -492,7 +492,7 @@ export function MapView({ apercu = false }: { apercu?: boolean }) {
     };
   }, [radar, ready]);
 
-  // Zones d'aléa des 11 PPR : fichier statique (scripts/ppr-zones.py), lu à la première activation.
+  // Zones d'aléa des 11 PPR : fichier du connecteur (son scripts/ppr-zones.py), lu à la première activation.
   useEffect(() => {
     const layer = pprLayer.current;
     if (!ready || !layer) return;
@@ -503,7 +503,7 @@ export function MapView({ apercu = false }: { apercu?: boolean }) {
     void (async () => {
       const L = (await import("leaflet")).default;
       try {
-        pprZones ??= fetch("/ppr/zones.json").then((r) => {
+        pprZones ??= fetch(`${CONNECTEUR}/carte/zones-ppr.json`).then((r) => {
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
           return r.json();
         });
@@ -704,7 +704,7 @@ export function MapView({ apercu = false }: { apercu?: boolean }) {
           Chargement de la carte…
         </div>
       )}
-      {!apercu && (legend || (radar && radarTime != null) || showPpr) && (
+      {!apercu && (legend || (radar && (radarTime != null || radarErreur)) || showPpr) && (
         <div className="pointer-events-none absolute bottom-6 left-3 z-20 flex max-w-[260px] flex-col gap-2">
           {showPpr && (
             <div className="rounded-[10px] border border-border bg-surface/95 px-3 py-2 text-xs text-muted shadow-sm">
@@ -732,6 +732,12 @@ export function MapView({ apercu = false }: { apercu?: boolean }) {
           {radar && radarTime != null && (
             <div className="rounded-[10px] border border-border bg-surface/95 px-3 py-1.5 text-xs text-fg shadow-sm">
               Radar RainViewer · {clockParis(new Date(radarTime * 1000))}
+              {Date.now() - radarTime * 1000 > 3600_000 ? " · image ancienne" : ""}
+            </div>
+          )}
+          {radar && radarErreur && (
+            <div className="rounded-[10px] border border-border bg-surface/95 px-3 py-1.5 text-xs text-warn shadow-sm">
+              Radar de pluie non lu : cela ne veut pas dire qu’il ne pleut pas.
             </div>
           )}
           {legend && (

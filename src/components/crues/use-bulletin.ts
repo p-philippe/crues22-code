@@ -10,7 +10,7 @@ export type Bulletin = {
   at: string;
   /** Fin de la fenêtre de 72 h, en clair (« jeudi 31 décembre à 9 h 53 »). */
   jusqua?: string;
-  etat: "calme" | "attention" | "vigilance";
+  etat: "calme" | "inconnu" | "attention" | "vigilance";
   titre: string;
   points: Item[];
   surveiller: Item[];
@@ -30,6 +30,7 @@ export const ETAT: Record<Bulletin["etat"], { label: string; bar: string; chip: 
   calme: { label: "Calme", bar: "border-l-vigi-0", chip: "bg-vigi-0 text-white" },
   attention: { label: "Attention", bar: "border-l-vigi-1", chip: "bg-vigi-1 text-fg" },
   vigilance: { label: "À suivre de près", bar: "border-l-alert", chip: "bg-alert text-white" },
+  inconnu: { label: "Inconnue", bar: "border-l-muted", chip: "bg-muted text-white" },
 };
 
 /** Lecture du bulletin (/api/situation), relue toutes les 5 min : partagée par la page « Aujourd’hui ». */

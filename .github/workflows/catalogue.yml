@@ -29,7 +29,7 @@ jobs:
         run: node scripts/sync-catalogue.mjs
       - name: Tests et build
         run: |
-          if git diff --quiet -- src/lib/crues public/relief/stations.json; then echo "Catalogue inchangé."; exit 0; fi
+          if git diff --quiet -- src/lib/crues; then echo "Catalogue inchangé."; exit 0; fi
           npm ci --no-audit --no-fund
           # Les seuils changent le bulletin rejoué : la référence suit le
           # catalogue, et son diff dans le commit montre ce qui change.
@@ -38,10 +38,10 @@ jobs:
           npx vite build
       - name: Publication
         run: |
-          if git diff --quiet -- src/lib/crues public/relief/stations.json; then echo "Rien à publier."; exit 0; fi
+          if git diff --quiet -- src/lib/crues; then echo "Rien à publier."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/lib/crues/stations.json src/lib/crues/catalogue-meta.json public/relief/stations.json scripts/rejeu/fevrier-2026/reference.json
+          git add src/lib/crues/stations.json src/lib/crues/catalogue-meta.json src/lib/crues/webcams.json scripts/rejeu/fevrier-2026/reference.json
           git commit -m "Seuils et tronçons repris du catalogue du connecteur Crues 22 ($(date -u +%F))"
           git push
       - name: Ticket en cas d'échec

@@ -1,7 +1,6 @@
 import {
   HARBORS,
   METEO_ZONES,
-  OPEN_METEO,
   STATION_BY_CODE,
 } from "./catalog";
 import type {
@@ -20,7 +19,7 @@ import type {
   VigiLevel,
   Vigilance,
 } from "./types";
-import { parisHourIso, parisParts } from "./time";
+import { parisParts } from "./time";
 
 async function getJson<T>(url: string, timeoutMs = 18000): Promise<T | null> {
   const ctrl = new AbortController();
@@ -105,10 +104,8 @@ export function formatAge(ms: number) {
 }
 
 let meteoCache: Promise<MeteoPack | null> | null = null;
-let directCache: Map<string, Promise<OmRow[]>> = new Map();
 export function bustMeteo() {
   meteoCache = null;
-  directCache = new Map();
 }
 function meteoPack() {
   return (meteoCache ??= getJson<MeteoPack>("/api/meteo-pack"));
@@ -168,95 +165,20 @@ export function nextShom(pack: SurcotePack | null, harborId: string, nowIso: str
   return pm ? { ...pm, lieu: port!.lieu } : null;
 }
 
-type OmRow = { hourly?: Record<string, Array<number | null> | string[]>; daily?: MeteoPackItem["daily"] };
-
-/**
- * Repli direct sur Open-Meteo quand /api/meteo-pack ne répond pas : UNE requête
- * pour toutes les zones (latitudes et longitudes en liste), partagée entre la
- * météo et les sols d'une même relecture. Un 429 (trop de demandes) est
- * réessayé deux fois, à 2 puis 5 s ; ensuite l'échec est dit à l'écran.
- */
-function openMeteoZones(query: string): Promise<OmRow[]> {
-  const hit = directCache.get(query);
-  if (hit) return hit;
-  const lats = METEO_ZONES.map((z) => z.lat).join(",");
-  const lons = METEO_ZONES.map((z) => z.lon).join(",");
-  const url = `${OPEN_METEO}?latitude=${lats}&longitude=${lons}&${query}`;
-  const p = (async () => {
-    let status = 0;
-    for (const wait of [0, 2000, 5000]) {
-      if (wait) await new Promise((r) => setTimeout(r, wait));
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 15000);
-      try {
-        const res = await fetch(url, { signal: ctrl.signal });
-        status = res.status;
-        if (res.ok) {
-          const raw = (await res.json()) as OmRow | OmRow[];
-          return Array.isArray(raw) ? raw : [raw];
-        }
-        if (res.status !== 429) break;
-      } catch {
-        status = 0;
-        break;
-      } finally {
-        clearTimeout(t);
-      }
-    }
-    throw new Error(
-      status === 429
-        ? "Open-Meteo refuse pour l’instant (trop de demandes, 429) ; nouvel essai à la prochaine relecture"
-        : `Open-Meteo n’a pas répondu${status ? ` (HTTP ${status})` : ""}`,
-    );
-  })();
-  // Un échec n'est pas gardé : la relecture suivante réessaie.
-  p.catch(() => directCache.delete(query));
-  directCache.set(query, p);
-  return p;
-}
-
-/** Prévisions par zone et heure de lecture (Open-Meteo, via le serveur ou en direct). */
+/** Prévisions par zone et heure de lecture (connecteur : Open-Meteo, sinon Météo-France). */
 type MeteoLue = { meteo: MeteoPackItem[]; at: string | null; secours: SecoursMeteo | null };
 
 /**
- * Prévision des secteurs : celle du serveur (Open-Meteo, lu une fois par heure
- * pour tous) ; sinon Open-Meteo lu par ce navigateur. Quand le serveur n'a que
- * le secours Météo-France (pluie seule, source et calcul dits), il est montré
- * tout de suite, et `ensuite` donne Open-Meteo lu en direct s'il répond.
+ * Prévision des secteurs : celle du serveur, qui la tient du connecteur. Rien
+ * n'est lu ailleurs : sans elle, la pluie est dite non lue.
  */
-export async function fetchMeteo(): Promise<MeteoLue & { ensuite?: Promise<MeteoLue> }> {
+export async function fetchMeteo(): Promise<MeteoLue> {
   const pack = await meteoPack();
-  if (pack?.meteo?.length) {
-    const lue = { meteo: pack.meteo, at: pack.fetchedAt ?? null, secours: pack.secours ?? null };
-    return pack.secours ? { ...lue, ensuite: meteoDirecte() } : lue;
+  if (!pack?.meteo?.length) {
+    meteoCache = null;
+    throw new Error("pluie prévue non lue : le connecteur Crues 22 ne répond pas");
   }
-  return meteoDirecte();
-}
-
-async function meteoDirecte(): Promise<MeteoLue> {
-  const now = parisHourIso();
-  const rows = await openMeteoZones(
-    "hourly=precipitation,temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,pressure_msl&daily=precipitation_sum,temperature_2m_max,temperature_2m_min&timezone=Europe/Paris&forecast_days=5",
-  );
-  const meteo = METEO_ZONES.map((z, i): MeteoPackItem | null => {
-    const t = rows[i];
-    const hourly = t?.hourly as MeteoPackItem["hourly"] | undefined;
-    if (!hourly?.time) return null;
-    const n = Math.max(0, hourly.time.findIndex((x) => x >= now));
-    const p = hourly.precipitation ?? [];
-    return {
-      id: z.id,
-      name: z.name,
-      zone: z.zone,
-      hourly,
-      daily: t?.daily ?? { time: [], precipitation_sum: [], temperature_2m_max: [], temperature_2m_min: [] },
-      rainNow: p[n] ?? 0,
-      rain12h: null,
-      rain24h: p.slice(n, n + 24).reduce<number>((a, x) => a + (x ?? 0), 0),
-    };
-  }).filter((x): x is MeteoPackItem => x != null);
-  if (!meteo.length) throw new Error("Open-Meteo a répondu sans prévision");
-  return { meteo, at: new Date().toISOString(), secours: null };
+  return { meteo: pack.meteo, at: pack.fetchedAt ?? null, secours: pack.secours ?? null };
 }
 
 /** Indice des sols de Météo-France à la ville de chaque secteur ; vide s'il n'a pas été lu. */

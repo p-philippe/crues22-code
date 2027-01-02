@@ -120,7 +120,7 @@ type AppState = {
   journal: JournalEvent[];
   radar: boolean;
   setRadar: (v: boolean) => void;
-  /** Couche des zones d'aléa des PPR (public/ppr/zones.json). */
+  /** Couche des zones d'aléa des PPR (/carte/zones-ppr.json du connecteur). */
   showPpr: boolean;
   setShowPpr: (v: boolean) => void;
   showTides: boolean;
@@ -212,16 +212,9 @@ export const useApp = create<AppState>((set, get) => ({
     void Promise.allSettled([
       // Une lecture en échec garde les valeurs déjà affichées (datées) plutôt que rien.
       fetchMeteo()
-        .then(({ meteo, at, secours, ensuite }) => {
+        .then(({ meteo, at, secours }) => {
           set({ meteo, meteoAt: at, meteoSecours: secours, meteoError: null });
           saveLast();
-          // Secours affiché : Open-Meteo lu en direct le remplace s'il répond.
-          ensuite
-            ?.then((d) => {
-              set({ meteo: d.meteo, meteoAt: d.at, meteoSecours: null });
-              saveLast();
-            })
-            .catch(() => undefined);
         })
         .catch((e: Error) =>
           set({ meteo: get().meteo?.length ? get().meteo : [], meteoError: e.message }),

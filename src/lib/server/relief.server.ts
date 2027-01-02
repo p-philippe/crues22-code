@@ -3,10 +3,10 @@
  * « const RELEVE=… » de la page.
  *
  *   - hauteurs : Hub'Eau temps réel, 49 dernières heures, lues par le
- *     connecteur Crues 22 (lecture directe en secours) ; tendance sur les 3 dernières heures, comme le connecteur ;
+ *     connecteur Crues 22 ; tendance sur les 3 dernières heures, comme le connecteur ;
  *   - vigilance, APIC, Vigicrues Flash : synthèse du connecteur MCP Crues 22
- *     (get_summary), repli sur le flux InfoVigiCru pour la vigilance ;
- *   - prévisions : Vigicrues, lues par le connecteur (directement en secours), pour les stations de
+ *     (get_summary), repli sur sa lecture du flux InfoVigiCru pour la vigilance ;
+ *   - prévisions : Vigicrues, lues par le connecteur, pour les stations de
  *     prévision du catalogue ;
  *   - marée des secteurs littoraux : api-maree.fr converti en m NGF
  *     (maree-relief.server.ts).
@@ -16,14 +16,12 @@
  */
 import { STATION_BY_CODE, STATIONS } from "@/lib/crues/catalog";
 import { tendance } from "@/lib/crues/trend";
-import { duConnecteur, previsionsConnecteur, rivieresConnecteur } from "./connecteur.server";
-import { cached, fetchJson } from "./http";
+import { previsionsConnecteur, rivieresConnecteur } from "./connecteur.server";
+import { cached } from "./http";
 import { vigiTroncons } from "./hydro.server";
 import { loadMareeRelief, type MareeRelief } from "./maree-relief.server";
 import { mcpSummary } from "./mcp.server";
 
-const HUBEAU = "https://hubeau.eaufrance.fr/api/v2/hydrometrie/observations_tr";
-const PREVI = "https://www.vigicrues.gouv.fr/services/previsions.json/index.php";
 const NIV = ["Vert", "Jaune", "Orange", "Rouge"];
 const MOIS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(" ");
 const HEURE = 3_600_000;
@@ -103,53 +101,16 @@ export function echeance(lib: string | undefined, ancienne?: boolean) {
 }
 
 
-/**
- * 49 h de mesures des 27 stations. Une seule requête met 15 à 40 s à revenir ;
- * par paquets de 4 stations en parallèle, une dizaine de secondes. Un paquet
- * en échec ne prive que ses stations.
- */
-async function hauteursDirectes(since: number, remarques: string[]) {
-  const debut = new Date(since).toISOString().replace(/\.\d{3}Z$/, "");
-  const codes = STATIONS.map((s) => s.code);
-  const paquets: string[][] = [];
-  for (let i = 0; i < codes.length; i += 4) paquets.push(codes.slice(i, i + 4));
-  type Row = { code_station?: string; date_obs?: string; resultat_obs?: number | null };
-  const pages = await Promise.all(
-    paquets.map((p) =>
-      fetchJson<{ data?: Row[] }>(
-        `${HUBEAU}?code_entite=${p.join(",")}&grandeur_hydro=H&size=5000&sort=desc` +
-          `&date_debut_obs=${encodeURIComponent(debut)}&fields=code_station,date_obs,resultat_obs`,
-        25_000,
-      ).catch((e: Error) => {
-        remarques.push(`Hub'Eau sans réponse pour ${p.map(nomStation).join(", ")} (${e.message})`);
-        return null;
-      }),
-    ),
-  );
-  if (pages.every((p) => p == null)) throw new Error("aucune réponse");
-  const par = new Map<string, Pt[]>();
-  for (const r of pages.flatMap((p) => p?.data ?? [])) {
-    if (!r.code_station || !r.date_obs || r.resultat_obs == null) continue;
-    const t = Date.parse(r.date_obs);
-    if (!Number.isFinite(t)) continue;
-    const l = par.get(r.code_station) ?? [];
-    l.push({ t, h: r.resultat_obs / 1000 });
-    par.set(r.code_station, l);
-  }
-  for (const l of par.values()) l.sort((a, b) => a.t - b.t);
-  return par;
-}
-
 async function hauteursConnecteur(since: number, remarques: string[]) {
   const r = await rivieresConnecteur();
   if (r.non_lues?.length) remarques.push(`Hub'Eau sans réponse pour ${r.non_lues.map(nomStation).join(", ")}`);
-  return new Map<string, Pt[]>(
+  const series = new Map<string, Pt[]>(
     Object.entries(r.hauteurs).map(([c, pts]) => [c, pts.map(([t, mm]) => ({ t: t * 1000, h: mm / 1000 })).filter((p) => p.t >= since)]),
   );
+  // Station muette depuis 49 h : le connecteur garde sa dernière mesure connue.
+  const derniere = (code: string): [number, number] | null => r.hauteurs[code]?.at(-1) ?? r.dernieres?.[code] ?? null;
+  return { series, derniere };
 }
-
-const hauteurs = (since: number, remarques: string[]) =>
-  duConnecteur("rivières", () => hauteursConnecteur(since, remarques), () => hauteursDirectes(since, remarques));
 
 type PrevisionStation = { prod: string | null; c: string; p: Prev[] };
 
@@ -160,28 +121,6 @@ async function previsionsDuConnecteur(): Promise<(code: string) => Promise<Previ
     if (!s || s.statut === "indisponible") throw new Error(s?.erreur ?? "prévision non lue");
     return { prod: s.produite_le ?? null, c: s.commentaire ?? "", p: (s.points ?? []).map(([t, basse, moy, haute]) => [t, moy, basse, haute]) };
   };
-}
-
-async function prevision(code: string): Promise<PrevisionStation> {
-  const raw = await fetchJson<{ Simul?: Record<string, any> }>(
-    `${PREVI}?CdStationHydro=${code}&GrdSerie=H&FormatSortie=simple`,
-    12_000,
-  );
-  const s = raw.Simul ?? {};
-  const p: Prev[] = [];
-  for (const x of (s.Prevs ?? []) as Array<Record<string, unknown>>) {
-    const k = Object.fromEntries(Object.entries(x).map(([a, v]) => [a.toLowerCase(), v]));
-    const g = (...mots: string[]) => {
-      const e = Object.entries(k).find(([a]) => mots.every((m) => a.includes(m)));
-      return e ? e[1] : null;
-    };
-    const num = (v: unknown) => (typeof v === "number" ? v : v == null || v === "" ? null : Number(v));
-    p.push([g("dt") as string | null, num(g("moy")), num(g("min")), num(g("max"))]);
-  }
-  if (p.some((r) => r.slice(1).some((v) => v != null && Math.abs(v as number) > 15))) {
-    throw new Error("valeurs hors échelle");
-  }
-  return { prod: typeof s.DtProdSimul === "string" ? s.DtProdSimul : null, c: s.CommentSimul || "", p };
 }
 
 async function loadReleveUncached(): Promise<Releve> {
@@ -196,11 +135,11 @@ async function loadReleveUncached(): Promise<Releve> {
       remarques.push(`synthèse du connecteur indisponible (${e.message})`);
       return null;
     }),
-    hauteurs(t0 - HEURE, remarques).catch((e: Error) => {
+    hauteursConnecteur(t0 - HEURE, remarques).catch((e: Error) => {
       remarques.push(`Hub'Eau indisponible (${e.message})`);
       return null;
     }),
-    duConnecteur("prévisions Vigicrues", previsionsDuConnecteur, async () => prevision).then((lire) => Promise.all(
+    previsionsDuConnecteur().catch((err: Error) => async (): Promise<PrevisionStation> => { throw err; }).then((lire) => Promise.all(
       prevues.map((c) =>
         lire(c)
           .then((v) => [c, v] as const)
@@ -217,6 +156,7 @@ async function loadReleveUncached(): Promise<Releve> {
   ]);
   if (mer) for (const e of mer.erreurs) remarques.push(e);
   if (!obs) throw new Error("mesures Hub'Eau indisponibles");
+  const { series, derniere } = obs;
 
   // Vigilance : bulletin officiel via le connecteur, sinon flux InfoVigiCru.
   let vig: Releve["vig"] = { n: null, lib: "Indisponible", nt: 0, hors_vert: [], source: "" };
@@ -257,29 +197,20 @@ async function loadReleveUncached(): Promise<Releve> {
   const dates: number[] = [];
   // Station muette depuis 49 h : sa dernière mesure connue, datée, pour ne pas
   // laisser la page afficher une valeur figée sans date.
-  const muettes = STATIONS.filter((s) => !obs.get(s.code)?.length);
-  await Promise.all(
-    muettes.map(async (st) => {
-      const d = await fetchJson<{ data?: Array<{ date_obs?: string; resultat_obs?: number | null }> }>(
-        `${HUBEAU}?code_entite=${st.code}&grandeur_hydro=H&size=1&sort=desc&fields=date_obs,resultat_obs`,
-        12_000,
-      ).catch(() => null);
-      const r = d?.data?.[0];
-      const depuis = r?.date_obs && r.resultat_obs != null ? hm(new Date(r.date_obs), now) : null;
-      retards.push({ nom: nomCourt(st.code), depuis });
-      remarques.push(
-        `${nomStation(st.code)} : aucune mesure dans ce relevé` +
-          (depuis ? ` (dernière : ${depuis})` : ""),
-      );
-      if (r?.date_obs && r.resultat_obs != null) {
-        const when = new Date(r.date_obs);
-        h[st.code] = [+(r.resultat_obs / 1000).toFixed(3), 0, "dernière mesure ancienne", hm(when, now), when.toISOString().replace(/\.\d{3}Z$/, "Z")];
-        hist[st.code] = Array(49).fill(null);
-      }
-    }),
-  );
+  const muettes = STATIONS.filter((s) => !series.get(s.code)?.length);
+  for (const st of muettes) {
+    const lue = derniere(st.code);
+    const when = lue ? new Date(lue[0] * 1000) : null;
+    const depuis = when ? hm(when, now) : null;
+    retards.push({ nom: nomCourt(st.code), depuis });
+    remarques.push(`${nomStation(st.code)} : aucune mesure dans ce relevé` + (depuis ? ` (dernière : ${depuis})` : ""));
+    if (lue && when) {
+      h[st.code] = [+(lue[1] / 1000).toFixed(3), 0, "dernière mesure ancienne", hm(when, now), when.toISOString().replace(/\.\d{3}Z$/, "Z")];
+      hist[st.code] = Array(49).fill(null);
+    }
+  }
   for (const st of STATIONS) {
-    const pts = obs.get(st.code) ?? [];
+    const pts = series.get(st.code) ?? [];
     if (!pts.length) continue;
     const last = pts[pts.length - 1];
     const tr = tendance(pts);

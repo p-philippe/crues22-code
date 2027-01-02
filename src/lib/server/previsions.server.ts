@@ -1,20 +1,15 @@
 import { STATIONS } from "@/lib/crues/catalog";
 import type { ForecastPoint, LecteurMeteo, PrevisionsPack, StationForecast } from "@/lib/crues/types";
-import { duConnecteur, previsionsConnecteur } from "./connecteur.server";
-import { fetchJson } from "./http";
+import { previsionsConnecteur } from "./connecteur.server";
 
 /**
  * Simulations Vigicrues des stations « habituellement prévues » du 22, lues par
- * le connecteur Crues 22 ; s'il ne répond pas, lues ici station par station. Les flux nationaux
- * (`services/1/Previsions.json`, `services/previsions.json`) ne répondent plus
- * (404, redirection HTML) : il n'y a donc plus de compte national.
+ * le connecteur Crues 22.
  *
  * `Prevs: []` = station lue, rien de publié. Une station en échec n'est pas
  * comptée comme lue ; si aucune ne l'est, `lu: false` (et les zéros ne veulent
  * rien dire).
  */
-const PREVI = "https://www.vigicrues.gouv.fr/services/previsions.json/index.php";
-
 type Simul = {
   DtProdSimul?: string | unknown[];
   Prevs?: Array<Record<string, unknown>>;
@@ -63,26 +58,14 @@ async function duConnecteurParStation(): Promise<LireStation> {
   };
 }
 
-/** Secours, lecture directe. Une station ; un échec (délai, 5xx) est réessayé une fois après 1 s. */
-async function fetchSimul(code: string) {
-  const url = `${PREVI}?CdStationHydro=${code}&GrdSerie=H&FormatSortie=simple`;
-  try {
-    return await fetchJson<{ Simul?: Simul }>(url, 10000);
-  } catch {
-    await new Promise((r) => setTimeout(r, 1000));
-    return fetchJson<{ Simul?: Simul }>(url, 10000);
-  }
-}
-
 export async function loadPrevisions(): Promise<PrevisionsPack> {
   const codes = STATIONS.filter((s) => s.predicted).map((s) => s.code);
   const errors: string[] = [];
   let lues = 0;
   const stations: Record<string, StationForecast> = {};
-  let lecteur: LecteurMeteo = "connecteur";
-  const lireStation = await duConnecteur<LireStation>("prévisions Vigicrues", duConnecteurParStation, async () => {
-    lecteur = "direct";
-    return fetchSimul;
+  const lecteur: LecteurMeteo = "connecteur";
+  const lireStation: LireStation = await duConnecteurParStation().catch((e: Error) => async () => {
+    throw e;
   });
   const readOne = async (code: string) => {
     try {
@@ -97,13 +80,7 @@ export async function loadPrevisions(): Promise<PrevisionsPack> {
       errors.push(`${code} : ${e instanceof Error ? e.message : "échec"}`);
     }
   };
-  // Trois à la fois : en rafale de 11, Vigicrues laisse expirer une partie des réponses.
-  const queue = [...codes];
-  await Promise.all(
-    Array.from({ length: 3 }, async () => {
-      for (let code = queue.shift(); code; code = queue.shift()) await readOne(code);
-    }),
-  );
+  await Promise.all(codes.map(readOne));
   const lu = lues > 0;
   return {
     lu,

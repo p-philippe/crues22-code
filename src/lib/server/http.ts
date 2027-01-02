@@ -23,22 +23,6 @@ export async function fetchJson<T>(
   }
 }
 
-export async function fetchText(url: string, timeoutMs = 12000) {
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, {
-      signal: ctrl.signal,
-      redirect: "follow",
-      headers: { "User-Agent": UA },
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.text();
-  } finally {
-    clearTimeout(t);
-  }
-}
-
 /**
  * Cache « périmé pendant la revalidation », partagé entre toutes les instances
  * de la région grâce au Runtime Cache de Vercel (repli en mémoire en local).

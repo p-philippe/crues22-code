@@ -28,7 +28,7 @@ export const CONNECTEUR = "https://crues22-mcp-git.vercel.app";
 export const URL_PLUIE = `${CONNECTEUR}/commun/pluie-communes.json`;
 export const URL_VENT = `${CONNECTEUR}/commun/vent-communes.json`;
 export const URL_SECOURS = `${CONNECTEUR}/pluie-mf.json`;
-export const URL_COMMUNES = "/meteo/communes.json";
+export const URL_COMMUNES = `${CONNECTEUR}/carte/communes.json`;
 
 /** Au-delà, la lecture d'Open-Meteo n'est plus donnée comme actuelle (comme Eau 22 et l'onglet Carte). */
 export const AGE_MAX_LECTURE_H = 3;

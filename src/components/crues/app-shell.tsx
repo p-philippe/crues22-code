@@ -198,13 +198,14 @@ function FreshnessNote() {
     !!vigilance &&
     now - Date.parse(vigilance.lu) >= SNAPSHOT_OLD_MS + 3 * 60_000 &&
     Date.parse(snapshot.fetchedAt) - Date.parse(vigilance.lu) >= SNAPSHOT_OLD_MS;
-  if (!snapshot.stale && !vigBehind) return null;
+  const vieux = snapshot.stale || now - Date.parse(snapshot.fetchedAt) > 30 * 60_000;
+  if (!vieux && !vigBehind) return null;
   const retry = loading
     ? "mise à jour en cours…"
     : `nouvelle tentative${nextAt ? ` à ${clockParis(new Date(nextAt))}` : " à la prochaine relecture"}.`;
   const parts = [
-    snapshot.stale
-      ? `Hauteurs lues pour la dernière fois ${atParis(new Date(snapshot.fetchedAt))} : le service qui les publie (Hub’Eau) ne répond pas`
+    vieux
+      ? `Hauteurs lues pour la dernière fois ${atParis(new Date(snapshot.fetchedAt))} : la nouvelle lecture n’est pas arrivée`
       : "",
     vigBehind ? `Vigilance lue pour la dernière fois ${atParis(new Date(vigilance!.lu))}` : "",
   ].filter(Boolean);
