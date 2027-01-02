@@ -21,6 +21,9 @@ import { STATION_BY_CODE } from "@/lib/crues/catalog";
 export const AVIS_ONGLETS = [
   "carte",
   "stations",
+  "accueil",
+  "rivieres",
+  // Anciens onglets : gardés pour les avis envoyés par une page ouverte avant le changement.
   "journal",
   "previsions48",
   "meteo",

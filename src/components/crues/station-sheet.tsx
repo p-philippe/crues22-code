@@ -139,7 +139,7 @@ export function StationSheet() {
           <div aria-hidden className="mx-auto mb-2 h-1 w-10 rounded-full bg-border md:hidden" />
           <h2 id="station-sheet-title" className="text-lg font-bold leading-tight text-fg">{station.name}</h2>
           <div className="mt-0.5 text-sm text-muted">
-            {station.river} · <span className="text-xs">{station.code}</span>
+            {station.river}
           </div>
         </div>
         <Button variant="ghost" size="icon" aria-label="Fermer la fiche" onClick={() => setSelected(null)}>
@@ -152,17 +152,17 @@ export function StationSheet() {
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <LevelBadge level={level} />
             <span className="text-xs text-muted">
-              {VIGI_DETAIL[level]} · tronçon {station.troncon}
-              {snapshot?.vigi[selected]?.label ? ` (${snapshot.vigi[selected]!.label})` : ""}
+              {VIGI_DETAIL[level]}
+              {snapshot?.vigi[selected]?.label ? ` · ${snapshot.vigi[selected]!.label}` : ""}
             </span>
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="inline-flex h-6 items-center rounded-full bg-surface-2 px-2.5 text-xs font-semibold text-navy ring-1 ring-navy/30">
-              Hors tronçon
+              Sans vigilance
             </span>
             <span className="text-xs text-muted">
-              Aucun tronçon Vigicrues : pas de niveau de vigilance, mesures Hub’Eau seules.
+              Vigicrues ne suit pas cette rivière : pas de niveau de vigilance, mesures Hub’Eau seules.
             </span>
           </div>
         )}
@@ -208,10 +208,10 @@ export function StationSheet() {
               </div>
               <p className="text-xs text-muted">
                 {gap == null
-                  ? `Plus basse crue de référence : ${fmtM(premier)} (${lowest.short}).`
+                  ? `Plus basse crue connue : ${fmtM(premier)} (${lowest.short}).`
                   : gap >= 0
-                    ? `${fmtGap(gap)} au-dessus de la plus basse crue de référence (${lowest.short}, ${fmtM(premier)}).`
-                    : `${fr(-gap)} m sous la plus basse crue de référence (${lowest.short}, ${fmtM(premier)}).`}
+                    ? `${fmtGap(gap)} au-dessus de la plus basse crue connue (${lowest.short}, ${fmtM(premier)}).`
+                    : `${fr(-gap)} m sous la plus basse crue connue (${lowest.short}, ${fmtM(premier)}).`}
               </p>
             </>
           )}
@@ -231,7 +231,7 @@ export function StationSheet() {
           </dl>
         </div>
 
-        <Section title="12 dernières heures · crues de référence">
+        <Section title="12 dernières heures et crues passées">
           {hist.length ? (
             <LineChart
               data={hist.map((p) => ({ t: p.t, y: p.h }))}
@@ -270,7 +270,7 @@ export function StationSheet() {
               })}
           </ul>
           <p className="mt-2 text-xs leading-snug text-muted">
-            Repères historiques (SPC, Hydroportail), pas des seuils de vigilance. Délai estimé au
+            Hauteurs des crues passées (HydroPortail), pas des seuils de vigilance. Délai estimé au
             rythme des 3 dernières heures : ce n’est pas une prévision Vigicrues.
           </p>
         </Section>
@@ -375,6 +375,12 @@ export function StationSheet() {
           </p>
         )}
 
+        <a
+          className="flex h-11 items-center justify-center rounded-full bg-navy text-sm font-medium text-white hover:bg-navy-2"
+          href={`/relief/?station=${selected}`}
+        >
+          Simuler une inondation ici ›
+        </a>
         <div className="flex flex-wrap gap-2 pb-2">
           {tab !== "carte" && (
             <Button variant="outline" size="sm" onClick={showOnMap}>
@@ -398,6 +404,7 @@ export function StationSheet() {
             HydroPortail <ExternalLink className="size-3.5 text-muted" />
           </a>
         </div>
+        <p className="pb-2 text-xs text-muted">Code de la station : {station.code}</p>
       </div>
     </aside>
   );

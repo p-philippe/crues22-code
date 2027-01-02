@@ -137,8 +137,8 @@ prochain épisode et noter la prévision expérimentale après coup.
 
 ## Simulation : `/relief/`
 
-Page statique (three.js r128), servie depuis `public/relief/`, ouverte par l’onglet
-« Simulation ↗ ». Depuis le 26/12/2026, elle s’ouvre directement sur la
+Page statique (three.js r128), servie depuis `public/relief/`, ouverte par « Simuler une
+inondation » (carte, fiche de station, onglet Rivières). Depuis le 26/12/2026, elle s’ouvre directement sur la
 simulation des inondations : la carte 3D du département (synthèse, colonnes
 des stations, densité de population, barrages, curseur des 48 h) a été
 retirée, ses informations étant dans les onglets du site.
@@ -239,7 +239,7 @@ dans le `localStorage` du navigateur (`v22-journal`).
 | `/api/coefficient` | Pleines et basses mers à Perros-Guirec et coefficients, lus par le connecteur (`/commun/marees.json`, api-maree.fr) : les mêmes que `get_marees`. Secours : Open-Meteo Marine recalé sur l’annuaire SHOM (heures + 3 min, cote = niveau du modèle + 6,00 m ; ± 10 min, ± 0,4 m) et coefficients lus ici sur api-maree.fr (`API_MAREE_KEY`), jamais calculés. Voir `src/lib/crues/tide-coeff.ts` |
 | `/api/bulletin` | Bulletin (même source que `/api/vigilance`) |
 | `/ppr/zones.json` | Fichier statique : zones d’aléa des 11 PPR inondation (faible à très fort, phénomène), lu par le bouton « Zones PPR » de la carte. Refait par `python3 scripts/ppr-zones.py` (GéoBretagne et Géo-IDE) |
-| `/api/situation` | Bulletin Crues 22 (onglet « Bulletin ») : court, il ne répète pas la carte. Points sensibles maintenant (vigilance au-dessus du vert, APIC, Flash, station au-dessus de S1 ou à moins de 30 cm, S1 atteint sous 12 h au rythme actuel, montée de 5 cm/h, prévision Vigicrues), avec les établissements sensibles en zone inondable du périmètre (connecteur Crues 22, `get_enjeux_sensibles`), évolutions à surveiller d’ici 72 h (pluie journalière sur sol plein, forte pluie, cumul sur 3 jours, pleine mer avec grande marée, surcote (prévue par le Shom, lue dans `get_marees` du connecteur ; à défaut, estimée par la pression) ou vent de mer, avec les PPR de submersion marine et leurs établissements en zone ; creusement) et ce qui n’est pas vu. Repères dans `SEUILS` (`src/lib/crues/bulletin.mjs`), rien d’écrit qui ne soit lu |
+| `/api/situation` | Bulletin Crues 22 (page « Aujourd’hui ») : court, il ne répète pas la carte. Points sensibles maintenant (vigilance au-dessus du vert, APIC, Flash, station au-dessus de S1 ou à moins de 30 cm, S1 atteint sous 12 h au rythme actuel, montée de 5 cm/h, prévision Vigicrues), avec les établissements sensibles en zone inondable du périmètre (connecteur Crues 22, `get_enjeux_sensibles`), évolutions à surveiller d’ici 72 h (pluie journalière sur sol plein, forte pluie, cumul sur 3 jours, pleine mer avec grande marée, surcote (prévue par le Shom, lue dans `get_marees` du connecteur ; à défaut, estimée par la pression) ou vent de mer, avec les PPR de submersion marine et leurs établissements en zone ; creusement) et ce qui n’est pas vu. Repères dans `SEUILS` (`src/lib/crues/bulletin.mjs`), rien d’écrit qui ne soit lu |
 
 Heures prévues : chaque écran dit quand ses données seront relues ou
 renouvelées (`src/lib/crues/horaires.ts`, testé par `horaires.test.mjs`). Le

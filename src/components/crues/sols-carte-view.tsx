@@ -4,6 +4,7 @@
  * clic sur une commune ouvre l'évolution du sol sur 30 jours, la pluie tombée
  * et la pluie prévue sur 4 jours. Données et règles : src/lib/crues/sols-carte.ts.
  */
+import { ChoixCarte } from "./choix-carte";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FeatureCollection, Geometry } from "geojson";
 import { BarChart, LineChart } from "./charts";
@@ -481,6 +482,7 @@ export function SolsCarteView() {
     <div className="absolute inset-0 flex flex-col md:flex-row">
       <aside className="shrink-0 border-b border-border bg-surface md:w-80 md:overflow-auto md:border-b-0 md:border-r">
         <div className="px-3 pt-2 md:px-4 md:pt-4">
+          <ChoixCarte />
           <h2 className="text-sm font-semibold text-fg md:text-base">
             Indice des sols Météo-France{sols ? ` du ${jourTexte(sols.jusqua, true).replace(/^\S+ /, "")}` : ""}
           </h2>

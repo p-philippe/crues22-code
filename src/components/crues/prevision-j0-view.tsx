@@ -32,9 +32,9 @@ import { twMerge } from "tailwind-merge";
 import { STATION_BY_CODE } from "@/lib/crues/catalog";
 import { isShown } from "@/lib/crues/client";
 import { fmtM, fr } from "@/lib/crues/format";
-import { partRepere } from "@/lib/crues/repere";
+import { nomCrue, partRepere } from "@/lib/crues/repere";
 import { useApp } from "@/lib/crues/store";
-import { prochainePrevision, relecturePrevision } from "@/lib/crues/horaires";
+import { prochainePrevision } from "@/lib/crues/horaires";
 import { clockParis, stampParis } from "@/lib/crues/time";
 import type {
   Echeance,
@@ -46,10 +46,19 @@ import type {
   VigiPrevision,
 } from "@/lib/server/prevision-j0.server";
 import { LevelBadge } from "./badge";
+import {
+  CLASSES,
+  classeOf,
+  echeanceOf,
+  hauteurMot,
+  probaOf,
+  resumeRisque,
+  usePrevision,
+  vigiKind,
+  type Jour,
+} from "./prevision-j0-commun";
 import { BASEMAP } from "./map-view";
-import { useRelecture } from "./use-relecture";
 
-type Jour = "demain" | "apresDemain";
 const VIGI_COLOR = "#1f4e8c";
 
 /* ---------- Dates ---------- */
@@ -76,58 +85,6 @@ const pct = (p: number) => (p < 0.01 ? "< 1 %" : `${Math.round(p * 100)} %`);
 const m3 = (v: number) => `${fr(v, v < 10 ? 2 : 1)} m³/s`;
 
 /* ---------- Niveaux de risque (mots simples à l'écran, chiffres dans la notice) ---------- */
-
-type Classe = {
-  key: string;
-  label: string;
-  phrase: string;
-  range: string;
-  fill: string;
-  text: string;
-  min: number;
-};
-
-const CLASSES: Classe[] = [
-  {
-    key: "faible",
-    label: "Faible",
-    phrase: "risque faible",
-    range: "moins d’1 chance sur 10",
-    fill: "#dfe3ea",
-    text: "#3b4754",
-    min: 0,
-  },
-  {
-    key: "possible",
-    label: "Possible",
-    phrase: "rivière très haute possible",
-    range: "1 à 3 chances sur 10",
-    fill: "#c4b5fd",
-    text: "#2e1065",
-    min: 0.1,
-  },
-  {
-    key: "alerte",
-    label: "Élevé",
-    phrase: "risque élevé",
-    range: "3 à 5 chances sur 10",
-    fill: "#8b5cf6",
-    text: "#ffffff",
-    min: 0.3,
-  },
-  {
-    key: "forte",
-    label: "Très élevé",
-    phrase: "risque très élevé",
-    range: "plus d’1 chance sur 2",
-    fill: "#4c1d95",
-    text: "#ffffff",
-    min: 0.5,
-  },
-];
-
-const classeOf = (p: number | null | undefined) =>
-  p == null ? null : [...CLASSES].reverse().find((c) => p >= c.min)!;
 
 function ProbaChip({ e, big }: { e: Echeance | null; big?: boolean }) {
   const c = classeOf(e?.probabilite);
@@ -169,19 +126,7 @@ function Legende({ className }: { className?: string }) {
   );
 }
 
-const echeanceOf = (s: StationJ0, j: Jour) => (j === "demain" ? s.demain : s.apresDemain);
-const probaOf = (s: StationJ0, j: Jour) => echeanceOf(s, j)?.probabilite ?? null;
-
 /* ---------- Hauteur attendue (débit converti par la courbe de tarage) ---------- */
-
-/** « 0,68 m », « plus de 1,85 m », « moins de 0,10 m », ou null. */
-function hauteurMot(h: Hauteur | null | undefined) {
-  if (!h) return null;
-  if (h.m != null) return fmtM(h.m);
-  if (h.auMoins != null) return `plus de ${fmtM(h.auMoins)}`;
-  if (h.moinsDe != null) return `moins de ${fmtM(h.moinsDe)}`;
-  return null;
-}
 
 /** Le seuil est atteint (s1, s2, s3 ou « au moins » l'un d'eux). */
 const seuilAtteint = (h: Hauteur | null | undefined) =>
@@ -190,16 +135,18 @@ const seuilAtteint = (h: Hauteur | null | undefined) =>
 /** Position de la hauteur haute par rapport aux seuils, en mots. */
 function seuilMot(h: Hauteur | null | undefined, code: string) {
   const st = STATION_BY_CODE[code];
-  const val = (k: string) => {
+  const nom = (k: string) => {
     const v = st?.[k as "s1" | "s2" | "s3"];
-    return v != null ? ` (${fmtM(v)})` : "";
+    if (v == null) return "une crue connue";
+    const label = st?.floods.find((f) => Math.abs(f.height - v) < 0.005)?.label;
+    return `${nomCrue(label)} (${fmtM(v)})`;
   };
   const k = h?.seuil;
   if (!k) return null;
   if (k === "indetermine") return "impossible à situer par rapport aux plus fortes crues connues";
-  if (k.startsWith("sous_")) return `sous ${k.slice(5)}${val(k.slice(5))}`;
-  if (k.startsWith("au_moins_")) return `${k.slice(9)}${val(k.slice(9))} dépassé`;
-  return `${k}${val(k)} atteint`;
+  if (k.startsWith("sous_")) return `sous ${nom(k.slice(5))}`;
+  if (k.startsWith("au_moins_")) return `${nom(k.slice(9))} dépassée`;
+  return `niveau de ${nom(k)} atteint`;
 }
 
 function HauteurMini({ e, code }: { e: Echeance | null; code: string }) {
@@ -235,21 +182,6 @@ function HauteurMini({ e, code }: { e: Echeance | null; code: string }) {
 }
 
 /* ---------- Vigicrues (prévision officielle, lue à part) ---------- */
-
-function vigiKind(v: VigiPrevision | null | undefined) {
-  switch (v?.statut) {
-    case "prevision_en_cours":
-      return "en_cours";
-    case "prevision_echue":
-      return "echue";
-    case "aucune_prevision_en_cours":
-      return "rien";
-    case "station_sans_prevision":
-      return "sans";
-    default:
-      return "non_lue";
-  }
-}
 
 function VigiChip({ v }: { v: VigiPrevision | null | undefined }) {
   const k = vigiKind(v);
@@ -366,48 +298,6 @@ function fictif(pack: PrevisionJ0Pack): PrevisionJ0Pack {
 }
 
 /* ---------- Données ---------- */
-
-function usePrevision() {
-  const [data, setData] = useState<PrevisionJ0Pack | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [nextAt, setNextAt] = useState<number | null>(null);
-  const emission = useRef("");
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/prevision-j0");
-      const body = (await res.json()) as PrevisionJ0Pack & { error?: string };
-      if (!res.ok || body.error) throw new Error(body.error ?? `HTTP ${res.status}`);
-      setData(body);
-      emission.current = body.emission;
-      setError(null);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      // Le matin, page ouverte avec la prévision de la veille : celle du jour
-      // arrive sans attendre la demi-heure.
-      setNextAt(relecturePrevision(emission.current));
-      setLoading(false);
-    }
-  }, []);
-  useEffect(() => {
-    void load();
-  }, [load]);
-  useRelecture(nextAt, load);
-  // Prévisions officielles Vigicrues, lues avec la prévision de chaque station ;
-  // une station dont Vigicrues n'a pas répondu reste « non lue ».
-  const vigi = useMemo(
-    () =>
-      Object.fromEntries(
-        (data?.stations ?? [])
-          .filter((s) => s.vigicrues && s.vigicrues.statut !== "indisponible")
-          .map((s) => [s.code, s.vigicrues]),
-      ) as Record<string, VigiPrevision | null>,
-    [data],
-  );
-  return { data, vigi, error, loading, load, nextAt };
-}
 
 /* ---------- Étapes ---------- */
 
@@ -786,7 +676,7 @@ function HauteurDetail({ e, code }: { e: Echeance; code: string }) {
         <p className="mt-1 text-xs">
           Soit <strong>{part.texte}</strong> (
           {part.crue ? `${part.crue.charAt(0).toLowerCase()}${part.crue.slice(1)} : ` : ""}
-          {fmtM(part.ref)}){part.sansS1 ? " : cette station n’a pas de repère s1" : ""}.
+          {fmtM(part.ref)}).
         </p>
       )}
     </>
@@ -1078,8 +968,8 @@ function NoticePanel({
           </p>
           <p>
             <strong>Rivière très haute</strong> : un débit que la rivière n’atteint que 3 à 4 jours
-            par an. C’est en général bien en dessous de s1, la plus basse de ses trois plus fortes
-            crues connues : un risque « Élevé » avec une hauteur sous s1 n’est pas une
+            par an. C’est en général bien en dessous de la plus basse de ses trois plus fortes
+            crues connues : un risque « Élevé » avec une hauteur sous cette crue n’est pas une
             contradiction. Ce n’est pas un niveau de vigilance.
           </p>
           <ul className="space-y-1">
@@ -1121,10 +1011,10 @@ function NoticePanel({
             pour se préparer.
           </p>
           <p>
-            Elle est comparée aux <strong>repères s1, s2, s3</strong>, les hauteurs des trois plus
-            fortes crues connues de la station (pas des niveaux de vigilance). « 40 % de s1 » veut
-            dire que l’eau monterait aux 4 dixièmes de la hauteur de la plus basse de ces crues ; à
-            100 %, elle l’atteint. Sans s1, la comparaison se fait avec s2, et c’est écrit.
+            Elle est comparée aux <strong>trois plus fortes crues connues</strong> de la station
+            (pas des niveaux de vigilance). « 40 % de la crue de 2010 » veut dire que l’eau
+            monterait aux 4 dixièmes de la hauteur atteinte par la plus basse de ces crues ; à
+            100 %, elle l’atteint.
           </p>
           <p>
             Au-delà de la plus forte crue mesurée, on lit seulement « plus de … m ». C’est un ordre
@@ -1220,15 +1110,7 @@ export function PrevisionJ0View() {
     .sort((a, b) => b.max - a.max);
 
   const Tuile = ({ k }: { k: Jour }) => {
-    const tri = [...st].sort((x, y) => (probaOf(y, k) ?? -1) - (probaOf(x, k) ?? -1));
-    const eleve = tri.filter((s) => (probaOf(s, k) ?? 0) >= seuil);
-    const possible = tri.filter((s) => (probaOf(s, k) ?? 0) >= 0.1);
-    const liste = (eleve.length ? eleve : possible).slice(0, 3);
-    const titre = eleve.length
-      ? `Risque élevé : ${eleve.length} station${eleve.length > 1 ? "s" : ""}`
-      : possible.length
-        ? `Risque possible : ${possible.length} station${possible.length > 1 ? "s" : ""}`
-        : "Risque faible partout";
+    const { eleve, possible, liste, n, titre } = resumeRisque(st, k, seuil);
     return (
       <div
         className={twMerge(
@@ -1247,7 +1129,7 @@ export function PrevisionJ0View() {
         <p className="mt-1 text-2xl font-bold text-fg">{titre}</p>
         <p className="mt-0.5 text-sm text-muted">
           {liste.length
-            ? `${liste.map(nom).join(", ")}${(eleve.length || possible.length) > liste.length ? "…" : ""}`
+            ? `${liste.map(nom).join(", ")}${n > liste.length ? "…" : ""}`
             : "Aucune station au-dessus du niveau « Faible »."}
         </p>
       </div>

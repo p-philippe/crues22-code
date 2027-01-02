@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type {
+  CarteCommunes,
   HydroSnapshot,
   JournalEvent,
   MapOverlay,
@@ -83,6 +84,12 @@ type AppState = {
   tab: TabId;
   /** Changer d'onglet ferme la fiche station (elle resterait ouverte derrière). */
   setTab: (tab: TabId) => void;
+  /** Onglet « Pluie et sols » : carte affichée ; revient à la pluie à chaque ouverture de l'onglet. */
+  carteCommunes: CarteCommunes;
+  setCarteCommunes: (v: CarteCommunes) => void;
+  /** Webcams, ouvertes depuis le bouton « Couches » de la Carte. */
+  webcams: boolean;
+  setWebcams: (v: boolean) => void;
   /** « Voir sur la carte » : onglet Carte, fiche gardée ouverte. */
   showOnMap: () => void;
   selected: string | null;
@@ -126,9 +133,18 @@ type AppState = {
 };
 
 export const useApp = create<AppState>((set, get) => ({
-  tab: "carte",
-  setTab: (tab) => set(get().tab === tab ? { tab } : { tab, selected: null }),
-  showOnMap: () => set({ tab: "carte" }),
+  tab: "accueil",
+  setTab: (tab) =>
+    set(
+      get().tab === tab
+        ? { tab, webcams: false }
+        : { tab, selected: null, webcams: false, carteCommunes: "pluie" },
+    ),
+  carteCommunes: "pluie",
+  setCarteCommunes: (carteCommunes) => set({ carteCommunes }),
+  webcams: false,
+  setWebcams: (webcams) => set(webcams ? { webcams, selected: null } : { webcams }),
+  showOnMap: () => set({ tab: "carte", webcams: false }),
   selected: null,
   setSelected: (selected) => {
     set({ selected });

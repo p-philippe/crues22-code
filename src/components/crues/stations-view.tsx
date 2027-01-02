@@ -3,6 +3,7 @@ import { STATIONS } from "@/lib/crues/catalog";
 import { firstRef, formatAge, isFresh, isShown, obsAgeMs, stationLevel } from "@/lib/crues/client";
 import { fmtCmH, fmtGap, fmtM, fr, TREND_ARROW } from "@/lib/crues/format";
 import { clockParis } from "@/lib/crues/time";
+import { nomCrue } from "@/lib/crues/repere";
 import { useApp } from "@/lib/crues/store";
 import { LevelBadge } from "./badge";
 
@@ -79,8 +80,8 @@ export function StationsView() {
   return (
     <div className="mx-auto w-full max-w-5xl px-2 py-3 sm:px-4">
       <p className="px-2 pb-3 text-sm text-muted">
-        Stations classées par écart à leur plus basse crue de référence (repère historique du
-        SPC, pas un seuil de vigilance). Tendance sur 3 h.
+        Stations classées de la plus proche à la plus éloignée de sa plus basse crue connue (une
+        hauteur du passé, pas un seuil de vigilance). Tendance sur 3 h.
         {nextAt ? ` Prochaine relecture à ${clockParis(new Date(nextAt))} ; ` : " "}
         chaque station transmet ses mesures à son rythme, sans heure fixe.
       </p>
@@ -92,7 +93,7 @@ export function StationsView() {
               <th className="px-2 py-2 text-right font-medium">Hauteur</th>
               <th className="hidden px-2 py-2 text-right font-medium sm:table-cell">Tendance</th>
               <th className="whitespace-nowrap px-2 py-2 text-right font-medium">
-                Écart<span className="hidden sm:inline"> repère</span>
+                Écart<span className="hidden sm:inline"> à la crue</span>
               </th>
               <th className="hidden px-2 py-2 text-right font-medium md:table-cell">Relevé</th>
               <th className="hidden px-3 py-2 text-right font-medium sm:table-cell">Vigilance</th>
@@ -125,7 +126,7 @@ export function StationsView() {
                       ) : (
                         <span
                           role="img"
-                          aria-label="Hors tronçon Vigicrues"
+                          aria-label="Sans niveau de vigilance"
                           className="inline-block size-2.5 rounded-full border-2 border-navy bg-[#8a97a3]"
                         />
                       )}
@@ -170,7 +171,13 @@ export function StationsView() {
                       >
                         {fmtGap(gap)}
                       </span>
-                      <div className="whitespace-nowrap text-xs text-muted">repère {fr(ref)} m</div>
+                      <div className="whitespace-nowrap text-xs text-muted">
+                        {nomCrue(st.floods.find((f) => Math.abs(f.height - ref) < 0.005)?.label).replace(
+                          "la ",
+                          "",
+                        )}{" "}
+                        : {fr(ref)} m
+                      </div>
                     </>
                   )}
                 </td>
@@ -185,7 +192,7 @@ export function StationsView() {
                   {st.troncon ? (
                     <LevelBadge level={level} />
                   ) : (
-                    <span className="text-xs text-muted">hors tronçon</span>
+                    <span className="text-xs text-muted">sans vigilance</span>
                   )}
                 </td>
               </tr>

@@ -32,6 +32,7 @@ import {
 import { json, lireCarte } from "@/lib/crues/meteo-lecture";
 import { derniereMesure, pluieAncienne } from "@/lib/crues/pluie-mesuree";
 import { useApp } from "@/lib/crues/store";
+import { ChoixCarte } from "./choix-carte";
 import { clockParis, parisHourIso, whenParis } from "@/lib/crues/time";
 import type { PluieMesureePack, PluiePoste } from "@/lib/crues/types";
 
@@ -364,9 +365,9 @@ export function MeteoCarteView() {
   const [communes, setCommunes] = useState<Communes | null>(null);
   const [carte, setCarte] = useState<CarteMeteo | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
-  const [choix, setChoix] = useState<Choix>(0);
+  const [choixVoulu, setChoix] = useState<Choix>(0);
   // La carte s'ouvre toujours sur la pluie ; le vent est un complément.
-  const [mesure, setMesure] = useState<Mesure>("pluie");
+  const mesure: Mesure = useApp((s) => (s.carteCommunes === "vent" ? "vent" : "pluie"));
   const [sel, setSel] = useState<string | null>(null);
   const [recherche, setRecherche] = useState("");
   const host = useRef<HTMLDivElement>(null);
@@ -375,6 +376,7 @@ export function MeteoCarteView() {
   const coucheFleches = useRef<import("leaflet").LayerGroup | null>(null);
   const leaflet = useRef<typeof import("leaflet") | null>(null);
   const cadrage = useRef<(() => void) | null>(null);
+  const choix: Choix = mesure === "vent" && choixVoulu === "4j" ? 0 : choixVoulu;
   const etat = useRef({ carte, choix, sel, mesure });
   etat.current = { carte, choix, sel, mesure };
 
@@ -538,11 +540,6 @@ export function MeteoCarteView() {
   const choisie = sel ? parCode.get(sel) : undefined;
   const options: Choix[] = [...Array.from({ length: JOURS }, (_, k) => k), ...(mesure === "pluie" ? ["4j" as const] : [])];
   const ventIndisponible = mesure === "vent" && carte && !carte.vent;
-  function choisirMesure(m: Mesure) {
-    setMesure(m);
-    // Le vent ne s'additionne pas : pas de cumul sur 4 jours.
-    if (m === "vent" && choix === "4j") setChoix(0);
-  }
 
   return (
     <div className="absolute inset-0 flex flex-col md:flex-row">
@@ -551,26 +548,7 @@ export function MeteoCarteView() {
           <h2 className="hidden text-base font-semibold text-fg md:block">
             {mesure === "vent" ? "Rafales prévues par commune" : "Pluie prévue par commune"}
           </h2>
-          <div
-            role="radiogroup"
-            aria-label="Carte affichée"
-            className="mb-2 inline-flex rounded-lg border border-border bg-surface-2 p-0.5 text-sm md:mt-2"
-          >
-            {(["pluie", "vent"] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                role="radio"
-                aria-checked={mesure === m}
-                onClick={() => choisirMesure(m)}
-                className={`rounded-md px-3 py-1 font-medium ${
-                  mesure === m ? "bg-navy text-white shadow-sm" : "text-fg hover:bg-surface"
-                }`}
-              >
-                {m === "pluie" ? "Pluie" : "Vent"}
-              </button>
-            ))}
-          </div>
+          <ChoixCarte />
           <div
             role="radiogroup"
             aria-label={mesure === "vent" ? "Jour de vent affiché" : "Jour de pluie affiché"}

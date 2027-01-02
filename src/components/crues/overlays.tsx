@@ -1,10 +1,22 @@
-import { CloudRain, Droplets, Gauge, Layers, Radar, Waves, Wind } from "lucide-react";
-import type { ReactNode } from "react";
+import {
+  Check,
+  ChevronDown,
+  ChevronRight,
+  CloudRain,
+  Droplets,
+  Gauge,
+  Layers,
+  Radar,
+  Video,
+  Waves,
+  Wind,
+} from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 import { twMerge } from "tailwind-merge";
 import { Button } from "@/components/ui/button";
-import { HARBORS } from "@/lib/crues/catalog";
+import { HARBORS, WEBCAMS } from "@/lib/crues/catalog";
 import { dailyRain, harborMeteo, nextShom, rainDays } from "@/lib/crues/client";
-import { rainHex, readableOn } from "@/lib/crues/colors";
+import { rainHex, readableOn, vigiHex, VIGI_LABEL } from "@/lib/crues/colors";
 import { fr } from "@/lib/crues/format";
 import { coeffNear } from "@/lib/crues/tide-coeff";
 import { mot as motSol } from "@/lib/crues/sols-carte";
@@ -13,10 +25,10 @@ import { hhmm, parisHourIso, weekdayShort } from "@/lib/crues/time";
 import type { MapOverlay } from "@/lib/crues/types";
 
 const OVERLAYS: { id: MapOverlay; label: string; icon: typeof Droplets }[] = [
-  { id: "sols", label: "Sols", icon: Droplets },
+  { id: "sols", label: "Humidité des sols", icon: Droplets },
   { id: "pluie", label: "Pluie", icon: CloudRain },
-  { id: "surcote", label: "Surcote", icon: Wind },
-  { id: "previsions", label: "Prévisions", icon: Gauge },
+  { id: "surcote", label: "Surcote de la mer", icon: Wind },
+  { id: "previsions", label: "Prévisions des rivières", icon: Gauge },
 ];
 
 function TideBox({ label, time, sub }: { label: string; time: string; sub?: ReactNode }) {
@@ -161,39 +173,62 @@ function TidePanel() {
   );
 }
 
-function PprToggle() {
-  const show = useApp((s) => s.showPpr);
-  const setShow = useApp((s) => s.setShowPpr);
+/** Une ligne du menu « Couches » : cochée quand la couche est affichée. */
+function Ligne({
+  active,
+  icon: Icon,
+  label,
+  onClick,
+}: {
+  active: boolean;
+  icon: typeof Droplets;
+  label: string;
+  onClick: () => void;
+}) {
   return (
-    <Button
-      variant={show ? "chip-on" : "chip"}
-      size="sm"
-      className="shrink-0"
-      aria-pressed={show}
-      onClick={() => setShow(!show)}
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className="flex min-h-11 w-full items-center gap-2.5 border-b border-border/60 px-3 py-2 text-left text-sm text-fg hover:bg-surface-2"
     >
-      <Layers className="size-3.5" /> Zones PPR
-    </Button>
+      <span
+        aria-hidden
+        className={twMerge(
+          "grid size-4 shrink-0 place-items-center rounded border",
+          active ? "border-navy bg-navy text-white" : "border-muted",
+        )}
+      >
+        {active && <Check className="size-3" />}
+      </span>
+      <Icon className="size-4 shrink-0 text-muted" aria-hidden />
+      <span>{label}</span>
+    </button>
   );
 }
 
-function TidesToggle() {
-  const tides = useApp((s) => s.tides);
-  const show = useApp((s) => s.showTides);
-  const setShow = useApp((s) => s.setShowTides);
-  const next = tides?.nextHigh;
-  const coeff = tides?.days[0]?.max ?? null;
+/** Ce que disent les pastilles de la carte (l'ancienne barre du bas). */
+export function LegendePastilles() {
+  const rond = "inline-block size-2.5 shrink-0 rounded-full";
   return (
-    <Button
-      variant={show ? "chip-on" : "chip"}
-      size="sm"
-      className="shrink-0"
-      aria-pressed={show}
-      onClick={() => setShow(!show)}
-    >
-      <Waves className="size-3.5" />
-      {coeff != null ? `Marées · coeff ${coeff}` : next ? `Marées · PM ${hhmm(next.t)}` : "Marées"}
-    </Button>
+    <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
+      {([0, 1, 2, 3] as const).map((l) => (
+        <li key={l} className="flex items-center gap-1.5">
+          <span aria-hidden className={rond} style={{ background: vigiHex(l) }} />
+          vigilance {VIGI_LABEL[l].toLowerCase()}
+        </li>
+      ))}
+      <li className="flex items-center gap-1.5">
+        <span aria-hidden className={`${rond} border-2 border-navy bg-[#8a97a3]`} /> sans vigilance
+      </li>
+      <li className="flex items-center gap-1.5">
+        <span aria-hidden className={`${rond} border-2 border-dashed border-fg bg-[#8a97a3]`} />{" "}
+        mesure de plus de 2 h
+      </li>
+      <li className="flex items-center gap-1.5">
+        <span aria-hidden className={`${rond} border-2 border-[#8a97a3] bg-white`} /> sans mesure
+      </li>
+    </ul>
   );
 }
 
@@ -210,6 +245,22 @@ export function MapOverlays() {
   const tides = useApp((s) => s.tides);
   const showTides = useApp((s) => s.showTides);
   const surcote = useApp((s) => s.surcote);
+  const showPpr = useApp((s) => s.showPpr);
+  const setShowPpr = useApp((s) => s.setShowPpr);
+  const setShowTides = useApp((s) => s.setShowTides);
+  const setWebcams = useApp((s) => s.setWebcams);
+  const [menu, setMenu] = useState(false);
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setMenu(false);
+      }
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
+  }, [menu]);
   const days = rainDays(meteo);
   const active = rainDay && days.some((d) => d.date === rainDay) ? rainDay : days[0]?.date;
   // Secteur au sol le plus humide.
@@ -235,46 +286,78 @@ export function MapOverlays() {
   })();
   const pub = forecasts?.published ?? null;
 
+  const coeff = tides?.days[0]?.max ?? null;
+  const maree =
+    coeff != null
+      ? `Marées · coefficient ${coeff}`
+      : tides?.nextHigh
+        ? `Marées · pleine mer ${hhmm(tides.nextHigh.t)}`
+        : "Marées";
   const labelFor = (id: MapOverlay, fallback: string) => {
-    if (id === "sols" && sol != null) return `Sols · ${motSol(sol)}`;
+    if (id === "sols" && sol != null) return `Humidité des sols · ${motSol(sol)}`;
     if (id === "pluie" && rain != null) return `Pluie · ${Math.round(rain)} mm`;
-    if (id === "surcote" && surgeLabel) return `Surcote${shomSurges.length ? " Shom" : ""} · ${surgeLabel}`;
-    if (id === "previsions" && forecasts?.lu === false) return "Prévisions · non lues";
-    if (id === "previsions" && pub != null) return pub > 0 ? `Prévisions · ${pub}` : "Prévisions";
+    if (id === "surcote" && surgeLabel) return `Surcote de la mer${shomSurges.length ? " (Shom)" : ""} · ${surgeLabel}`;
+    if (id === "previsions" && forecasts?.lu === false) return "Prévisions des rivières · non lues";
+    if (id === "previsions" && pub != null) return pub > 0 ? `Prévisions des rivières · ${pub}` : fallback;
     return fallback;
+  };
+
+  const nombre = [radar, showTides, showPpr, overlay !== "none"].filter(Boolean).length;
+  const choisir = (action: () => void) => {
+    action();
+    setMenu(false);
   };
 
   return (
     <div className="flex flex-col gap-2">
-      {/* Une seule ligne qui défile sur mobile (bord en fondu) : la carte reste visible. */}
-      <div className="fade-right scrollbar-none pointer-events-auto -mx-3 flex gap-2 overflow-x-auto px-3 py-0.5 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:[mask-image:none]">
+      <div className="flex flex-wrap items-center gap-2">
         <Button
-          variant={radar ? "chip-on" : "chip"}
+          variant={menu ? "chip-on" : "chip"}
           size="sm"
-          className="shrink-0"
-          aria-pressed={radar}
-          onClick={() => setRadar(!radar)}
+          className="pointer-events-auto"
+          aria-expanded={menu}
+          onClick={() => setMenu((o) => !o)}
         >
-          <Radar className="size-3.5" /> Radar
+          <Layers className="size-3.5" /> Couches
+          {nombre > 0 && ` · ${nombre}`}
+          <ChevronDown className={twMerge("size-3.5", menu && "rotate-180")} />
         </Button>
-        <TidesToggle />
-        <PprToggle />
-        {OVERLAYS.map((o) => {
-          const Icon = o.icon;
-          return (
-            <Button
-              key={o.id}
-              variant={overlay === o.id ? "chip-on" : "chip"}
-              size="sm"
-              className="shrink-0"
-              aria-pressed={overlay === o.id}
-              onClick={() => setOverlay(o.id)}
-            >
-              <Icon className="size-3.5" /> {labelFor(o.id, o.label)}
-            </Button>
-          );
-        })}
+        <a
+          href="/relief/"
+          className="pointer-events-auto inline-flex h-11 items-center rounded-full border border-border bg-surface px-3.5 text-sm font-medium text-fg shadow-[0_1px_4px_rgb(16_33_50_/_0.16)] hover:bg-surface-2"
+        >
+          Simuler une inondation ›
+        </a>
       </div>
+      {menu && (
+        <div className="pointer-events-auto max-h-[55dvh] w-full max-w-xs overflow-y-auto rounded-[12px] border border-border bg-surface shadow-[0_8px_24px_rgb(16_33_50_/_0.22)]">
+          <Ligne active={radar} icon={Radar} label="Radar de pluie" onClick={() => choisir(() => setRadar(!radar))} />
+          <Ligne active={showTides} icon={Waves} label={maree} onClick={() => choisir(() => setShowTides(!showTides))} />
+          <Ligne active={showPpr} icon={Layers} label="Zones inondables" onClick={() => choisir(() => setShowPpr(!showPpr))} />
+          {OVERLAYS.map((o) => (
+            <Ligne
+              key={o.id}
+              active={overlay === o.id}
+              icon={o.icon}
+              label={labelFor(o.id, o.label)}
+              onClick={() => choisir(() => setOverlay(o.id))}
+            />
+          ))}
+          <button
+            type="button"
+            onClick={() => choisir(() => setWebcams(true))}
+            className="flex min-h-11 w-full items-center gap-2.5 border-b border-border/60 px-3 py-2 text-left text-sm text-fg hover:bg-surface-2"
+          >
+            <span aria-hidden className="size-4 shrink-0" />
+            <Video className="size-4 shrink-0 text-muted" aria-hidden />
+            <span className="flex-1">Webcams ({WEBCAMS.length})</span>
+            <ChevronRight className="size-4 text-muted" aria-hidden />
+          </button>
+          <div className="px-3 py-2.5">
+            <LegendePastilles />
+          </div>
+        </div>
+      )}
       {showTides && (
         <div className="pointer-events-auto max-h-[45dvh] overflow-y-auto rounded-[12px] border border-border bg-surface p-3 shadow-[0_8px_24px_rgb(16_33_50_/_0.18)] md:max-w-md">
           {tides ? <TidePanel /> : <p className="text-xs text-muted">Chargement des marées…</p>}

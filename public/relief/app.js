@@ -426,7 +426,9 @@ function tick(now){const dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
     R.render(sc,cam)}
   requestAnimationFrame(tick)}
 rs();theme();requestAnimationFrame(tick);
-{let keep=null;try{keep=sessionStorage.getItem('relief-station')}catch(e){}const init=keep&&(ST.some(x=>x.code===keep)||PNAME[keep])?keep:SIM.J110301001?'J110301001':sel.value;load(init,false)}
+{let keep=null;try{keep=sessionStorage.getItem('relief-station')}catch(e){}
+ // Lien « Simuler une inondation ici » du site : /relief/?station=CODE ouvre ce secteur.
+ keep=new URLSearchParams(location.search).get('station')||keep;const init=keep&&(ST.some(x=>x.code===keep)||PNAME[keep])?keep:SIM.J110301001?'J110301001':sel.value;load(init,false)}
 })();
 
 // ---------- direct : bandeau d'état et nouvelles mesures ----------
