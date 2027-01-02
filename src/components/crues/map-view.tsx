@@ -24,6 +24,7 @@ import {
 import { CLASSES, couleur, indiceTexte, jourSol, mot } from "@/lib/crues/sols-carte";
 import { bulleMeteo } from "@/lib/crues/bulle-meteo";
 import { fmtM, fr } from "@/lib/crues/format";
+import { LegendePastilles } from "./overlays";
 import { useApp } from "@/lib/crues/store";
 import { clockParis, parisHourIso, parisParts, whenParis } from "@/lib/crues/time";
 import type { MapOverlay, MeteoPackItem, SecoursMeteo } from "@/lib/crues/types";
@@ -33,7 +34,6 @@ import { activateOnKeys } from "@/lib/crues/keyboard";
 import {
   etatPrevision,
   previsionExperimentale,
-  type EtatPrevision,
 } from "@/lib/crues/prevision-experimentale";
 
 /**
@@ -196,42 +196,46 @@ function overlayLegend(
   return null;
 }
 
-/** Anneau d'une pastille : seulement quand Vigicrues a une prévision en cours. */
-const ANNEAU: Record<EtatPrevision, string> = {
-  vigicrues: "0 0 0 3px #ee7d1f",
-  site: "",
-  aucune: "",
-  non_lue: "",
-  lecture: "",
-};
-
-/** Légende de l'anneau, toujours sur la carte. */
-function LegendePrevisions() {
+/** Ce que la couleur seule ne dit pas, et qui doit rester visible : une prévision non lue. */
+function PrevisionsNonLues() {
   const forecasts = useApp((s) => s.forecasts);
   const modele = useApp((s) => s.modelForecasts);
   const now = Date.now();
-  const etats = STATIONS.map((st) => etatPrevision(st, forecasts, modele, now));
-  const n = (e: EtatPrevision) => etats.filter((x) => x === e).length;
-  const rond = "inline-block size-2.5 shrink-0 rounded-full bg-[#8a97a3]";
+  const n = STATIONS.filter((st) => etatPrevision(st, forecasts, modele, now) === "non_lue").length;
+  if (!n) return null;
   return (
-    <div
-      role="group"
-      aria-label="Prévisions sur la carte"
-      className="rounded-[10px] border border-border bg-surface/95 px-3 py-2 text-xs text-fg shadow-sm"
+    <p
+      role="status"
+      className="rounded-[10px] border border-border bg-surface/95 px-3 py-2 text-xs font-semibold text-warn shadow-sm"
     >
-      <div className="font-semibold">Prévisions</div>
-      <ul className="mt-1 space-y-1.5">
-        <li className="flex items-center gap-2.5">
-          <span aria-hidden className={`${rond} ring-2 ring-[#ee7d1f]`} />
-          Vigicrues en cours : {n("vigicrues") || "aucune"}
-        </li>
-      </ul>
-      <p className="mt-1 text-muted">Sans cercle : voir la fiche</p>
-      {n("lecture") > 0 && <p className="mt-1 text-muted">Lecture des prévisions…</p>}
-      {n("non_lue") > 0 && (
-        <p className="mt-1 font-semibold text-warn">Prévision non lue : {n("non_lue")} station(s)</p>
+      Prévision non lue : {n} station(s)
+    </p>
+  );
+}
+
+/** Légende des pastilles, ouverte à la demande. */
+function Legende() {
+  const [ouverte, setOuverte] = useState(false);
+  return (
+    <>
+      {ouverte && (
+        <div
+          id="legende-carte"
+          className="pointer-events-auto rounded-[10px] border border-border bg-surface px-3 py-2.5 shadow-md"
+        >
+          <LegendePastilles />
+        </div>
       )}
-    </div>
+      <button
+        type="button"
+        aria-expanded={ouverte}
+        aria-controls="legende-carte"
+        onClick={() => setOuverte((o) => !o)}
+        className="pointer-events-auto inline-flex h-11 items-center self-start rounded-full border border-border bg-surface px-3.5 text-sm font-medium text-fg shadow-[0_1px_4px_rgb(16_33_50_/_0.16)] hover:bg-surface-2"
+      >
+        {ouverte ? "Fermer la légende" : "Légende des couleurs"}
+      </button>
+    </>
   );
 }
 
@@ -318,8 +322,8 @@ export function MapView({ apercu = false }: { apercu?: boolean }) {
       // Cadrage sur les 27 stations, sous le bouton « Couches ».
       map.fitBounds(L.latLngBounds(STATIONS.map((s) => [s.lat, s.lon] as [number, number])), {
         paddingTopLeft: [16, apercu ? 16 : 72],
-        // En bas, la légende des prévisions.
-        paddingBottomRight: [16, apercu ? 24 : 110],
+        // En bas, le bouton de la légende.
+        paddingBottomRight: [16, apercu ? 24 : 80],
         maxZoom: 10,
       });
       // Étiquettes des couches sous les stations : elles ne masquent jamais une pastille.
@@ -358,15 +362,12 @@ export function MapView({ apercu = false }: { apercu?: boolean }) {
         const shown = isShown(o, now);
         const age = obsAgeMs(o?.date, now);
         const isSel = selected === st.code;
-        const hasFc = !!forecasts?.stations[st.code];
         // Prévision expérimentale Crues 22 : seulement quand Vigicrues ne publie rien.
         const mf = previsionExperimentale(st, forecasts, modelForecasts, now);
         const prev = apercu ? "lecture" : etatPrevision(st, forecasts, modelForecasts, now);
-        const dot = isSel ? 22 : prev === "vigicrues" ? 18 : 16;
-        // Station choisie : un halo de plus, sans effacer la couleur de l'anneau.
-        const halo = isSel ? `0 0 0 ${ANNEAU[prev] ? 7 : 4}px rgb(23 50 77 / 0.35)` : "";
-        const ombres = [ANNEAU[prev], halo].filter(Boolean).join(",");
-        const ring = ombres ? `box-shadow:${ombres}` : "";
+        const dot = isSel ? 22 : 16;
+        // Station choisie : un halo.
+        const ring = isSel ? "box-shadow:0 0 0 4px rgb(23 50 77 / 0.35)" : "";
         // Couleur = niveau du tronçon ; hors tronçon (Binic) : gris cerclé de bleu
         // marine, la mesure reste affichée. Mesure de 2 à 24 h : couleur gardée,
         // contour en tirets (ancienne, datée). Absente ou de plus de 24 h : anneau gris.
@@ -405,7 +406,7 @@ export function MapView({ apercu = false }: { apercu?: boolean }) {
           alt: st.name,
           keyboard: !apercu,
           riseOnHover: true,
-          zIndexOffset: isSel ? 1000 : hasFc ? 800 : 0,
+          zIndexOffset: isSel ? 1000 : 0,
         });
         marker.bindTooltip(
           `<strong>${esc(st.name)}</strong><br/>${esc(st.river)}${stateLine}${
@@ -710,7 +711,7 @@ export function MapView({ apercu = false }: { apercu?: boolean }) {
       )}
       {!apercu && (
         <div className="pointer-events-none absolute bottom-6 left-3 z-20 flex max-w-[260px] flex-col gap-2">
-          <LegendePrevisions />
+          <PrevisionsNonLues />
           {showPpr && (
             <div className="rounded-[10px] border border-border bg-surface/95 px-3 py-2 text-xs text-muted shadow-sm">
               <div className="font-semibold text-fg">Zones inondables (plans de prévention)</div>
@@ -779,6 +780,7 @@ export function MapView({ apercu = false }: { apercu?: boolean }) {
               )}
             </div>
           )}
+          <Legende />
         </div>
       )}
     </div>

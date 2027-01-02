@@ -86,13 +86,11 @@ Vigicrues de son secteur. Un point gris n’a pas de niveau de vigilance
 | plein | mesure de moins de 2 h |
 | entouré de tirets | mesure de 2 à 24 h, affichée avec son heure |
 | cerclé de gris | aucune mesure depuis plus de 24 h |
-| cerclé d’orange | Vigicrues a une prévision en cours pour cette station |
 
-Les prévisions sont sur la carte dès l’ouverture, sans rien cocher. La
-**légende**, en bas à gauche, compte les stations de chaque sorte et signale
-les prévisions non lues. Un point sans cercle orange n’a **pas de prévision
-Vigicrues en cours** : sa fiche montre alors le calcul du site, quand il
-existe (§ 3.7). Vigicrues ne publie pas en permanence.
+Le bouton **Légende des couleurs**, en bas à gauche, rappelle le sens de chaque
+couleur. La carte ne dit pas quelles stations ont une prévision : la **fiche**
+de la station la montre, en disant si elle vient de Vigicrues ou du calcul du
+site (§ 3.7). Seule une prévision non lue est signalée sur la carte.
 
 Survoler un point donne la hauteur et la tendance ; un clic ouvre la fiche de
 la station.
@@ -369,7 +367,7 @@ Vigicrues publie des prévisions heure par heure pour 11 des 27 stations, pas
 en permanence. Le site calcule la sienne, de la même forme (une courbe de
 hauteur sur 48 h et une fourchette), pour les **16 autres**, et pour ces **11
 quand Vigicrues n’a rien en cours**. Elle se voit dans la fiche de la station ;
-la carte ne cercle en orange que les prévisions Vigicrues.
+la carte ne la signale pas.
 
 > **Ce n’est pas une prévision Vigicrues.** C’est un essai du site Crues 22,
 > sans valeur officielle. Dès que Vigicrues publie une prévision, elle seule
