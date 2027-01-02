@@ -88,12 +88,11 @@ Vigicrues de son secteur. Un point gris n’a pas de niveau de vigilance
 | cerclé de gris | aucune mesure depuis plus de 24 h |
 | cerclé d’orange | Vigicrues a une prévision en cours pour cette station |
 | cerclé de violet | prévision **calculée par le site**, là où Vigicrues ne prévoit pas : ce n’est **pas une prévision Vigicrues** (§ 3.7) |
-| entouré d’un cercle gris en pointillés, écarté du point | **aucune prévision à jour** en ce moment |
 
 Les prévisions sont sur la carte dès l’ouverture, sans rien cocher. La
 **légende**, en bas à gauche, compte les stations de chaque sorte et signale
-les prévisions non lues. Vigicrues ne publie pas en permanence : ses stations
-peuvent n’avoir aucune prévision en cours.
+les prévisions non lues. Un point sans cercle orange ni violet n’a **pas de
+prévision à jour** : sa fiche le dit. Vigicrues ne publie pas en permanence.
 
 Survoler un point donne la hauteur et la tendance ; un clic ouvre la fiche de
 la station.
