@@ -229,10 +229,6 @@ function LegendePrevisions() {
           <span aria-hidden className={`${rond} ring-2 ring-[#7c3aed]`} />
           Calcul du site, pas Vigicrues : {n("site")}
         </li>
-        <li className="flex items-center gap-2.5">
-          <span aria-hidden className={`${rond} outline-2 outline-offset-1 outline-dashed outline-[#52606d]`} />
-          Aucune prévision à jour : {n("aucune")}
-        </li>
       </ul>
       {n("lecture") > 0 && <p className="mt-1 text-muted">Lecture des prévisions…</p>}
       {n("non_lue") > 0 && (
@@ -373,12 +369,7 @@ export function MapView({ apercu = false }: { apercu?: boolean }) {
         // Station choisie : un halo de plus, sans effacer la couleur de l'anneau.
         const halo = isSel ? `0 0 0 ${ANNEAU[prev] ? 7 : 4}px rgb(23 50 77 / 0.35)` : "";
         const ombres = [ANNEAU[prev], halo].filter(Boolean).join(",");
-        const ring = [
-          ombres ? `box-shadow:${ombres}` : "",
-          prev === "aucune" ? "outline:2px dashed #52606d;outline-offset:2px" : "",
-        ]
-          .filter(Boolean)
-          .join(";");
+        const ring = ombres ? `box-shadow:${ombres}` : "";
         // Couleur = niveau du tronçon ; hors tronçon (Binic) : gris cerclé de bleu
         // marine, la mesure reste affichée. Mesure de 2 à 24 h : couleur gardée,
         // contour en tirets (ancienne, datée). Absente ou de plus de 24 h : anneau gris.
