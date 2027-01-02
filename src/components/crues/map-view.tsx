@@ -363,7 +363,7 @@ export function MapView({ apercu = false }: { apercu?: boolean }) {
         const age = obsAgeMs(o?.date, now);
         const isSel = selected === st.code;
         // Prévision expérimentale Crues 22 : seulement quand Vigicrues ne publie rien.
-        const mf = previsionExperimentale(st, forecasts, modelForecasts, now);
+        const mf = previsionExperimentale(st.code, forecasts, modelForecasts, now);
         const prev = apercu ? "lecture" : etatPrevision(st, forecasts, modelForecasts, now);
         const dot = isSel ? 22 : 16;
         // Station choisie : un halo.

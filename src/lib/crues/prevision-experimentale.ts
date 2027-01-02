@@ -68,20 +68,17 @@ const vigicruesLu = (code: string, v: PrevisionsPack | null | undefined): boolea
   !!v?.lu && !v.nonLues?.includes(code);
 
 /**
- * Prévision expérimentale à montrer pour une station, ou rien : jamais quand
- * Vigicrues a une prévision en cours ; pour une station qu'il suit, pas non plus
- * tant que sa publication n'a pas été lue.
+ * Prévision expérimentale à montrer pour une station : celle que le connecteur
+ * donne (c'est lui qui décide où), jamais à côté d'une prévision Vigicrues en
+ * cours déjà lue par le site.
  */
 export function previsionExperimentale(
-  station: { code: string; predicted: boolean },
+  code: string,
   vigicrues: PrevisionsPack | null | undefined,
   site: ModelPack | null | undefined,
   now: number,
 ): ModelStation | undefined {
-  const publiee = vigicrues?.stations[station.code];
-  if (encoreValable(publiee?.points, now)) return undefined;
-  if ((station.predicted || publiee?.points.length) && !vigicruesLu(station.code, vigicrues)) return undefined;
-  return site?.stations[station.code];
+  return encoreValable(vigicrues?.stations[code]?.points, now) ? undefined : site?.stations[code];
 }
 
 export function etatPrevision(

@@ -117,7 +117,7 @@ export function StationSheet() {
   const yMax = Math.max(0.8, ...floods.map((f) => f.height), heightM ?? 0, ...hist.map((h) => h.h)) * 1.08;
   const fc = forecasts?.stations[selected];
   // Prévision expérimentale Crues 22 : seulement quand Vigicrues ne publie rien.
-  const mf = previsionExperimentale(station, forecasts, modelForecasts, Date.now());
+  const mf = previsionExperimentale(station.code, forecasts, modelForecasts, Date.now());
   const premier = firstRef(station);
   const gap = heightM == null ? null : heightM - premier;
   const lowest = floods[0];
@@ -373,7 +373,10 @@ export function StationSheet() {
             )}
           </Section>
         )}
-        {(station.predicted || fc) && !encoreValable(fc?.points, Date.now()) && !courbeDisponible(mf) && (
+        {(station.predicted || fc) &&
+          !encoreValable(fc?.points, Date.now()) &&
+          // Le calcul du site remplace « aucune prévision », jamais « non lue ».
+          (!courbeDisponible(mf) || !forecasts?.lu || forecasts.nonLues?.includes(selected)) && (
           <p className="text-xs text-muted">
             {forecasts == null
               ? "Lecture de la prévision Vigicrues…"
