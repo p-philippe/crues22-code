@@ -4,7 +4,6 @@ import {
   ChevronRight,
   CloudRain,
   Droplets,
-  Gauge,
   Layers,
   Radar,
   Video,
@@ -28,7 +27,6 @@ const OVERLAYS: { id: MapOverlay; label: string; icon: typeof Droplets }[] = [
   { id: "sols", label: "Humidité des sols", icon: Droplets },
   { id: "pluie", label: "Pluie", icon: CloudRain },
   { id: "surcote", label: "Surcote de la mer", icon: Wind },
-  { id: "previsions", label: "Prévisions des rivières", icon: Gauge },
 ];
 
 function TideBox({ label, time, sub }: { label: string; time: string; sub?: ReactNode }) {
@@ -241,7 +239,6 @@ export function MapOverlays() {
   const setRainDay = useApp((s) => s.setRainDay);
   const meteo = useApp((s) => s.meteo);
   const sols = useApp((s) => s.sols);
-  const forecasts = useApp((s) => s.forecasts);
   const tides = useApp((s) => s.tides);
   const showTides = useApp((s) => s.showTides);
   const surcote = useApp((s) => s.surcote);
@@ -284,8 +281,6 @@ export function MapOverlays() {
     const hi = Math.max(...surges);
     return lo === hi ? `${fmt(lo)} cm` : `${fmt(lo)} à ${fmt(hi)} cm`;
   })();
-  const pub = forecasts?.published ?? null;
-
   const coeff = tides?.days[0]?.max ?? null;
   const maree =
     coeff != null
@@ -297,8 +292,6 @@ export function MapOverlays() {
     if (id === "sols" && sol != null) return `Humidité des sols · ${motSol(sol)}`;
     if (id === "pluie" && rain != null) return `Pluie · ${Math.round(rain)} mm`;
     if (id === "surcote" && surgeLabel) return `Surcote de la mer${shomSurges.length ? " (Shom)" : ""} · ${surgeLabel}`;
-    if (id === "previsions" && forecasts?.lu === false) return "Prévisions des rivières · non lues";
-    if (id === "previsions" && pub != null) return pub > 0 ? `Prévisions des rivières · ${pub}` : fallback;
     return fallback;
   };
 

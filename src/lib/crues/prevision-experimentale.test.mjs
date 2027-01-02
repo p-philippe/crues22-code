@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { courbeDisponible, parseModel, previsionExperimentale } from "./prevision-experimentale.ts";
+import { courbeDisponible, etatPrevision, parseModel, previsionExperimentale } from "./prevision-experimentale.ts";
 
 const reponse = {
   calcule_le: "2026-12-27T10:00:00Z",
@@ -55,4 +55,28 @@ test("jamais à la place d'une prévision Vigicrues", () => {
   assert.equal(previsionExperimentale(st, true, p), undefined); // Vigicrues publie en ce moment
   assert.equal(previsionExperimentale({ ...st, predicted: true }, false, p), undefined); // station prévue par Vigicrues
   assert.equal(previsionExperimentale(st, false, null), undefined);
+});
+
+test("carte : qui prévoit la station, et jamais une prévision périmée comme à jour", () => {
+  const site = parseModel(reponse);
+  const avant = Date.parse("2026-12-27T09:30:00Z");
+  const apres = Date.parse("2026-12-29T00:00:00Z");
+  const libre = { code: "J802231003", predicted: false };
+  const prevue = { code: "J223301001", predicted: true };
+  const vigi = (points, extra = {}) => ({
+    lu: true,
+    published: points.length ? 1 : 0,
+    stations: points.length ? { J223301001: { points } } : {},
+    ...extra,
+  });
+  const point = [{ t: "2026-12-28T00:00:00Z", moy: 1, min: 0.9, max: 1.1 }];
+  assert.equal(etatPrevision(prevue, vigi(point), site, avant), "vigicrues");
+  assert.equal(etatPrevision(prevue, vigi(point), site, apres), "aucune");
+  assert.equal(etatPrevision(prevue, vigi([]), site, avant), "aucune");
+  assert.equal(etatPrevision(prevue, vigi([], { nonLues: ["J223301001"] }), site, avant), "non_lue");
+  assert.equal(etatPrevision(prevue, null, site, avant), "lecture");
+  assert.equal(etatPrevision(libre, vigi([]), site, avant), "site");
+  assert.equal(etatPrevision(libre, vigi([]), site, apres), "aucune");
+  assert.equal(etatPrevision(libre, vigi([]), { lu: false, stations: {} }, avant), "non_lue");
+  assert.equal(etatPrevision({ code: "J061161001", predicted: false }, vigi([]), site, avant), "aucune");
 });

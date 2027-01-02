@@ -4,7 +4,7 @@
  * prévision. Fonctions pures : lecture de la réponse du connecteur, et règle
  * d'affichage (jamais à la place d'une prévision Vigicrues).
  */
-import type { ModelPack, ModelStation } from "./types";
+import type { ModelPack, ModelStation, PrevisionsPack } from "./types";
 
 type Brut = Record<string, any>;
 
@@ -68,3 +68,28 @@ export function previsionExperimentale(
 /** Courbe à tracer : prévision calculée avec au moins un point. */
 export const courbeDisponible = (m: ModelStation | undefined): boolean =>
   m?.etat === "prevision" && m.points.length > 0;
+
+/** Ce que la carte montre d'une station : qui la prévoit en ce moment. */
+export type EtatPrevision = "vigicrues" | "site" | "aucune" | "non_lue" | "lecture";
+
+/** Une courbe n'est à jour que si elle va encore au-delà de maintenant. */
+export const encoreValable = (points: { t: string }[] | undefined, now: number): boolean =>
+  !!points?.some((p) => Date.parse(p.t) > now);
+
+export function etatPrevision(
+  station: { code: string; predicted: boolean },
+  vigicrues: PrevisionsPack | null | undefined,
+  site: ModelPack | null | undefined,
+  now: number,
+): EtatPrevision {
+  const publiee = vigicrues?.stations[station.code];
+  if (encoreValable(publiee?.points, now)) return "vigicrues";
+  if (station.predicted || publiee?.points.length) {
+    if (!vigicrues) return "lecture";
+    return !vigicrues.lu || vigicrues.nonLues?.includes(station.code) ? "non_lue" : "aucune";
+  }
+  if (!site) return "lecture";
+  if (!site.lu) return "non_lue";
+  const m = site.stations[station.code];
+  return courbeDisponible(m) && encoreValable(m!.points, now) ? "site" : "aucune";
+}

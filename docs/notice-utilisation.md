@@ -86,8 +86,14 @@ Vigicrues de son secteur. Un point gris n’a pas de niveau de vigilance
 | plein | mesure de moins de 2 h |
 | entouré de tirets | mesure de 2 à 24 h, affichée avec son heure |
 | cerclé de gris | aucune mesure depuis plus de 24 h |
-| cerclé d’orange | Vigicrues a publié une prévision pour cette station |
-| cerclé de bleu en pointillés (couche **Prévisions des rivières**) | prévision **expérimentale** du site Crues 22, là où Vigicrues ne prévoit pas : ce n’est pas une prévision Vigicrues (§ 3.7) |
+| cerclé d’orange | Vigicrues a une prévision en cours pour cette station |
+| cerclé de violet | prévision **calculée par le site**, là où Vigicrues ne prévoit pas : ce n’est **pas une prévision Vigicrues** (§ 3.7) |
+| entouré d’un cercle gris en pointillés, écarté du point | **aucune prévision à jour** en ce moment |
+
+Les prévisions sont sur la carte dès l’ouverture, sans rien cocher. La
+**légende**, en bas à gauche, compte les stations de chaque sorte et signale
+les prévisions non lues. Vigicrues ne publie pas en permanence : ses stations
+peuvent n’avoir aucune prévision en cours.
 
 Survoler un point donne la hauteur et la tendance ; un clic ouvre la fiche de
 la station.
@@ -107,10 +113,6 @@ Le bouton **Couches**, en haut de la carte, ajoute au choix :
 - **Surcote de la mer** : de combien la mer montera au-dessus de la marée normale à
   cause du vent et de la basse pression, d’après le Shom (le service
   hydrographique de la Marine). La houle n’est pas comptée.
-- **Prévisions des rivières** : les stations où Vigicrues publie une prévision (anneau
-  orange, ou violet si elle prévoit habituellement la station). Pour les
-  16 autres, une prévision **expérimentale** du site Crues 22, anneau bleu en
-  pointillés : ce n’est **pas une prévision Vigicrues** (§ 3.7).
 - **Webcams** : la carte des webcams (§ 3.10).
 
 <details>
@@ -138,7 +140,7 @@ Elle donne la hauteur et le débit, la tendance, une **courbe des
 **demain et après-demain** (hauteur attendue et risque, § 3.5). Si
 Vigicrues a publié une prévision, elle y figure. Pour une station que
 Vigicrues ne prévoit pas, la fiche montre à la place la prévision
-expérimentale du site (§ 3.7), dans un cadre bleu en pointillés qui dit
+expérimentale du site (§ 3.7), dans un cadre violet qui dit
 « Ce n’est pas une prévision Vigicrues ». Des liens mènent aux pages
 de la station sur Vigicrues et Hydroportail.
 
@@ -367,9 +369,8 @@ lieu depuis : trop tôt pour conclure.
 
 Vigicrues publie une prévision heure par heure pour 11 des 27 stations. Pour
 les **16 autres**, le site calcule la sienne, de la même forme : une courbe
-de hauteur sur 48 h et une fourchette. Elle s’affiche avec le bouton
-**Prévisions** de la carte (anneau bleu en pointillés) et dans la fiche de la
-station.
+de hauteur sur 48 h et une fourchette. Elle se voit sur la
+carte (cercle violet) et dans la fiche de la station.
 
 > **Ce n’est pas une prévision Vigicrues.** C’est un essai du site Crues 22,
 > sans valeur officielle. Quand Vigicrues prévoit une station, seule sa

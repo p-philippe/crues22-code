@@ -8,7 +8,7 @@ import { formatDischarge } from "@/lib/crues/figures";
 import { fmtCmH, fmtGap, fmtM, fr, TREND_ARROW } from "@/lib/crues/format";
 import { useApp } from "@/lib/crues/store";
 import { stampParis } from "@/lib/crues/time";
-import { courbeDisponible, previsionExperimentale } from "@/lib/crues/prevision-experimentale";
+import { courbeDisponible, encoreValable, previsionExperimentale } from "@/lib/crues/prevision-experimentale";
 import { LevelBadge } from "./badge";
 import { LineChart } from "./charts";
 import { StationDeuxJours } from "./station-deux-jours";
@@ -278,7 +278,7 @@ export function StationSheet() {
 
         <StationDeuxJours key={selected} code={selected} />
 
-        {fc && fc.points.length > 0 && (
+        {fc && encoreValable(fc.points, Date.now()) && (
           <Section title="Prévision Vigicrues">
             <p className="mb-2 text-xs text-muted">
               Tendance centrale et maximum
@@ -313,8 +313,8 @@ export function StationSheet() {
           </Section>
         )}
         {mf && (
-          <Section title="Prévision expérimentale Crues 22">
-            <p className="mb-2 rounded-[8px] border border-dashed border-[#1d4ed8] px-2 py-1.5 text-xs leading-snug text-fg">
+          <Section title="Prévision calculée par le site (anneau violet)">
+            <p className="mb-2 rounded-[8px] border border-[#7c3aed] px-2 py-1.5 text-xs leading-snug text-fg">
               <strong>Ce n’est pas une prévision Vigicrues.</strong> Vigicrues ne prévoit pas cette
               station : courbe calculée par le site Crues 22 (apprentissage automatique), en essai.
               La hauteur peut monter plus haut que la bande, surtout quand l’eau monte vite.{" "}
@@ -355,8 +355,8 @@ export function StationSheet() {
                   }))}
                   refs={refs}
                   yMax={Math.max(yMax, ...mf.points.map((p) => p.max * 1.08))}
-                  color="#1d4ed8"
-                  bandFill="rgb(29 78 216 / 0.14)"
+                  color="#7c3aed"
+                  bandFill="rgb(124 58 237 / 0.14)"
                   height={160}
                   tickEvery={12}
                   format={(v) => fr(v, v < 10 ? 1 : 0)}
@@ -370,11 +370,13 @@ export function StationSheet() {
             )}
           </Section>
         )}
-        {station.predicted && !fc && (
+        {(station.predicted || fc) && !encoreValable(fc?.points, Date.now()) && (
           <p className="text-xs text-muted">
-            {forecasts?.lu === false
-              ? "Station habituellement prévue par Vigicrues — simulations non lues pour l’instant (service Vigicrues muet)."
-              : "Station habituellement prévue par Vigicrues — aucune simulation publiée pour l’instant."}
+            {forecasts == null
+              ? "Lecture de la prévision Vigicrues…"
+              : !forecasts.lu || forecasts.nonLues?.includes(selected)
+                ? "Prévision Vigicrues non lue pour l’instant."
+                : "Aucune prévision à jour : Vigicrues n’en a pas en cours pour cette station."}
           </p>
         )}
 

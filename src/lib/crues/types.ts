@@ -5,7 +5,7 @@ export type TabId = "accueil" | "carte" | "meteo";
 /** Carte par commune affichée dans l'onglet « Pluie et sols ». */
 export type CarteCommunes = "pluie" | "vent" | "sols";
 
-export type MapOverlay = "none" | "sols" | "pluie" | "surcote" | "previsions";
+export type MapOverlay = "none" | "sols" | "pluie" | "surcote";
 
 export type FloodMark = {
   label: string;
@@ -199,6 +199,8 @@ export type StationForecast = {
 };
 
 export type PrevisionsPack = {
+  /** Stations habituellement prévues dont la simulation n’a pas été lue. */
+  nonLues?: string[];
   /**
    * false : le service des simulations Vigicrues n'a pas été lu (réponse en
    * échec ou de forme inconnue) — les zéros ne veulent alors rien dire.

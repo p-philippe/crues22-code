@@ -148,12 +148,6 @@ export const useApp = create<AppState>((set, get) => ({
   selected: null,
   setSelected: (selected) => {
     set({ selected });
-    if (selected && !get().forecasts) {
-      void fetchPrevisions().then((forecasts) => set({ forecasts }));
-    }
-    if (selected && !get().modelForecasts) {
-      void fetchPrevisionHoraire().then((modelForecasts) => set({ modelForecasts }));
-    }
   },
   loading: false,
   nextAt: null,
@@ -181,12 +175,6 @@ export const useApp = create<AppState>((set, get) => ({
   setMapOverlay: (next) => {
     const overlay = get().mapOverlay === next ? "none" : next;
     set({ mapOverlay: overlay });
-    if (overlay === "previsions" && !get().forecasts) {
-      void fetchPrevisions().then((forecasts) => set({ forecasts }));
-    }
-    if (overlay === "previsions" && !get().modelForecasts) {
-      void fetchPrevisionHoraire().then((modelForecasts) => set({ modelForecasts }));
-    }
     if (overlay === "surcote" && !get().surcote) {
       void fetchSurcote().then((surcote) => set({ surcote }));
     }
@@ -196,12 +184,14 @@ export const useApp = create<AppState>((set, get) => ({
   refresh: async () => {
     set({ loading: true, error: null, nextAt: Date.now() + RELECTURE_MS });
     bustMeteo();
-    if (get().forecasts) {
-      void fetchPrevisions().then((forecasts) => set({ forecasts }));
-    }
-    if (get().modelForecasts) {
-      void fetchPrevisionHoraire().then((modelForecasts) => set({ modelForecasts }));
-    }
+    // Les prévisions sont sur la carte dès l'ouverture. Une lecture en échec
+    // garde celles déjà affichées : la carte écarte d'elle-même les périmées.
+    void fetchPrevisions().then((forecasts) => {
+      if (forecasts.lu || !get().forecasts?.lu) set({ forecasts });
+    });
+    void fetchPrevisionHoraire().then((modelForecasts) => {
+      if (modelForecasts.lu || !get().modelForecasts?.lu) set({ modelForecasts });
+    });
     // Lue d'emblée (gardée 30 min côté serveur) : le bouton « Surcote » dit
     // tout de suite la surcote du Shom, pas celle de la pression seule.
     void fetchSurcote().then((surcote) => set({ surcote }));
