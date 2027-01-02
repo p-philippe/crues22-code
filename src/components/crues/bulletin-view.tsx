@@ -4,41 +4,11 @@
  * côté serveur (/api/situation, src/lib/crues/bulletin.mjs), affiché tel quel.
  */
 import { Check, Copy, RefreshCw } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { Button } from "@/components/ui/button";
-import { RELECTURE_MS } from "@/lib/crues/horaires";
 import { clockParis } from "@/lib/crues/time";
 import { calculsSecours } from "@/lib/crues/meteo-commune";
-import type { SecoursMeteo } from "@/lib/crues/types";
-import { useRelecture } from "./use-relecture";
-
-type Item = { id: string; niveau: "fort" | "moyen"; texte: string; source: string };
-type Bulletin = {
-  at: string;
-  /** Fin de la fenêtre de 72 h, en clair (« jeudi 31 décembre à 9 h 53 »). */
-  jusqua?: string;
-  etat: "calme" | "attention" | "vigilance";
-  titre: string;
-  points: Item[];
-  surveiller: Item[];
-  calme: string | null;
-  angles: string;
-  text: string;
-  sources?: {
-    hauteurs: string | null;
-    vigilance: string | null;
-    bulletin: string | null;
-    meteo?: string | null;
-    meteo_secours?: SecoursMeteo | null;
-  };
-};
-
-const ETAT: Record<Bulletin["etat"], { label: string; bar: string; chip: string }> = {
-  calme: { label: "Calme", bar: "border-l-vigi-0", chip: "bg-vigi-0 text-white" },
-  attention: { label: "Attention", bar: "border-l-vigi-1", chip: "bg-vigi-1 text-fg" },
-  vigilance: { label: "À suivre de près", bar: "border-l-alert", chip: "bg-alert text-white" },
-};
+import { ETAT, type Item, type useBulletin } from "./use-bulletin";
 
 function Items({ title, items }: { title: string; items: Item[] }) {
   if (!items.length) return null;
@@ -63,48 +33,11 @@ function Items({ title, items }: { title: string; items: Item[] }) {
   );
 }
 
-export function BulletinView() {
-  const [data, setData] = useState<Bulletin | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [nextAt, setNextAt] = useState<number | null>(null);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    setNextAt(Date.now() + RELECTURE_MS);
-    try {
-      const res = await fetch("/api/situation");
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      setData((await res.json()) as Bulletin);
-      setError(null);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-  useRelecture(nextAt, load);
-
-  const copy = async () => {
-    if (!data) return;
-    try {
-      await navigator.clipboard.writeText(data.text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setError("copie refusée par le navigateur");
-    }
-  };
-
+export function BulletinView({ data, error, loading, copied, nextAt, load, copy }: ReturnType<typeof useBulletin>) {
   const etat = data ? ETAT[data.etat] : null;
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-4">
+    <div className="w-full">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold text-navy">Bulletin Crues 22</h2>
@@ -163,7 +96,8 @@ export function BulletinView() {
           </p>
           <p className="mt-3 text-xs text-muted">
             Aide à la lecture, pas une décision : la vigilance officielle reste celle de Vigicrues. Repères de
-            lecture (écart à S1, pluie sur sol plein, pleine mer avec dépression) décrits dans le code du site.
+            lecture (écart à la plus basse crue connue, pluie sur sol plein, pleine mer avec dépression) décrits
+            dans le code du site.
           </p>
         </>
       )}

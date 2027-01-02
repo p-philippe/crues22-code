@@ -242,7 +242,8 @@ const shortPpr = (name: string) =>
     .split(/ et | à |–|-en-Terre/)[0]!
     .replace("Saint-", "St-")}`;
 
-export function MapView() {
+/** `apercu` : image de la carte sur la page « Aujourd’hui » : stations et rivières seules, sans gestes. */
+export function MapView({ apercu = false }: { apercu?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const mapRef = useRef<import("leaflet").Map | null>(null);
   const stationsLayer = useRef<import("leaflet").LayerGroup | null>(null);
@@ -257,10 +258,11 @@ export function MapView() {
   const vigilance = useApp((s) => s.vigilance);
   const selected = useApp((s) => s.selected);
   const setSelected = useApp((s) => s.setSelected);
-  const radar = useApp((s) => s.radar);
-  const showPpr = useApp((s) => s.showPpr);
+  const radar = useApp((s) => s.radar) && !apercu;
+  const showPpr = useApp((s) => s.showPpr) && !apercu;
   const [pprState, setPprState] = useState<"idle" | "loading" | "ok" | "error">("idle");
-  const mapOverlay = useApp((s) => s.mapOverlay);
+  const coucheChoisie = useApp((s) => s.mapOverlay);
+  const mapOverlay = apercu ? "none" : coucheChoisie;
   const meteo = useApp((s) => s.meteo);
   const meteoSecours = useApp((s) => s.meteoSecours);
   const sols = useApp((s) => s.sols);
@@ -284,19 +286,21 @@ export function MapView() {
         zoomControl: false,
         attributionControl: true,
         zoomSnap: 0.25,
+        ...(apercu
+          ? { dragging: false, touchZoom: false, doubleClickZoom: false, scrollWheelZoom: false, keyboard: false, boxZoom: false }
+          : {}),
       }).setView(
         MAP_CENTER,
         MAP_ZOOM,
       );
-      L.control
-        .zoom({ position: "bottomright", zoomInTitle: "Zoomer", zoomOutTitle: "Dézoomer" })
-        .addTo(map);
+      if (!apercu)
+        L.control
+          .zoom({ position: "bottomright", zoomInTitle: "Zoomer", zoomOutTitle: "Dézoomer" })
+          .addTo(map);
       L.tileLayer(BASEMAP.url, BASEMAP.options).addTo(map);
-      // Cadrage sur les 27 stations, sous les boutons de couches (une rangée sur
-      // téléphone, deux sur ordinateur).
-      const etroit = host.current.clientWidth < 768;
+      // Cadrage sur les 27 stations, sous le bouton « Couches ».
       map.fitBounds(L.latLngBounds(STATIONS.map((s) => [s.lat, s.lon] as [number, number])), {
-        paddingTopLeft: [16, etroit ? 72 : 96],
+        paddingTopLeft: [16, apercu ? 16 : 72],
         paddingBottomRight: [16, 24],
         maxZoom: 10,
       });
@@ -314,10 +318,13 @@ export function MapView() {
     })();
     return () => {
       cancelled = true;
+      // Leaflet n’annule pas la fin d’un zoom animé d’une carte retirée.
+      const map = mapRef.current as (import("leaflet").Map & { _animatingZoom?: boolean }) | null;
+      if (map) map._animatingZoom = false;
       mapRef.current?.remove();
       mapRef.current = null;
     };
-  }, []);
+  }, [apercu]);
 
   useEffect(() => {
     const layer = stationsLayer.current;
@@ -384,13 +391,13 @@ export function MapView() {
           icon,
           title: st.name,
           alt: st.name,
-          keyboard: true,
+          keyboard: !apercu,
           riseOnHover: true,
           zIndexOffset: isSel ? 1000 : hasFc ? 800 : 0,
         });
         marker.bindTooltip(
           `<strong>${esc(st.name)}</strong><br/>${esc(st.river)}${stateLine}${
-            st.troncon ? "" : "<br/>Hors tronçon Vigicrues"
+            st.troncon ? "" : "<br/>Sans niveau de vigilance"
           }${
             hasFc && vmax != null && Number.isFinite(vmax)
               ? `<br/>Prévision max ${fmtM(vmax)}`
@@ -404,12 +411,13 @@ export function MapView() {
         );
         marker.on("click", () => setSelected(st.code));
         marker.addTo(layer);
-        activateOnKeys(marker.getElement(), `Fiche de la station ${st.name}`, () =>
-          setSelected(st.code),
-        );
+        if (!apercu)
+          activateOnKeys(marker.getElement(), `Fiche de la station ${st.name}`, () =>
+            setSelected(st.code),
+          );
       }
     });
-  }, [snapshot, vigilance, selected, setSelected, ready, mapOverlay, forecasts, modelForecasts]);
+  }, [snapshot, vigilance, selected, setSelected, ready, mapOverlay, forecasts, modelForecasts, apercu]);
 
   useEffect(() => {
     const layer = tronconLayer.current;
@@ -432,7 +440,7 @@ export function MapView() {
           pane: "troncons",
           style: { color: vigiHex(lvl), weight: lvl > 0 ? 5 : 3.5, opacity: 0.95 },
         })
-          .bindTooltip(`Tronçon ${esc(tr.code)} · ${esc(tr.name)}`, { sticky: true })
+          .bindTooltip(esc(tr.name), { sticky: true })
           .addTo(layer);
       }
     });
@@ -696,17 +704,17 @@ export function MapView() {
           Chargement de la carte…
         </div>
       )}
-      {(legend || (radar && radarTime != null) || showPpr) && (
+      {!apercu && (legend || (radar && radarTime != null) || showPpr) && (
         <div className="pointer-events-none absolute bottom-6 left-3 z-20 flex max-w-[260px] flex-col gap-2">
           {showPpr && (
             <div className="rounded-[10px] border border-border bg-surface/95 px-3 py-2 text-xs text-muted shadow-sm">
-              <div className="font-semibold text-fg">Zones d’aléa des PPR</div>
+              <div className="font-semibold text-fg">Zones inondables (plans de prévention)</div>
               <p className="mt-0.5 leading-snug">
                 {pprState === "loading"
-                  ? "Chargement des 11 PPR…"
+                  ? "Chargement des 11 plans…"
                   : pprState === "error"
                     ? "Zones non chargées."
-                    : "11 PPR inondation des Côtes-d’Armor, dont 2 de submersion marine : crue de référence, pas la situation du jour. Le PPR fait foi."}
+                    : "11 plans de prévention des inondations des Côtes-d’Armor, dont 2 pour la mer : crue de référence, pas la situation du jour. Le plan fait foi."}
               </p>
               <div className="mt-2 flex items-start gap-0.5">
                 {[1, 2, 3, 4].map((n) => (

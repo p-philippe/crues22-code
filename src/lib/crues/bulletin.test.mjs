@@ -60,13 +60,13 @@ test("calme : une phrase de titre, une ligne de ce qui a été regardé, pas de 
   assert.ok(b.text.split("\n").length <= 4, b.text);
 });
 
-test("calme : une station sans S1 publié est comptée sous S2, et c'est dit", () => {
+test("calme : une station sans S1 publié est comptée sous sa plus basse crue connue, sans code", () => {
   const jugon = station({ code: "J802231003", name: "Jugon-les-Lacs [Bois Léard]", river: "Arguenon", veille: false, heightM: 0.9, s1: 2.12, s1Publie: false, s1Label: null });
   const b = composeBulletin(calm({ stations: [...calm().stations, jugon] }));
-  assert.match(b.calme, /3 stations sous leur premier repère de crue \(S1 ; S2 pour Jugon-les-Lacs, sans S1 publié\)/);
-  assert.match(b.calme, /à 56 cm de S1\)/);
+  assert.match(b.calme, /3 stations sous leur plus basse crue connue/);
+  assert.match(b.calme, /à 56 cm sous sa plus basse crue connue\)/);
   const near = composeBulletin(calm({ stations: [{ ...jugon, heightM: 1.95 }] }));
-  assert.match(near.points[0].texte, /à 17 cm de S2 \(2,12 m\)/);
+  assert.match(near.points[0].texte, /à 17 cm sous sa plus basse crue connue \(2,12 m\)/);
 });
 
 test("non vu : stations muettes nommées, coefficients non disponibles", () => {
@@ -81,17 +81,17 @@ test("rivière en hausse : S1 atteint dans l'horizon au rythme actuel ⇒ point 
   const b = composeBulletin(calm({ stations: [s] }));
   assert.equal(b.etat, "vigilance");
   assert.equal(b.points[0].niveau, "fort");
-  assert.match(b.points[0].texte, /Gouët à St-Julien : 1,70 m, \+5,0 cm\/h\. Au rythme actuel, S1 \(1,95 m\) serait atteint vers aujourd’hui 21:15/);
+  assert.match(b.points[0].texte, /Gouët à St-Julien : 1,70 m, \+5,0 cm\/h\. Au rythme actuel, le niveau de la crue de 2026 \(1,95 m\) serait atteint vers aujourd’hui 21:15/);
 });
 
 test("rivière au-dessus de S1 ⇒ point fort avec la crue de référence", () => {
   const b = composeBulletin(calm({ stations: [station({ heightM: 2.01, cmh: 2 })] }));
-  assert.match(b.points[0].texte, /au-dessus de la plus basse crue de référence \(S1 1,95 m, crue du 19\/02\/2026\), \+2,0 cm\/h/);
+  assert.match(b.points[0].texte, /au-dessus de la plus basse crue connue \(crue du 19\/02\/2026, 1,95 m\), \+2,0 cm\/h/);
 });
 
 test("proche de S1 sans baisse ⇒ point moyen ; en baisse ⇒ rien", () => {
   const near = composeBulletin(calm({ stations: [station({ heightM: 1.75, cmh: 0 })] }));
-  assert.match(near.points[0].texte, /à 20 cm de S1/);
+  assert.match(near.points[0].texte, /à 20 cm sous la crue de 2026/);
   assert.equal(near.points[0].niveau, "moyen");
   const falling = composeBulletin(calm({ stations: [station({ heightM: 1.75, cmh: -2 })] }));
   assert.equal(falling.points.length, 0);
@@ -145,7 +145,7 @@ test("vigilance jaune ⇒ point avec la première phrase du SPC et l'heure du pr
     bulletin: { comment: "Montée des eaux attendue sur le Gouët cette nuit. Pic demain matin.", nextUpdate: "01.12.2026 à 10h00" },
   };
   const b = composeBulletin(calm({ vigilance }));
-  assert.match(b.points[0].texte, /^Vigilance crues : jaune sur BT14 Trieux - Leff - Gouët\. SPC : « Montée des eaux attendue sur le Gouët cette nuit\. » Prochain bulletin au plus tard le 01\.12\.2026 à 10h00\./);
+  assert.match(b.points[0].texte, /^Vigilance crues : jaune sur Trieux - Leff - Gouët\. Vigicrues : « Montée des eaux attendue sur le Gouët cette nuit\. » Prochain bulletin au plus tard le 01\.12\.2026 à 10h00\./);
   assert.equal(b.points[0].resume, "vigilance jaune sur Trieux - Leff - Gouët");
 });
 
@@ -160,7 +160,7 @@ test("vigilance : chaque tronçon garde son niveau, le titre ne met pas tout le 
     bulletin: null,
   };
   const b = composeBulletin(calm({ vigilance }));
-  assert.equal(b.points[0].texte, "Vigilance crues : orange sur BT5 Blavet ; jaune sur BT13 Leguer - Guindy - Jaudy, BT14 Trieux - Leff - Gouët et BT7 Oust.");
+  assert.equal(b.points[0].texte, "Vigilance crues : orange sur Blavet ; jaune sur Leguer - Guindy - Jaudy, Trieux - Leff - Gouët et Oust.");
   assert.match(b.titre, /^Vigilance orange sur Blavet, jaune sur 3 autres tronçons\./);
   assert.doesNotMatch(b.titre, /orange sur BT13|orange sur .*Oust/);
 });
@@ -169,7 +169,7 @@ test("APIC : communes nommées, niveau 2 ⇒ fort", () => {
   const apic = { error: null, echeance: "16h30", communes: [{ nom: "Plérin", niveau: 2 }, { nom: "Binic", niveau: 1 }] };
   const b = composeBulletin(calm({ apic }));
   assert.equal(b.points[0].niveau, "fort");
-  assert.match(b.points[0].texte, /APIC \(pluies intenses\) : 2 communes du 22 \(Plérin, Binic\), créneau 16h30/);
+  assert.match(b.points[0].texte, /Alerte pluies intenses : 2 communes du 22 \(Plérin, Binic\), créneau 16h30/);
 });
 
 test("titre : nomme les deux faits les plus graves, puis le compte", () => {
@@ -178,7 +178,7 @@ test("titre : nomme les deux faits les plus graves, puis le compte", () => {
   const b = composeBulletin(calm({ stations: [s], zones }));
   assert.equal(
     b.titre,
-    `Gouët à St-Julien pourrait atteindre S1 vers 21:15 et 22 mm demain sur sol plein de Saint-Brieuc. 1 point sensible, 1 évolution à surveiller d’ici ${finFenetre(b.at)}.`,
+    `Gouët à St-Julien pourrait atteindre le niveau de la crue de 2026 vers 21:15 et 22 mm demain sur sol plein de Saint-Brieuc. 1 point sensible, 1 évolution à surveiller d’ici ${finFenetre(b.at)}.`,
   );
 });
 
@@ -224,17 +224,17 @@ test("établissements : périmètre dit (tout le tronçon), liste non répétée
   const autre = { ...troncon, zone: "le tronçon BT14 (47 communes)" };
   const b = composeBulletin(calm({ stations, enjeux: { "station:J151301001": troncon, "station:J171171001": autre } }));
   const [a, c] = b.points;
-  assert.match(a.texte, /Établissement sensible en zone inondable sur le tronçon BT14 \(48 communes\) : EHPAD LES MAGNOLIAS/);
-  assert.match(c.texte, /Établissements sensibles sur le tronçon BT14 : voir plus haut\.$/);
+  assert.match(a.texte, /Établissement sensible en zone inondable sur le secteur de vigilance \(48 communes\) : EHPAD LES MAGNOLIAS/);
+  assert.match(c.texte, /Établissements sensibles sur le secteur de vigilance : voir plus haut\.$/);
   assert.doesNotMatch(c.texte, /MAGNOLIAS/);
 });
 
 test("S1 : à égalité au cm, « au niveau de », pas « au-dessus de » (Saudraie 1,949 m le 19/02/2026)", () => {
   const b = composeBulletin(calm({ stations: [station({ heightM: 1.95, cmh: 0.5 })] }));
-  assert.match(b.points[0].texte, /1,95 m, au niveau de la plus basse crue de référence/);
-  assert.equal(b.points[0].resume, "Gouët à St-Julien atteint S1");
+  assert.match(b.points[0].texte, /1,95 m, au niveau de la plus basse crue connue/);
+  assert.equal(b.points[0].resume, "Gouët à St-Julien au niveau de la crue de 2026");
   const above = composeBulletin(calm({ stations: [station({ heightM: 1.97, cmh: 0.5 })] }));
-  assert.match(above.points[0].texte, /au-dessus de la plus basse crue de référence/);
+  assert.match(above.points[0].texte, /au-dessus de la plus basse crue connue/);
 });
 
 test("établissements : pleine mer à risque ⇒ PPR de submersion nommés ; périmètre non lu ⇒ rien d'inventé", () => {

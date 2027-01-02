@@ -91,11 +91,11 @@ function vigilancePoints(v) {
   const levels = [...new Set(up.map((t) => t.level))].sort((a, b) => b - a);
   const byLevel = levels.map(
     (l) =>
-      `${VIGI[l]} sur ${list(up.filter((t) => t.level === l).map((t) => `${t.code} ${t.label}`))}`,
+      `${VIGI[l]} sur ${list(up.filter((t) => t.level === l).map((t) => t.label))}`,
   );
   const top = up.filter((t) => t.level === max);
   const others = up.length - top.length;
-  const spc = v.bulletin?.comment ? ` SPC : « ${firstSentence(v.bulletin.comment)} »` : "";
+  const spc = v.bulletin?.comment ? ` Vigicrues : « ${firstSentence(v.bulletin.comment)} »` : "";
   const next = v.bulletin?.nextUpdate
     ? ` Prochain bulletin au plus tard le ${v.bulletin.nextUpdate}.`
     : "";
@@ -130,7 +130,7 @@ function alertPoints(card, id, label, source) {
     {
       id,
       niveau: fort ? "fort" : "moyen",
-      resume: `${label.split(" ")[0]} sur ${communes.length} commune${communes.length > 1 ? "s" : ""}`,
+      resume: `${label.split(" (")[0].toLowerCase()} sur ${communes.length} commune${communes.length > 1 ? "s" : ""}`,
       texte: `${label} : ${communes.length} commune${communes.length > 1 ? "s" : ""} du 22 (${names.join(", ")}${more})${card.echeance ? `, créneau ${card.echeance}` : ""}. Ruissellement et petits cours d’eau non suivis par les stations.`,
       source,
     },
@@ -146,18 +146,21 @@ export function etaS1(s, now) {
 }
 
 /**
- * Nom du premier repère d'une station : S1, ou S2 quand le SPC ne publie que
- * deux crues de référence (Jugon-les-Lacs) — `s.s1` porte alors la valeur de S2.
+ * La plus basse crue connue d'une station, en mots : « la crue de 2010 ». C'est
+ * celle de S1, ou de S2 quand le SPC n'en publie que deux (Jugon-les-Lacs) :
+ * `s.s1` et `s.s1Label` portent alors celles de S2.
  */
-function refName(s) {
-  return s.s1Publie === false ? "S2" : "S1";
+function crue(s) {
+  const an = String(s.s1Label ?? "").match(/\d{4}/g)?.at(-1);
+  return an ? `la crue de ${an}` : "sa plus basse crue connue";
 }
+/** « de la crue de 2010 ». */
+const deLaCrue = (s) => `de ${crue(s)}`;
 
 function stationPoints(stations, now) {
   const out = [];
   for (const s of stations) {
     if (s.heightM == null) continue;
-    const S = refName(s);
     const trend =
       s.cmh == null
         ? ""
@@ -166,7 +169,7 @@ function stationPoints(stations, now) {
           : s.cmh < 0
             ? `, ${fr(s.cmh, 1)} cm/h`
             : ", stable";
-    const ref = s.s1 == null ? "" : `${S} ${fr(s.s1)} m${s.s1Label ? `, ${s.s1Label}` : ""}`;
+    const ref = s.s1 == null ? "" : `${s.s1Label ? `${s.s1Label}, ` : ""}${fr(s.s1)} m`;
     if (s.s1 != null && s.heightM >= s.s1) {
       // Hauteur au cm : à égalité, la station atteint le repère sans le dépasser.
       const at = cm(s.heightM) === cm(s.s1);
@@ -174,8 +177,8 @@ function stationPoints(stations, now) {
         id: `s1-${s.code}`,
         niveau: "fort",
         rang: 0,
-        resume: `${where(s)} ${at ? "atteint" : "au-dessus de"} ${S}`,
-        texte: `${where(s)} : ${fr(s.heightM)} m, ${at ? "au niveau de" : "au-dessus de"} la plus basse crue de référence (${ref})${trend}.`,
+        resume: `${where(s)} ${at ? `au niveau ${deLaCrue(s)}` : `au-dessus ${deLaCrue(s)}`}`,
+        texte: `${where(s)} : ${fr(s.heightM)} m, ${at ? "au niveau de" : "au-dessus de"} la plus basse crue connue (${ref})${trend}.`,
         source: "Hub’Eau",
       });
       continue;
@@ -187,8 +190,8 @@ function stationPoints(stations, now) {
         id: `eta-${s.code}`,
         niveau: "fort",
         rang: 1,
-        resume: `${where(s)} pourrait atteindre ${S} vers ${hhmm(eta)}`,
-        texte: `${where(s)} : ${fr(s.heightM)} m${trend}. Au rythme actuel, ${S} (${fr(s.s1)} m) serait atteint vers ${when(eta, now)}.`,
+        resume: `${where(s)} pourrait atteindre le niveau ${deLaCrue(s)} vers ${hhmm(eta)}`,
+        texte: `${where(s)} : ${fr(s.heightM)} m${trend}. Au rythme actuel, le niveau ${deLaCrue(s)} (${fr(s.s1)} m) serait atteint vers ${when(eta, now)}.`,
         source: "Hub’Eau, extrapolation au rythme des 3 dernières heures",
       });
     } else if (gap != null && gap <= SEUILS.procheS1M && !(s.cmh < 0)) {
@@ -196,8 +199,8 @@ function stationPoints(stations, now) {
         id: `proche-${s.code}`,
         niveau: "moyen",
         rang: 2,
-        resume: `${where(s)} à ${cm(gap)} cm de ${S}`,
-        texte: `${where(s)} : ${fr(s.heightM)} m, à ${cm(gap)} cm de ${S} (${fr(s.s1)} m)${trend}.`,
+        resume: `${where(s)} à ${cm(gap)} cm sous ${crue(s)}`,
+        texte: `${where(s)} : ${fr(s.heightM)} m, à ${cm(gap)} cm sous ${crue(s)} (${fr(s.s1)} m)${trend}.`,
         source: "Hub’Eau",
       });
     } else if (s.cmh != null && s.cmh >= SEUILS.monteeRapideCmH) {
@@ -206,7 +209,7 @@ function stationPoints(stations, now) {
         niveau: "moyen",
         rang: 3,
         resume: `${where(s)} monte vite`,
-        texte: `${where(s)} monte vite : +${fr(s.cmh, 1)} cm/h, ${fr(s.heightM)} m${gap != null ? `, encore ${cm(gap)} cm sous ${S}` : ""}.`,
+        texte: `${where(s)} monte vite : +${fr(s.cmh, 1)} cm/h, ${fr(s.heightM)} m${gap != null ? `, encore ${cm(gap)} cm sous ${crue(s)}` : ""}.`,
         source: "Hub’Eau",
       });
     }
@@ -216,7 +219,7 @@ function stationPoints(stations, now) {
         niveau: s.forecastMax.h >= s.s1 ? "fort" : "moyen",
         rang: 1,
         resume: `${where(s)} : prévision Vigicrues ${fr(s.forecastMax.h)} m`,
-        texte: `${where(s)} : Vigicrues prévoit jusqu’à ${fr(s.forecastMax.h)} m ${when(s.forecastMax.t, now)} (${S} ${fr(s.s1)} m).`,
+        texte: `${where(s)} : Vigicrues prévoit jusqu’à ${fr(s.forecastMax.h)} m ${when(s.forecastMax.t, now)} (${crue(s)} : ${fr(s.s1)} m).`,
         source: "Vigicrues, prévision",
       });
     }
@@ -348,6 +351,9 @@ export function enjeuxRequests(b) {
   return [...new Set([...r.points, ...r.surveiller].flatMap((p) => enjeuxKeys(p, b)))];
 }
 
+/** « le tronçon BT14 (48 communes) » → « le secteur de vigilance (48 communes) ». */
+const sansCode = (zone) => zone.replace(/le tronçon BT\d+/, "le secteur de vigilance");
+
 /**
  * Phrase des établissements sensibles en zone d'un ou plusieurs périmètres
  * (connecteur Crues 22). Le périmètre est dit : pour une station, c'est tout son
@@ -358,7 +364,7 @@ function enjeuxPhrase(sums) {
   const seen = new Set();
   const zone = sums.flatMap((x) => x.en_zone).filter((e) => !seen.has(e.nom) && seen.add(e.nom));
   const prox = sums.reduce((a, x) => a + x.proximite, 0);
-  const zones = [...new Set(sums.map((x) => x.zone).filter(Boolean))];
+  const zones = [...new Set(sums.map((x) => x.zone && sansCode(x.zone)).filter(Boolean))];
   const sur = zones.length ? ` sur ${list(zones)}` : "";
   if (!zone.length && !prox)
     return `Aucun établissement sensible recensé en zone inondable cartographiée${sur || " sur ce périmètre"}.`;
@@ -392,7 +398,9 @@ function withEnjeux(item, b, said) {
   // le connecteur peut y ajouter la commune de la station) : on renvoie au premier.
   const same = JSON.stringify(sums.map((x) => [x.en_zone.map((e) => e.nom).sort(), x.proximite]));
   const zones = [
-    ...new Set(sums.map((x) => x.zone?.replace(/\s*\(\d+ communes?\)$/, "")).filter(Boolean)),
+    ...new Set(
+      sums.map((x) => x.zone && sansCode(x.zone).replace(/\s*\(\d+ communes?\)$/, "")).filter(Boolean),
+    ),
   ];
   if (said.has(same))
     phrase = `Établissements sensibles${zones.length ? ` sur ${list(zones)}` : ""} : voir plus haut.`;
@@ -417,18 +425,13 @@ function calmLine(b) {
   const apic = b.apic?.communes?.length ?? 0;
   const flash = b.flash?.communes?.length ?? 0;
   if (b.apic && !b.apic.error && !apic && b.flash && !b.flash.error && !flash)
-    parts.push("ni APIC ni Vigicrues Flash");
+    parts.push("aucune alerte de pluies intenses ni de crues soudaines");
   const read = (b.stations ?? []).filter((s) => s.heightM != null && s.s1 != null);
   if (read.length) {
     const closest = [...read].sort((a, c) => a.s1 - a.heightM - (c.s1 - c.heightM))[0];
     const rising = read.filter((s) => (s.cmh ?? 0) >= 1).length;
-    // Premier repère : S1, ou S2 pour une station qui n'en publie que deux ; on le dit.
-    const sansS1 = read.filter((s) => s.s1Publie === false).map((s) => shortName(s.name));
-    const repere = sansS1.length
-      ? `sous leur premier repère de crue (S1 ; S2 pour ${list(sansS1)}, sans S1 publié)`
-      : "sous S1";
     parts.push(
-      `${read.length} stations ${repere}, ${rising ? `${rising} en légère hausse` : "aucune en hausse"} (la plus proche : ${where(closest)}, à ${cm(closest.s1 - closest.heightM)} cm de ${refName(closest)})`,
+      `${read.length} stations sous leur plus basse crue connue, ${rising ? `${rising} en légère hausse` : "aucune en hausse"} (la plus proche : ${where(closest)}, à ${cm(closest.s1 - closest.heightM)} cm sous ${crue(closest)})`,
     );
   }
   // Cumul sur 3 jours calendaires, aujourd'hui compris : le même que l'onglet Météo,
@@ -458,8 +461,8 @@ function blindSpots(b) {
     );
   }
   if (!b.vigilance?.troncons?.length) out.push("vigilance des tronçons non lue");
-  if (b.apic?.error) out.push("carte APIC non lue");
-  if (b.flash?.error) out.push("carte Vigicrues Flash non lue");
+  if (b.apic?.error) out.push("alertes pluies intenses non lues");
+  if (b.flash?.error) out.push("alertes crues soudaines non lues");
   if (!b.zones?.length) out.push("prévisions de pluie non lues");
   if (b.coast && !b.coast.coeffAvailable) out.push("coefficients de marée non disponibles");
   if (b.coast && !b.coast.highs?.length) out.push("marées non lues");
@@ -476,8 +479,8 @@ export function composeBulletin(b) {
   const said = new Set();
   const points = [
     ...vigilancePoints(b.vigilance),
-    ...alertPoints(b.apic, "apic", "APIC (pluies intenses)", "Météo-France"),
-    ...alertPoints(b.flash, "flash", "Vigicrues Flash (crues soudaines)", "Vigicrues / DGPR"),
+    ...alertPoints(b.apic, "apic", "Alerte pluies intenses", "Météo-France"),
+    ...alertPoints(b.flash, "flash", "Alerte crues soudaines", "Vigicrues Flash / DGPR"),
     ...stationPoints(b.stations ?? [], now),
   ].map((p) => withEnjeux(p, b, said));
   const coast = coastWatch(b.coast, now);

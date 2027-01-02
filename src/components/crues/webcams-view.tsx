@@ -4,11 +4,13 @@ import { twMerge } from "tailwind-merge";
 import { Button } from "@/components/ui/button";
 import { WEBCAMS, WEBCAM_CENTER, WEBCAM_ZONES, WEBCAM_ZOOM } from "@/lib/crues/catalog";
 import { activateOnKeys } from "@/lib/crues/keyboard";
+import { useApp } from "@/lib/crues/store";
 import { BASEMAP } from "./map-view";
 
 const CAM_SVG = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10l4.55-2.27A1 1 0 0 1 21 8.64v6.72a1 1 0 0 1-1.45.9L15 14"/><rect x="2" y="7" width="13" height="10" rx="2"/></svg>`;
 
 export function WebcamsView() {
+  const setWebcams = useApp((s) => s.setWebcams);
   const host = useRef<HTMLDivElement>(null);
   const mapRef = useRef<import("leaflet").Map | null>(null);
   const layerRef = useRef<import("leaflet").LayerGroup | null>(null);
@@ -79,7 +81,7 @@ export function WebcamsView() {
     if (!ready || !map || zone === "all" || cams.length === 0) return;
     map.fitBounds(
       cams.map((c) => [c.lat, c.lon]),
-      { paddingTopLeft: [28, 132], paddingBottomRight: [28, 36], maxZoom: 12, animate: false },
+      { paddingTopLeft: [28, 148], paddingBottomRight: [28, 36], maxZoom: 12, animate: false },
     );
   }, [ready, zone, cams]);
 
@@ -97,8 +99,17 @@ export function WebcamsView() {
         </div>
       )}
       <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex flex-col gap-2 md:max-w-lg">
+        <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setWebcams(false)}
+          className="pointer-events-auto h-11 rounded-full bg-navy px-3.5 text-sm font-medium text-white shadow-[0_1px_4px_rgb(16_33_50_/_0.25)]"
+        >
+          ‹ Carte
+        </button>
         <div className="pointer-events-auto w-fit rounded-full border border-border bg-surface px-3 py-1.5 text-sm text-fg shadow-[0_1px_4px_rgb(16_33_50_/_0.16)]">
           {cams.length} webcam{cams.length > 1 ? "s" : ""} · clic pour le lien
+        </div>
         </div>
         <div className="pointer-events-auto flex flex-wrap gap-1.5">
           {WEBCAM_ZONES.map((z) => (

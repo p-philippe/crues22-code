@@ -10,14 +10,13 @@ import { STATIONS } from "@/lib/crues/catalog";
 import { useApp } from "@/lib/crues/store";
 import type { TabId } from "@/lib/crues/types";
 
-type Onglet = TabId | "carte3d";
+type Onglet = TabId | "sols" | "webcams" | "carte3d";
 
 const NOM_ONGLET: Record<Onglet, string> = {
+  accueil: "Aujourd’hui",
   carte: "Carte",
-  stations: "Stations",
-  journal: "Bulletin",
-  previsions48: "Prévision 48 h",
-  meteo: "Météo",
+  rivieres: "Rivières",
+  meteo: "Pluie et sols",
   sols: "Sols",
   webcams: "Webcams",
   carte3d: "Simulation",
@@ -37,7 +36,14 @@ function ongletDemande(): Onglet | null {
 }
 
 export function AvisButton() {
-  const tab = useApp((s) => s.tab);
+  // Les sols et les webcams gardent leur nom dans les avis.
+  const tab = useApp((s): Onglet =>
+    s.tab === "meteo" && s.carteCommunes === "sols"
+      ? "sols"
+      : s.tab === "carte" && s.webcams
+        ? "webcams"
+        : s.tab,
+  );
   const [ouvert, setOuvert] = useState<Onglet | null>(null);
   const bouton = useRef<HTMLButtonElement>(null);
 

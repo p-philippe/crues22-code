@@ -416,7 +416,7 @@ dialog.notice::backdrop{background:rgba(10,20,20,.5)}
     if(Date.now()-t0>LIMIT)return emit('ancien');
     emit('maj');setTimeout(()=>get(true).then(wait,()=>wait(d)),5000)};
   get(false).then(wait,e=>{REL.err=e.name==='AbortError'?'délai dépassé':String(e.message||e);emit('erreur')});
-  const s=document.createElement('script');s.src='/relief/app.js?v=6';document.body.appendChild(s)})();
+  const s=document.createElement('script');s.src='/relief/app.js?v=7';document.body.appendChild(s)})();
 </script>
 
 </body>

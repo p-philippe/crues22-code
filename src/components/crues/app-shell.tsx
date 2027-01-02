@@ -1,34 +1,27 @@
 import { BookOpen, ExternalLink, RefreshCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { twMerge } from "tailwind-merge";
-import { STATIONS } from "@/lib/crues/catalog";
-import { isFresh, isShown, stationLevel } from "@/lib/crues/client";
 import { maxLevel, VIGI_LABEL } from "@/lib/crues/colors";
 import { hydrateJournal, hydrateLast, useApp } from "@/lib/crues/store";
 import { prochainBulletin } from "@/lib/crues/horaires";
 import { clockParis, whenParis } from "@/lib/crues/time";
-import type { AlertCard, TabId, VigiLevel } from "@/lib/crues/types";
+import type { TabId, VigiLevel } from "@/lib/crues/types";
 import { AvisButton } from "./avis";
-import { LevelBadge } from "./badge";
-import { BulletinView } from "./bulletin-view";
+import { AccueilView } from "./accueil-view";
 import { MapView } from "./map-view";
 import { MeteoCarteView } from "./meteo-carte-view";
 import { SolsCarteView } from "./sols-carte-view";
 import { MapOverlays } from "./overlays";
-import { PrevisionJ0View } from "./prevision-j0-view";
+import { RivieresView } from "./rivieres-view";
 import { StationSheet } from "./station-sheet";
-import { StationsView } from "./stations-view";
 import { useRelecture } from "./use-relecture";
 import { WebcamsView } from "./webcams-view";
 
 const TABS: { id: TabId; label: string }[] = [
+  { id: "accueil", label: "Aujourd’hui" },
   { id: "carte", label: "Carte" },
-  { id: "stations", label: "Stations" },
-  { id: "journal", label: "Bulletin" },
-  { id: "previsions48", label: "Prévision 48 h" },
-  { id: "meteo", label: "Météo" },
-  { id: "sols", label: "Sols" },
-  { id: "webcams", label: "Webcams" },
+  { id: "rivieres", label: "Rivières" },
+  { id: "meteo", label: "Pluie et sols" },
 ];
 
 /**
@@ -146,11 +139,14 @@ function BulletinLine() {
 function AlertsBanner() {
   const v = useApp((s) => s.vigilance);
   if (!v) return null;
-  const rows = [
-    { label: "APIC (Météo-France)", card: v.apic },
-    { label: "Vigicrues Flash", card: v.flash },
-  ].filter((r) => (r.card.count ?? 0) > 0);
-  if (!rows.length) return null;
+  const cartes = [
+    { label: "Pluies intenses (Météo-France)", card: v.apic },
+    { label: "Crues soudaines (Vigicrues Flash)", card: v.flash },
+  ];
+  const rows = cartes.filter((r) => (r.card.count ?? 0) > 0);
+  // Une carte d'alerte non lue ne veut pas dire « pas d'alerte ».
+  const nonLues = cartes.filter((r) => r.card.count == null).map((r) => r.label);
+  if (!rows.length && !nonLues.length) return null;
   return (
     <div role="alert" className="border-b border-vigi-2/40 bg-[#fff4e8] px-4 py-2 text-sm text-fg">
       {rows.map((r) => (
@@ -160,6 +156,7 @@ function AlertsBanner() {
           {r.card.echeance ? ` — échéance ${r.card.echeance}` : ""}
         </p>
       ))}
+      {nonLues.length > 0 && <p>Alertes non lues : {nonLues.join(", ")}.</p>}
     </div>
   );
 }
@@ -179,116 +176,6 @@ function useClock() {
   return now;
 }
 
-function AlertCount({ label, card }: { label: string; card: AlertCard }) {
-  const n = card.count;
-  return (
-    <span
-      className={twMerge(
-        "inline-flex items-center gap-1",
-        n != null && n > 0 ? "font-semibold text-alert" : "",
-      )}
-      title={
-        card.echeance
-          ? `Échéance ${card.echeance}${card.ancienne ? " (carte ancienne)" : ""}`
-          : undefined
-      }
-    >
-      {label} <span className="tabular-nums">{n == null ? "n.d." : n}</span>
-    </span>
-  );
-}
-
-/** Décompte des stations ; les pastilles servent aussi de légende à la carte. */
-function StatusBar() {
-  const snapshot = useApp((s) => s.snapshot);
-  const vigilance = useApp((s) => s.vigilance);
-  const nextAt = useApp((s) => s.nextAt);
-  const now = Date.now();
-  const fresh = STATIONS.filter((s) => isFresh(snapshot?.observations[s.code], now)).length;
-  const shown = STATIONS.filter((s) => isShown(snapshot?.observations[s.code], now)).length;
-  // Dernière mesure publiée par Hub'Eau, toutes stations : dit le retard du service.
-  const lastObs = Math.max(
-    ...STATIONS.map((s) => Date.parse(snapshot?.observations[s.code]?.date ?? "") || 0),
-  );
-  const hors = STATIONS.filter((s) => !s.troncon).length;
-  const counts = [0, 1, 2, 3].map(
-    (lvl) =>
-      STATIONS.filter((s) => s.troncon && stationLevel(s, snapshot, vigilance) === lvl).length,
-  );
-  return (
-    <div className="fade-right scrollbar-none flex items-center gap-x-4 overflow-x-auto whitespace-nowrap px-4 py-2 text-xs text-muted md:[mask-image:none]">
-      <span
-        className="font-semibold text-fg tabular-nums"
-        title="Stations avec une mesure de moins de 2 h"
-      >
-        {snapshot ? `${fresh}/${STATIONS.length} stations à jour` : `—/${STATIONS.length} stations`}
-      </span>
-      {snapshot && nextAt && (
-        <span
-          className="tabular-nums"
-          title="Hauteurs lues par le site, puis prochaine relecture automatique de la page (toutes les 5 min)"
-        >
-          Lu à {whenParis(new Date(snapshot.fetchedAt))}, relecture à {clockParis(new Date(nextAt))}
-        </span>
-      )}
-      {[0, 1, 2, 3].map((lvl, i) =>
-        // Jaune, orange et rouge ne s'affichent que s'il y en a : au calme, la barre reste courte.
-        lvl === 0 || counts[i]! > 0 ? (
-          <span key={lvl} className="inline-flex items-center gap-1.5">
-            <LevelBadge level={lvl as VigiLevel} compact />
-            <span className="tabular-nums">
-              {counts[i]} {VIGI_LABEL[lvl as VigiLevel].toLowerCase()}
-            </span>
-          </span>
-        ) : null,
-      )}
-      {hors > 0 && (
-        <span
-          className="inline-flex items-center gap-1.5"
-          title="Stations rattachées à aucun tronçon Vigicrues"
-        >
-          <span
-            aria-hidden
-            className="inline-block size-2.5 rounded-full border-2 border-navy bg-[#8a97a3]"
-          />
-          {hors} hors tronçon
-        </span>
-      )}
-      {snapshot && shown > fresh && (
-        <span
-          className="inline-flex items-center gap-1.5"
-          title="Dernière mesure de 2 à 24 h : valeur affichée, datée"
-        >
-          <span
-            aria-hidden
-            className="inline-block size-2.5 rounded-full border-2 border-dashed border-fg bg-[#8a97a3]"
-          />
-          {shown - fresh} mesure{shown - fresh > 1 ? "s" : ""} de plus de 2 h
-          {fresh === 0 && lastObs > 0 && ` (Hub’Eau : dernière à ${clockParis(new Date(lastObs))})`}
-        </span>
-      )}
-      {snapshot && shown < STATIONS.length && (
-        <span
-          className="inline-flex items-center gap-1.5"
-          title="Pas de mesure depuis plus de 24 h"
-        >
-          <span
-            aria-hidden
-            className="inline-block size-2.5 rounded-full border-2 border-[#8a97a3] bg-white"
-          />
-          {STATIONS.length - shown} sans mesure
-        </span>
-      )}
-      {vigilance && (
-        <>
-          <AlertCount label="APIC" card={vigilance.apic} />
-          <AlertCount label="Flash" card={vigilance.flash} />
-        </>
-      )}
-    </div>
-  );
-}
-
 /** « à 14:05 » ou « le 2 déc. à 14:05 ». */
 function atParis(d: Date) {
   const w = whenParis(d);
@@ -298,7 +185,7 @@ function atParis(d: Date) {
 /**
  * Bandeau réservé aux problèmes : hauteurs qui n'ont pas pu être relues, ou
  * vigilance restée en arrière des hauteurs. Une lecture simplement âgée de
- * quelques minutes est déjà dite en bas d'écran (« Lu à …, relecture à … ») :
+ * quelques minutes est déjà dite en bas d'écran (« à propos des données ») :
  * la redire ici prenait deux lignes sur téléphone (avis du 27/12/2026).
  */
 function FreshnessNote() {
@@ -335,6 +222,8 @@ function FreshnessNote() {
 
 export function AppShell() {
   const tab = useApp((s) => s.tab);
+  const webcams = useApp((s) => s.webcams);
+  const carteCommunes = useApp((s) => s.carteCommunes);
   const setTab = useApp((s) => s.setTab);
   const refresh = useApp((s) => s.refresh);
   const loading = useApp((s) => s.loading);
@@ -440,12 +329,13 @@ export function AppShell() {
             </button>
           </div>
         </div>
-        <BulletinLine />
+        {/* Au calme, le bulletin est sur la page « Aujourd’hui » ; dès la vigilance jaune, il revient ici. */}
+        {level > 0 && tab !== "accueil" && <BulletinLine />}
       </header>
 
       <nav
         aria-label="Sections"
-        className="fade-right scrollbar-none flex shrink-0 gap-1 overflow-x-auto border-b border-border bg-surface px-2 md:[mask-image:none]"
+        className="scrollbar-none flex shrink-0 gap-1 overflow-x-auto border-b border-border bg-surface px-2"
       >
         {TABS.map((t) => (
           <button
@@ -454,7 +344,7 @@ export function AppShell() {
             onClick={() => setTab(t.id)}
             aria-current={tab === t.id ? "page" : undefined}
             className={twMerge(
-              "relative h-11 shrink-0 px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60",
+              "relative h-11 flex-auto whitespace-nowrap px-2 text-sm md:flex-none md:px-4 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60",
               tab === t.id
                 ? "text-navy after:absolute after:inset-x-2 after:bottom-0 after:h-[3px] after:rounded-t after:bg-accent"
                 : "text-muted hover:text-fg",
@@ -463,13 +353,6 @@ export function AppShell() {
             {t.label}
           </button>
         ))}
-        {/* Page statique à part (three.js), hors du routeur : lien plein. */}
-        <a
-          href="/relief/"
-          className="flex h-11 shrink-0 items-center gap-1 px-3 text-sm font-medium text-muted hover:text-fg"
-        >
-          Simulation <ExternalLink className="size-3.5" />
-        </a>
       </nav>
 
       {error && (
@@ -485,45 +368,35 @@ export function AppShell() {
       <FreshnessNote />
 
       <main className="relative min-h-0 flex-1">
-        {tab === "carte" && (
-          <div className="absolute inset-0">
-            <MapView />
-            <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex flex-col gap-2 p-3 md:max-w-xl">
-              <MapOverlays />
+        {tab === "accueil" && (
+          <div {...SCROLL_REGION} aria-label="Aujourd’hui">
+            <AccueilView />
+          </div>
+        )}
+        {tab === "carte" &&
+          (webcams ? (
+            <div className="absolute inset-0">
+              <WebcamsView />
             </div>
-          </div>
-        )}
-        {tab === "stations" && (
-          <div {...SCROLL_REGION} aria-label="Stations">
-            <StationsView />
-          </div>
-        )}
-        {tab === "journal" && (
-          <div {...SCROLL_REGION} aria-label="Bulletin">
-            <BulletinView />
-          </div>
-        )}
-        {tab === "previsions48" && (
-          <div {...SCROLL_REGION} aria-label="Prévision 48 h">
-            <PrevisionJ0View />
+          ) : (
+            <div className="absolute inset-0">
+              <MapView />
+              <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex flex-col gap-2 p-3 md:max-w-xl">
+                <MapOverlays />
+              </div>
+            </div>
+          ))}
+        {tab === "rivieres" && (
+          <div {...SCROLL_REGION} aria-label="Rivières">
+            <RivieresView />
           </div>
         )}
         {tab === "meteo" && (
-          <div className="absolute inset-0" role="region" aria-label="Météo">
-            <MeteoCarteView />
+          <div className="absolute inset-0" role="region" aria-label="Pluie et sols">
+            {carteCommunes === "sols" ? <SolsCarteView /> : <MeteoCarteView />}
           </div>
         )}
-        {tab === "sols" && (
-          <div className="absolute inset-0" role="region" aria-label="Sols">
-            <SolsCarteView />
-          </div>
-        )}
-        {tab === "webcams" && (
-          <div className="absolute inset-0">
-            <WebcamsView />
-          </div>
-        )}
-        {(tab === "carte" || tab === "stations") && <StationSheet />}
+        {(tab === "carte" || tab === "rivieres") && <StationSheet />}
       </main>
 
       {retour && (
@@ -536,9 +409,6 @@ export function AppShell() {
           </span>
         </div>
       )}
-      <footer className="shrink-0 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]">
-        <StatusBar />
-      </footer>
     </div>
   );
 }
