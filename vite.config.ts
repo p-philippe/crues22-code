@@ -21,6 +21,18 @@ const SECURITY_HEADERS = {
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
 };
+/**
+ * Anciennes adresses des fichiers de carte, passés chez le connecteur : une page
+ * restée ouverte depuis une version précédente les demande encore.
+ */
+const CONNECTEUR = "https://crues22-mcp-git.vercel.app";
+const ANCIENNES_ADRESSES = [
+  ["^/meteo/communes\\.json$", "/carte/communes.json"],
+  ["^/ppr/zones\\.json$", "/carte/zones-ppr.json"],
+  ["^/relief/stations\\.json$", "/stations.json"],
+  ["^/relief/sim/([A-Za-z0-9_]+)\\.json$", "/carte/simulation/$1.json"],
+].map(([src, vers]) => ({ src, status: 307, headers: { Location: CONNECTEUR + vers } }));
+
 export default defineConfig(({ command, isPreview }) => ({
   server: { host: "0.0.0.0", port: 8080, strictPort: true },
   preview: { host: "127.0.0.1", port: 8081, strictPort: true },
@@ -36,7 +48,7 @@ export default defineConfig(({ command, isPreview }) => ({
             // le routage avant la fonction.
             vercel: {
               config: {
-                routes: [{ src: "/(.*)", headers: SECURITY_HEADERS, continue: true }],
+                routes: [{ src: "/(.*)", headers: SECURITY_HEADERS, continue: true }, ...ANCIENNES_ADRESSES],
                 // Archivage horaire (src/routes/api/archive.ts) : Schedule
                 // Vercel déclaré dans la sortie de construction, comme les
                 // routes. Offre gratuite : à ± 15 min près (jitter imposé).

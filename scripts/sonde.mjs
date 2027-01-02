@@ -125,6 +125,8 @@ async function pages() {
     ["Carte 3D : programme", "/relief/app.js?v=8", "javascript"],
     ["Visite guidée", "/explication/", "text/html"],
     ["Zones PPR", "https://crues22-mcp-git.vercel.app/carte/zones-ppr.json", "json"],
+    // Pages restées ouvertes depuis une version précédente.
+    ["Ancienne adresse des communes", "/meteo/communes.json", "json"],
   ];
   return (
     await Promise.all(
