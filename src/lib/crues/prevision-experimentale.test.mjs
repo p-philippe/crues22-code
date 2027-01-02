@@ -51,10 +51,21 @@ test("lecture : points valides seulement, sommets, motif", () => {
 test("jamais à la place d'une prévision Vigicrues", () => {
   const p = parseModel(reponse);
   const st = { code: "J802231003", predicted: false };
-  assert.equal(previsionExperimentale(st, false, p)?.nom, "Hémonstoir");
-  assert.equal(previsionExperimentale(st, true, p), undefined); // Vigicrues publie en ce moment
-  assert.equal(previsionExperimentale({ ...st, predicted: true }, false, p), undefined); // station prévue par Vigicrues
-  assert.equal(previsionExperimentale(st, false, null), undefined);
+  const suivie = { ...st, predicted: true };
+  const now = Date.parse("2026-12-27T09:30:00Z");
+  const point = [{ t: "2026-12-28T00:00:00Z", moy: 1, min: 0.9, max: 1.1 }];
+  const rien = { lu: true, published: 0, stations: {} };
+  const publie = { lu: true, published: 1, stations: { J802231003: { points: point } } };
+  assert.equal(previsionExperimentale(st, rien, p, now)?.nom, "Hémonstoir");
+  assert.equal(previsionExperimentale(st, publie, p, now), undefined); // Vigicrues publie en ce moment
+  assert.equal(previsionExperimentale(suivie, publie, p, now), undefined);
+  assert.equal(previsionExperimentale(suivie, rien, p, now)?.nom, "Hémonstoir"); // Vigicrues muet
+  assert.equal(previsionExperimentale(suivie, null, p, now), undefined); // Vigicrues pas encore lu
+  assert.equal(previsionExperimentale(suivie, { ...rien, lu: false }, p, now), undefined);
+  assert.equal(previsionExperimentale(suivie, { ...rien, nonLues: [st.code] }, p, now), undefined);
+  assert.equal(previsionExperimentale(st, rien, null, now), undefined);
+  assert.equal(etatPrevision(suivie, rien, p, now), "site");
+  assert.equal(etatPrevision(suivie, publie, p, now), "vigicrues");
 });
 
 test("carte : qui prévoit la station, et jamais une prévision périmée comme à jour", () => {

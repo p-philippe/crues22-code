@@ -196,16 +196,16 @@ function overlayLegend(
   return null;
 }
 
-/** Anneau d'une pastille selon qui prévoit la station ; rien tant que ce n'est pas lu. */
+/** Anneau d'une pastille : seulement quand Vigicrues a une prévision en cours. */
 const ANNEAU: Record<EtatPrevision, string> = {
   vigicrues: "0 0 0 3px #ee7d1f",
-  site: "0 0 0 3px #7c3aed",
+  site: "",
   aucune: "",
   non_lue: "",
   lecture: "",
 };
 
-/** Légende des anneaux, toujours sur la carte. */
+/** Légende de l'anneau, toujours sur la carte. */
 function LegendePrevisions() {
   const forecasts = useApp((s) => s.forecasts);
   const modele = useApp((s) => s.modelForecasts);
@@ -219,17 +219,14 @@ function LegendePrevisions() {
       aria-label="Prévisions sur la carte"
       className="rounded-[10px] border border-border bg-surface/95 px-3 py-2 text-xs text-fg shadow-sm"
     >
-      <div className="font-semibold">Prévisions (anneaux)</div>
+      <div className="font-semibold">Prévisions</div>
       <ul className="mt-1 space-y-1.5">
         <li className="flex items-center gap-2.5">
           <span aria-hidden className={`${rond} ring-2 ring-[#ee7d1f]`} />
-          Vigicrues : {n("vigicrues") || "aucune en ce moment"}
-        </li>
-        <li className="flex items-center gap-2.5">
-          <span aria-hidden className={`${rond} ring-2 ring-[#7c3aed]`} />
-          Calcul du site, pas Vigicrues : {n("site")}
+          Vigicrues en cours : {n("vigicrues") || "aucune"}
         </li>
       </ul>
+      <p className="mt-1 text-muted">Sans cercle : voir la fiche</p>
       {n("lecture") > 0 && <p className="mt-1 text-muted">Lecture des prévisions…</p>}
       {n("non_lue") > 0 && (
         <p className="mt-1 font-semibold text-warn">Prévision non lue : {n("non_lue")} station(s)</p>
@@ -362,10 +359,10 @@ export function MapView({ apercu = false }: { apercu?: boolean }) {
         const age = obsAgeMs(o?.date, now);
         const isSel = selected === st.code;
         const hasFc = !!forecasts?.stations[st.code];
-        // Prévision expérimentale Crues 22 : seulement là où Vigicrues ne prévoit pas.
-        const mf = previsionExperimentale(st, hasFc, modelForecasts);
+        // Prévision expérimentale Crues 22 : seulement quand Vigicrues ne publie rien.
+        const mf = previsionExperimentale(st, forecasts, modelForecasts, now);
         const prev = apercu ? "lecture" : etatPrevision(st, forecasts, modelForecasts, now);
-        const dot = isSel ? 22 : prev === "vigicrues" || prev === "site" ? 18 : 16;
+        const dot = isSel ? 22 : prev === "vigicrues" ? 18 : 16;
         // Station choisie : un halo de plus, sans effacer la couleur de l'anneau.
         const halo = isSel ? `0 0 0 ${ANNEAU[prev] ? 7 : 4}px rgb(23 50 77 / 0.35)` : "";
         const ombres = [ANNEAU[prev], halo].filter(Boolean).join(",");

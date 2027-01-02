@@ -87,12 +87,12 @@ Vigicrues de son secteur. Un point gris n’a pas de niveau de vigilance
 | entouré de tirets | mesure de 2 à 24 h, affichée avec son heure |
 | cerclé de gris | aucune mesure depuis plus de 24 h |
 | cerclé d’orange | Vigicrues a une prévision en cours pour cette station |
-| cerclé de violet | prévision **calculée par le site**, là où Vigicrues ne prévoit pas : ce n’est **pas une prévision Vigicrues** (§ 3.7) |
 
 Les prévisions sont sur la carte dès l’ouverture, sans rien cocher. La
 **légende**, en bas à gauche, compte les stations de chaque sorte et signale
-les prévisions non lues. Un point sans cercle orange ni violet n’a **pas de
-prévision à jour** : sa fiche le dit. Vigicrues ne publie pas en permanence.
+les prévisions non lues. Un point sans cercle orange n’a **pas de prévision
+Vigicrues en cours** : sa fiche montre alors le calcul du site, quand il
+existe (§ 3.7). Vigicrues ne publie pas en permanence.
 
 Survoler un point donne la hauteur et la tendance ; un clic ouvre la fiche de
 la station.
@@ -137,9 +137,8 @@ stations sans mesure.
 Elle donne la hauteur et le débit, la tendance, une **courbe des
 12 dernières heures** et une réglette graduée par les crues passées, puis
 **demain et après-demain** (hauteur attendue et risque, § 3.5). Si
-Vigicrues a publié une prévision, elle y figure. Pour une station que
-Vigicrues ne prévoit pas, la fiche montre à la place la prévision
-expérimentale du site (§ 3.7), dans un cadre violet qui dit
+Vigicrues a une prévision en cours, elle y figure. Sinon, la fiche montre à
+la place le calcul expérimental du site (§ 3.7), dans un cadre violet qui dit
 « Ce n’est pas une prévision Vigicrues ». Des liens mènent aux pages
 de la station sur Vigicrues et Hydroportail.
 
@@ -366,14 +365,15 @@ lieu depuis : trop tôt pour conclure.
 
 ### 3.7 Prévision heure par heure des stations sans Vigicrues (expérimentale)
 
-Vigicrues publie une prévision heure par heure pour 11 des 27 stations. Pour
-les **16 autres**, le site calcule la sienne, de la même forme : une courbe
-de hauteur sur 48 h et une fourchette. Elle se voit sur la
-carte (cercle violet) et dans la fiche de la station.
+Vigicrues publie des prévisions heure par heure pour 11 des 27 stations, pas
+en permanence. Le site calcule la sienne, de la même forme (une courbe de
+hauteur sur 48 h et une fourchette), pour les **16 autres**, et pour ces **11
+quand Vigicrues n’a rien en cours**. Elle se voit dans la fiche de la station ;
+la carte ne cercle en orange que les prévisions Vigicrues.
 
 > **Ce n’est pas une prévision Vigicrues.** C’est un essai du site Crues 22,
-> sans valeur officielle. Quand Vigicrues prévoit une station, seule sa
-> prévision est montrée.
+> sans valeur officielle. Dès que Vigicrues publie une prévision, elle seule
+> est montrée.
 
 **Comment elle est faite.** Un programme d’apprentissage automatique a appris,
 sur les crues des 27 stations depuis 2005, comment la hauteur réagit à la
@@ -423,6 +423,14 @@ Ce que ces chiffres veulent dire :
 - la fourchette a été élargie d’après ces vraies prévisions de pluie ;
   réglée sur la période d’avant septembre 2025 et vérifiée sur la suite, elle
   contient toujours la hauteur 8 fois sur 10.
+
+**Aux 11 stations que Vigicrues suit**, prises une à une sur les montées d’au
+moins 25 cm, l’écart à 24 h va de 12 à 38 cm, contre 32 à 55 cm si rien ne
+bouge. Le calcul fait mieux que « rien ne bouge » à chacune des 10 qui ont
+connu assez de montées ; Plouguiel n’en a eu presque aucune. Les moins bonnes :
+Andel (38 cm), Mégrit et Mantallot (30 cm). Au-dessus de la plus basse crue de
+référence, ces stations n’offrent presque aucun cas : la précision en grande
+crue n’y est pas mesurée.
 
 Essayés et non retenus, faute de gain mesurable : l’humidité des sols, la
 hauteur de la station en amont, les pluviomètres des départements voisins.
