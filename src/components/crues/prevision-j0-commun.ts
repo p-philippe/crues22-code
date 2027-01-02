@@ -1,6 +1,6 @@
 /**
- * Lecture et mots de la prévision 48 h, partagés entre son détail, la page
- * « Aujourd’hui » et l'onglet Rivières.
+ * Lecture et mots de la prévision 48 h, partagés entre la page « Aujourd’hui »
+ * et la fiche d'une station.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fmtM } from "@/lib/crues/format";

@@ -15,7 +15,6 @@ type Onglet = TabId | "sols" | "webcams" | "carte3d";
 const NOM_ONGLET: Record<Onglet, string> = {
   accueil: "Aujourd’hui",
   carte: "Carte",
-  rivieres: "Rivières",
   meteo: "Pluie et sols",
   sols: "Sols",
   webcams: "Webcams",

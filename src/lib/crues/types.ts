@@ -1,6 +1,6 @@
 export type VigiLevel = -1 | 0 | 1 | 2 | 3;
 
-export type TabId = "accueil" | "carte" | "rivieres" | "meteo";
+export type TabId = "accueil" | "carte" | "meteo";
 
 /** Carte par commune affichée dans l'onglet « Pluie et sols ». */
 export type CarteCommunes = "pluie" | "vent" | "sols";

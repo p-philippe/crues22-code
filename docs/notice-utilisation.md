@@ -59,7 +59,6 @@ sur tous les onglets.
 | --- | --- |
 | **Aujourd’hui** | Savoir d’abord s’il y a un danger : vigilance, bulletin, demain et après-demain, petite carte |
 | **Carte** | Voir les stations, la pluie, les marées, les zones inondables, les webcams |
-| **Rivières** | Voir les rivières les plus proches d’une crue passée, les 27 stations et la prévision 48 h |
 | **Pluie et sols** | Voir la pluie prévue commune par commune, le vent, et si les sols sont gorgés d’eau |
 
 La page « Aujourd’hui » signale les stations sans mesure. Tout en bas,
@@ -68,7 +67,7 @@ lecture et de relecture, les stations par couleur et les alertes. « n.d. »
 veut dire « non disponible », jamais zéro.
 
 La **Simulation** d’une inondation en 3D (page à part) s’ouvre depuis la
-carte, la fiche d’une station ou l’onglet Rivières.
+carte ou la fiche d’une station.
 
 Au clavier : Tab pour avancer, Entrée pour ouvrir, Échap pour fermer.
 
@@ -128,22 +127,15 @@ la pression est montré, et c’est écrit. Les zones inondables viennent de 11 
 
 ### 3.2 Stations
 
-L’onglet **Rivières** commence par un résumé et par les **trois stations les
-plus proches d’une crue passée** : hauteur et écart à la plus basse des crues
-connues (« 46 cm sous la crue de 2010 »). Un appui sur l’une d’elles donne
-demain et après-demain, sa fiche et la simulation.
-
-**« Voir les 27 stations »** ouvre le tableau, de la **plus proche de sa crue
-connue** à la plus éloignée : hauteur, tendance sur 3 h, écart à cette crue
-(**rouge** si elle est atteinte, **orange** à moins de 20 cm), âge de la
-mesure et vigilance. Un clic ouvre la fiche. Quand tout n’est pas calme
-(vigilance, rivière en hausse ou au niveau d’une crue, risque élevé), le
-tableau est déjà ouvert.
+Les 27 stations sont les pastilles de la **Carte**. Un appui sur une pastille
+ouvre la fiche de la station. La page « Aujourd’hui » signale à part les
+stations sans mesure.
 
 ### 3.3 Fiche station
 
 Elle donne la hauteur et le débit, la tendance, une **courbe des
-12 dernières heures** et une réglette graduée par les crues passées. Si
+12 dernières heures** et une réglette graduée par les crues passées, puis
+**demain et après-demain** (hauteur attendue et risque, § 3.5). Si
 Vigicrues a publié une prévision, elle y figure. Pour une station que
 Vigicrues ne prévoit pas, la fiche montre à la place la prévision
 expérimentale du site (§ 3.7), dans un cadre bleu en pointillés qui dit
@@ -193,9 +185,10 @@ effet de la pression seule) ; vent de mer fort à pleine mer ; pression sous
 
 ### 3.5 Prévision 48 h (expérimentale)
 
-Sur la page « Aujourd’hui » (les deux cases) et dans l’onglet Rivières
-(« Voir la prévision 48 h en détail »). Pour chaque station, elle donne le **risque que la rivière soit très
-haute** demain et après-demain, et la **hauteur d’eau attendue**.
+Sur la page « Aujourd’hui » (les deux cases) et dans la fiche de chaque
+station. Elle donne le **risque que la rivière soit très haute** demain et
+après-demain, et la **hauteur d’eau attendue**. Quand un risque est possible
+ou plus, la page « Aujourd’hui » liste les stations concernées.
 
 - **Rivière très haute** : un débit que la rivière n’atteint qu’environ
   3 à 4 jours par an. C’est souvent bien en dessous d’une crue qui déborde.
@@ -213,18 +206,17 @@ haute** demain et après-demain, et la **hauteur d’eau attendue**.
   crues connues : « 40 % de la crue de 2014 » veut dire que l’eau monterait
   aux 4 dixièmes de la hauteur de cette crue. Au-delà de la plus forte crue
   mesurée, le site écrit seulement « plus de … m ».
-- Un clic sur une station ouvre le détail. La case **« Voir avec un épisode
-  fictif »** montre l’écran en période de crue, avec des données inventées.
 - Les **embouchures** ont un indicateur à part : rivière haute, grande marée
-  et mer surélevée. Il n’a pas été évalué.
+  et mer surélevée. Il n’a pas été évalué. La page « Aujourd’hui » ne le
+  montre que lorsqu’il y a quelque chose à surveiller.
 
 **Comment elle est faite.** Chaque matin, un programme d’apprentissage
 automatique regarde la situation du jour (débits, pluie tombée et prévue,
 sols, mer) et cherche ce qui a suivi des situations semblables dans le passé
-des 27 stations. Le bouton **Notice** de la prévision 48 h l’explique en détail.
+des 27 stations.
 
 > **Lisez d’abord Vigicrues.** Quand une station a une prévision officielle,
-> elle prime : elle figure dans la colonne « Vigicrues » du tableau.
+> elle prime : elle figure dans la fiche de la station.
 > **Un risque faible n’est pas une absence de risque** : lors du test, plus
 > de 4 débuts de crue sur 10 n’avaient pas été annoncés la veille.
 
@@ -316,7 +308,7 @@ haut, elle le surestime un peu.
 | Jours où une montée d’au moins 25 cm était prévue | 19 cm (trop haute de 5 cm) | 24 cm (trop haute de 6 cm) |
 
 Les jours annoncés à risque, la hauteur mesurée est restée sous le haut de la
-fourchette 9 fois sur 10 : c’est pour cela que le tableau le met en avant. Les
+fourchette 9 fois sur 10 : c’est pour cela que le site le met en avant. Les
 montées que la météo n’a pas vu venir tirent la hauteur prévue vers le bas :
 le haut de la fourchette en montrait 4 sur 5 la veille, 3 sur 4 deux jours
 avant. Pour comparaison, reprendre la hauteur d’hier donne un
@@ -552,7 +544,7 @@ marchent.
 ### 3.11 Simulation (`/relief/`)
 
 Une page à part, en 3D, ouverte par « Simuler une inondation » (carte, fiche
-de station, onglet Rivières). Le menu
+de station). Le menu
 **Secteur** choisit une station ou une zone de plan de prévention.
 
 - **Par station** : on choisit une hauteur d’eau et l’eau remplit la vallée.

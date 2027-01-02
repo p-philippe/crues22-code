@@ -15,6 +15,7 @@ import { BulletinView } from "./bulletin-view";
 import { ETAT, useBulletin } from "./use-bulletin";
 import { AProposDonnees, NoteStations } from "./etat-donnees";
 import { MapView } from "./map-view";
+import { STATION_BY_CODE } from "@/lib/crues/catalog";
 import { resumeRisque, usePrevision, vigiKind } from "./prevision-j0-commun";
 
 const VIGILANCE: Record<VigiLevel, string> = {
@@ -99,7 +100,7 @@ function Situation() {
 
 function DeuxJours() {
   const { data, vigi, error } = usePrevision();
-  const setTab = useApp((s) => s.setTab);
+  const setSelected = useApp((s) => s.setSelected);
   if (!data) {
     return (
       <p className="text-sm text-muted">
@@ -109,18 +110,21 @@ function DeuxJours() {
   }
   const seuil = data.evaluation.annonces.seuil;
   const enCours = data.stations.filter((s) => vigiKind(vigi[s.code]) === "en_cours").length;
+  const jours = (["demain", "apresDemain"] as const).map((k) => ({ k, r: resumeRisque(data.stations, k, seuil) }));
+  // Les stations à regarder, à ouvrir d'un appui ; et les embouchures quand il y a quelque chose à y voir.
+  const aVoir = [...new Set(jours.flatMap((j) => (j.r.eleve.length ? j.r.eleve : j.r.possible).map((s) => s.code)))];
+  const embouchures = data.estuaires.filter(
+    (e) => e.demain.facteurs.length > 0 || e.apresDemain.facteurs.length > 0,
+  );
   return (
     <section aria-label="Demain et après-demain" className="space-y-1.5">
       <div className="grid grid-cols-2 gap-2">
-        {(["demain", "apresDemain"] as const).map((k) => {
-          const r = resumeRisque(data.stations, k, seuil);
+        {jours.map(({ k, r }) => {
           return (
-            <button
+            <div
               key={k}
-              type="button"
-              onClick={() => setTab("rivieres")}
               className={twMerge(
-                "rounded-xl border-2 px-3 py-2.5 text-left",
+                "rounded-xl border-2 px-3 py-2.5",
                 r.eleve.length ? "border-[#8b5cf6] bg-[#f5f3ff]" : "border-border bg-surface",
               )}
             >
@@ -129,11 +133,41 @@ function DeuxJours() {
                 {jour(k === "demain" ? data.jours.demain : data.jours.apres_demain)}
               </span>
               <span className="mt-1 block text-base font-bold leading-snug text-fg">{r.titre}</span>
-            </button>
+            </div>
           );
         })}
       </div>
       <p className="text-xs text-muted">Prévision expérimentale du risque de rivière très haute.</p>
+      {aVoir.length > 0 && (
+        <ul className="flex flex-wrap gap-2">
+          {aVoir.map((code) => (
+            <li key={code}>
+              <button
+                type="button"
+                onClick={() => setSelected(code)}
+                className="min-h-11 rounded-full border border-border bg-surface px-3.5 text-sm font-medium text-accent"
+              >
+                {STATION_BY_CODE[code]?.name ?? code} ›
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {embouchures.length > 0 && (
+        <p className="text-sm text-fg">
+          <strong>Rivière et mer hautes à surveiller</strong> (expérimental, non évalué) :{" "}
+          {embouchures
+            .map((e) => {
+              const quand = [
+                e.demain.facteurs.length ? "demain" : "",
+                e.apresDemain.facteurs.length ? "après-demain" : "",
+              ].filter(Boolean);
+              return `${e.nom} (${quand.join(" et ")})`;
+            })
+            .join(", ")}
+          .
+        </p>
+      )}
       {data.releveAncien && <p className="text-xs font-semibold text-warn">{data.releveAncien}</p>}
       {enCours > 0 && (
         <p className="text-sm font-semibold text-[#1f4e8c]">
