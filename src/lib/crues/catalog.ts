@@ -132,5 +132,3 @@ export const WEBCAM_ZONES = [
 // Tronçons Vigicrues des stations (rattachement officiel), déduits du catalogue.
 export const TRONCON_CODES: string[] = [...new Set(STATIONS.map((s) => s.troncon).filter((t): t is string => Boolean(t)))].sort();
 
-export const OPEN_METEO = "https://api.open-meteo.com/v1/forecast";
-export const OPEN_METEO_MARINE = "https://marine-api.open-meteo.com/v1/marine";

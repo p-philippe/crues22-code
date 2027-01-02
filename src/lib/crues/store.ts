@@ -120,7 +120,7 @@ type AppState = {
   journal: JournalEvent[];
   radar: boolean;
   setRadar: (v: boolean) => void;
-  /** Couche des zones d'aléa des PPR (public/ppr/zones.json). */
+  /** Couche des zones d'aléa des PPR (/carte/zones-ppr.json du connecteur). */
   showPpr: boolean;
   setShowPpr: (v: boolean) => void;
   showTides: boolean;
